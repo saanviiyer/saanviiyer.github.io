@@ -1817,3 +1817,34 @@ ol.nv-refs li b { color: #111; font-weight: 600; }
 
 /* Bulleted findings sit closer together than prose paragraphs. */
 .is-post .rp-body ul > li { margin-bottom: 9px; }
+
+/* --- The apical dust idiom, applied to every on-site post ------------------
+   Figures sit on a soft card with a hairline border, captions carry a bold
+   lead-in, and tables use the same quiet rules. Posts that already hand-build
+   .ft-card figures look identical; plain ones now match them. */
+.is-post .rp-body figure:not(.ft-fig):not(.rp-hero) {
+  background: var(--read-card); border: 1px solid var(--read-card-edge);
+  border-radius: 14px; padding: 18px 18px 14px; margin: 44px 0 42px;
+}
+.is-post .rp-body figure:not(.ft-fig):not(.rp-hero) > img,
+.is-post .rp-body figure:not(.ft-fig):not(.rp-hero) > svg,
+.is-post .rp-body figure:not(.ft-fig):not(.rp-hero) > canvas {
+  display: block; width: 100%; height: auto; border-radius: 8px;
+}
+.is-post .rp-body p:has(> img) {
+  background: var(--read-card); border: 1px solid var(--read-card-edge);
+  border-radius: 14px; padding: 18px; margin: 44px 0 12px;
+}
+.is-post .rp-body p:has(> img) > img { border-radius: 8px; }
+
+.is-post .rp-body table {
+  width: 100%; border-collapse: collapse; margin: 18px 0 30px;
+  font-size: 0.9rem; font-variant-numeric: tabular-nums;
+}
+.is-post .rp-body th, .is-post .rp-body td {
+  text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--read-card-edge);
+}
+.is-post .rp-body th {
+  font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--muted); font-weight: 700;
+}
