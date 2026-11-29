@@ -176,6 +176,191 @@ excerpt: "Proteins are words in a 20-letter alphabet. Changing one letter at a t
           To map the geometry of this search, theoretical biologist Stuart Kauffman represented sequence space as a hypercube. Each sequence is a node, and each edge connects two sequences separated by a single substitution. For a protein of length <span class="font-mono text-[0.92em]">N</span>, every node has <span class="font-mono text-[0.92em] font-semibold">19N</span> single-mutation edges. The shortest theoretical path between two sequences is their Hamming distance, which is the number of positions where they differ.
         </p>
 
+        <figure class="ft-fig" id="hc-fig">
+          <div class="ft-card">
+            <canvas id="hc-canvas"></canvas>
+          </div>
+          <div class="ft-controls">
+            <button class="ft-btn" id="hc-mode-cube" type="button" aria-pressed="true">sequence space</button>
+            <button class="ft-btn" id="hc-mode-word" type="button" aria-pressed="false">MILK to SHOP</button>
+            <span class="ft-range" id="hc-dimwrap">
+              <label for="hc-dim">positions N</label>
+              <input type="range" id="hc-dim" min="1" max="6" step="1" value="4">
+            </span>
+            <span class="ft-readout" id="hc-readout"></span>
+          </div>
+          <figcaption id="hc-cap"><strong>Figure 1: every sequence is a corner, every mutation is an edge.</strong> A protein of length N with two choices per position is a cube in N dimensions, so the number of sequences doubles with every position you add. The shortest route between two corners is the Hamming distance, drawn here in magenta. Switch to MILK to SHOP to see what happens when most of the corners are not words.</figcaption>
+        </figure>
+
+<script>
+(function () {
+  var cv = document.getElementById('hc-canvas');
+  if (!cv || !cv.getContext) return;
+  var ctx = cv.getContext('2d');
+  var DPR = Math.min(2, window.devicePixelRatio || 1);
+  var dimWrap = document.getElementById('hc-dimwrap');
+  var dimIn = document.getElementById('hc-dim');
+  var readout = document.getElementById('hc-readout');
+  var cap = document.getElementById('hc-cap');
+  var bCube = document.getElementById('hc-mode-cube');
+  var bWord = document.getElementById('hc-mode-word');
+
+  var N = 4, mode = 'cube', t = 0;
+
+  /* MILK to SHOP. Bit i set means position i has taken the SHOP letter.
+     Only three of the sixteen corners spell an English word. */
+  var FROM = 'MILK', TO = 'SHOP';
+  var WORDS = { 0: 'MILK', 1: 'SILK', 15: 'SHOP' };
+  function label(v) {
+    var s = '';
+    for (var i = 0; i < 4; i++) s += ((v >> i) & 1) ? TO[i] : FROM[i];
+    return s;
+  }
+
+  function col(name, fb) {
+    try {
+      var c = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      return c || fb;
+    } catch (e) { return fb; }
+  }
+
+  function resize() {
+    var w = cv.clientWidth, h = cv.clientHeight;
+    cv.width = Math.max(1, w * DPR);
+    cv.height = Math.max(1, h * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+
+  /* An N-cube projected to the plane: each dimension gets its own 2D vector,
+     and a corner sits at the sum of the vectors whose bit is set. Turning the
+     vectors slowly is what makes the nesting readable. */
+  function positions(n, w, h) {
+    var cx = w / 2, cy = h / 2;
+    var R = Math.min(w, h) * (n <= 2 ? 0.26 : n === 3 ? 0.24 : 0.22);
+    var bx = [], by = [];
+    for (var i = 0; i < n; i++) {
+      var ang = (i * 2 * Math.PI / Math.max(3, n)) + t * 0.16 + i * 0.5;
+      var rad = R * Math.pow(0.68, i);
+      bx.push(Math.cos(ang) * rad);
+      by.push(Math.sin(ang) * rad * 0.82);
+    }
+    var pts = [];
+    for (var v = 0; v < (1 << n); v++) {
+      var x = cx, y = cy;
+      for (var j = 0; j < n; j++) {
+        if ((v >> j) & 1) { x += bx[j]; y += by[j]; }
+        else { x -= bx[j] * 0.35; y -= by[j] * 0.35; }
+      }
+      pts.push({ x: x, y: y });
+    }
+    return pts;
+  }
+
+  function draw() {
+    var w = cv.clientWidth, h = cv.clientHeight;
+    ctx.clearRect(0, 0, w, h);
+    var n = (mode === 'word') ? 4 : N;
+    var pts = positions(n, w, h);
+    var total = 1 << n;
+    var acc = col('--accent', '#9c1c8c');
+    var ink = col('--ink', '#17090f');
+    var dim = 'rgba(154, 145, 131, 0.30)';
+
+    /* The shortest route from the all-zero corner to the all-one corner:
+       flip one bit at a time, which is exactly the Hamming distance. */
+    var path = [0];
+    for (var i = 0; i < n; i++) path.push(path[path.length - 1] | (1 << i));
+    var onPath = {};
+    for (var k = 0; k < path.length - 1; k++) onPath[path[k] + '-' + path[k + 1]] = true;
+
+    /* edges */
+    for (var v = 0; v < total; v++) {
+      for (var d = 0; d < n; d++) {
+        var u = v ^ (1 << d);
+        if (u < v) continue;
+        var hot = onPath[v + '-' + u] || onPath[u + '-' + v];
+        ctx.beginPath();
+        ctx.moveTo(pts[v].x, pts[v].y);
+        ctx.lineTo(pts[u].x, pts[u].y);
+        if (mode === 'word') {
+          ctx.strokeStyle = 'rgba(154, 145, 131, 0.22)';
+          ctx.lineWidth = 1;
+        } else {
+          ctx.strokeStyle = hot ? acc : dim;
+          ctx.lineWidth = hot ? 2.2 : 1;
+        }
+        ctx.stroke();
+      }
+    }
+
+    /* corners */
+    for (var v2 = 0; v2 < total; v2++) {
+      var p = pts[v2];
+      var isWord = mode === 'word' && WORDS[v2];
+      var isEnd = (v2 === 0 || v2 === total - 1);
+      var r = (mode === 'word') ? (isWord ? 7 : 3.4) : (isEnd ? 7 : 3.6);
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, r, 0, 7);
+      if (mode === 'word') {
+        ctx.fillStyle = isWord ? acc : 'rgba(154, 145, 131, 0.34)';
+      } else {
+        ctx.fillStyle = isEnd ? acc : 'rgba(154, 145, 131, 0.42)';
+      }
+      ctx.fill();
+      if (isWord || (mode === 'cube' && isEnd)) {
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = col('--post-bg', '#fdfcf8');
+        ctx.stroke();
+      }
+
+      if (mode === 'word' && isWord) {
+        ctx.font = '600 12px ' + col('--code', 'monospace');
+        ctx.fillStyle = ink;
+        ctx.textAlign = 'center';
+        ctx.fillText(WORDS[v2], p.x, p.y - 13);
+      }
+    }
+
+    if (mode === 'cube') {
+      ctx.font = '600 11.5px ' + col('--code', 'monospace');
+      ctx.fillStyle = ink;
+      ctx.textAlign = 'center';
+      ctx.fillText('start', pts[0].x, pts[0].y - 13);
+      ctx.fillText('target', pts[total - 1].x, pts[total - 1].y - 13);
+    }
+
+    if (readout) {
+      readout.innerHTML = (mode === 'word')
+        ? 'corners <b>16</b> &nbsp; that spell a word <b>3</b> &nbsp; routes from MILK to SHOP <b>0</b>'
+        : 'corners <b>' + total + '</b> &nbsp; mutations per corner <b>' + n +
+          '</b> &nbsp; Hamming distance <b>' + n + '</b>';
+    }
+  }
+
+  function setMode(m) {
+    mode = m;
+    bCube.setAttribute('aria-pressed', String(m === 'cube'));
+    bWord.setAttribute('aria-pressed', String(m === 'word'));
+    dimWrap.style.opacity = (m === 'cube') ? '1' : '0.35';
+    dimIn.disabled = (m !== 'cube');
+    cap.innerHTML = (m === 'word')
+      ? '<strong>Figure 1: the direct route does not exist.</strong> Each position in MILK can keep its letter or take the one from SHOP, so the four positions make a cube with sixteen corners. Only three of them spell a word, and no two of those three are one substitution apart. The Hamming distance says four steps. The dictionary says there is no path at all, which is why evolution has to leave this cube entirely and detour through letters neither word contains.'
+      : '<strong>Figure 1: every sequence is a corner, every mutation is an edge.</strong> A protein of length N with two choices per position is a cube in N dimensions, so the number of sequences doubles with every position you add. The shortest route between two corners is the Hamming distance, drawn here in magenta. Switch to MILK to SHOP to see what happens when most of the corners are not words.';
+  }
+
+  bCube.addEventListener('click', function () { setMode('cube'); });
+  bWord.addEventListener('click', function () { setMode('word'); });
+  dimIn.addEventListener('input', function () { N = parseInt(dimIn.value, 10) || 4; });
+  window.addEventListener('resize', resize);
+
+  function loop() { t += 0.012; draw(); requestAnimationFrame(loop); }
+  resize();
+  setMode('cube');
+  loop();
+})();
+</script>
+
         <p>
           In practice, the shortest Hamming path is often blocked. Consider turning <span class="word-chip bg-teal-50 text-tealbrand border border-teal-200">MILK</span> into <span class="word-chip bg-blue-50 text-slateblue border border-blue-200">SHOP</span>. All four letters differ, so the Hamming distance is 4. If you try to change one letter directly toward the target (<span class="font-mono text-[0.9em]">MILK → SILK → SHLK → SHOK → SHOP</span>), you hit nonsense at step 2 because <span class="font-mono text-terracotta">SHLK</span> and <span class="font-mono text-terracotta">SHOK</span> are not words. Every direct 4-step route fails. To stay on functional sequences, evolution has to take a 7-step detour through neutral space, such as <span class="font-mono text-[0.88em]">MILK → MILE → MOLE → MOLT → MOOT → SOOT → SHOT → SHOP</span>.
         </p>
