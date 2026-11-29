@@ -354,7 +354,13 @@ excerpt: "Proteins are words in a 20-letter alphabet. Changing one letter at a t
   dimIn.addEventListener('input', function () { N = parseInt(dimIn.value, 10) || 4; });
   window.addEventListener('resize', resize);
 
-  function loop() { t += 0.012; draw(); requestAnimationFrame(loop); }
+  /* The canvas can still be zero-width while the page is laying out, so keep
+     the backing store in step with its rendered size on every frame. */
+  function loop() {
+    var w = cv.clientWidth, h = cv.clientHeight;
+    if (w && h && (cv.width !== Math.round(w * DPR) || cv.height !== Math.round(h * DPR))) resize();
+    t += 0.012; draw(); requestAnimationFrame(loop);
+  }
   resize();
   setMode('cube');
   loop();
