@@ -235,24 +235,32 @@ excerpt: "Proteins are words in a 20-letter alphabet. Changing one letter at a t
      and a corner sits at the sum of the vectors whose bit is set. Turning the
      vectors slowly is what makes the nesting readable. */
   function positions(n, w, h) {
-    var cx = w / 2, cy = h / 2;
-    var R = Math.min(w, h) * (n <= 2 ? 0.26 : n === 3 ? 0.24 : 0.22);
+    /* Each dimension gets its own vector in the plane; a corner sits at the
+       signed sum of all of them, which keeps the figure centred. The whole
+       thing is then scaled to fill the canvas, so it fits at any N. */
     var bx = [], by = [];
     for (var i = 0; i < n; i++) {
-      var ang = (i * 2 * Math.PI / Math.max(3, n)) + t * 0.16 + i * 0.5;
-      var rad = R * Math.pow(0.68, i);
+      var ang = (i * 2 * Math.PI / Math.max(2, n)) * 0.74 + t * 0.15 + i * 0.9;
+      var rad = Math.pow(0.70, i);
       bx.push(Math.cos(ang) * rad);
-      by.push(Math.sin(ang) * rad * 0.82);
+      by.push(Math.sin(ang) * rad * 0.74);
     }
-    var pts = [];
+    var raw = [], mx = 0.0001, my = 0.0001;
     for (var v = 0; v < (1 << n); v++) {
-      var x = cx, y = cy;
-      for (var j = 0; j < n; j++) {
-        if ((v >> j) & 1) { x += bx[j]; y += by[j]; }
-        else { x -= bx[j] * 0.35; y -= by[j] * 0.35; }
+      var x = 0, y = 0;
+      for (var k = 0; k < n; k++) {
+        var sgn = ((v >> k) & 1) ? 1 : -1;
+        x += sgn * bx[k]; y += sgn * by[k];
       }
-      pts.push({ x: x, y: y });
+      raw.push([x, y]);
+      if (Math.abs(x) > mx) mx = Math.abs(x);
+      if (Math.abs(y) > my) my = Math.abs(y);
     }
+    var pad = 46;
+    var s2 = Math.min((w / 2 - pad) / mx, (h / 2 - pad) / my);
+    var cx = w / 2, cy = h / 2;
+    var pts = [];
+    for (var q = 0; q < raw.length; q++) pts.push({ x: cx + raw[q][0] * s2, y: cy + raw[q][1] * s2 });
     return pts;
   }
 
@@ -326,8 +334,11 @@ excerpt: "Proteins are words in a 20-letter alphabet. Changing one letter at a t
       ctx.font = '600 11.5px ' + col('--code', 'monospace');
       ctx.fillStyle = ink;
       ctx.textAlign = 'center';
-      ctx.fillText('start', pts[0].x, pts[0].y - 13);
-      ctx.fillText('target', pts[total - 1].x, pts[total - 1].y - 13);
+      var cxm = w / 2, cym = h / 2;
+      [[0, 'start'], [total - 1, 'target']].forEach(function (pair) {
+        var q = pts[pair[0]];
+        ctx.fillText(pair[1], q.x, q.y + (q.y < cym ? -14 : 22));
+      });
     }
 
     if (readout) {
