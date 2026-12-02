@@ -13,6 +13,15 @@
 #
 # Newest first. The page does not sort, so order here is the order shown.
 
+- title: "Into the Rabbit Hull: From Task-Relevant Concepts in DINO to Minkowski Geometry"
+  author: "Thomas Fel, Binxu Wang and colleagues, Kempner Institute"
+  kind: "paper"
+  year: "2026"
+  note: ""
+  link: "https://arxiv.org/abs/2510.08638"
+  annotated: "/assets/pdfs/annotated/rabbit-hull-annotated.pdf"
+  status: ""
+
 - title: "Plato's Key"
   author: "Vivien Cheng, Jerry Liu, Morris Yau and Chris Ré, Hazy Research"
   kind: "paper"
