@@ -41,20 +41,20 @@ thesis: "Once learning accuracy is matched and the baseline is tuned as hard as 
 <p class="pp-section-num">01, The Challenge</p>
 <h2 class="pp-section-title">Why a retention gain needs a matched baseline</h2>
 
-<p>A rule that learns each new task less well also has less to forget, so a retention number read on its own confounds how much a method protects old knowledge with how little it learned in the first place. A fair comparison has to hold learning accuracy fixed before it reads off forgetting. Most reports of biologically inspired rules forgetting less than backpropagation skip this step, which is the gap this project closes.</p>
+<p>Continued training on new tasks can overwrite earlier capabilities or safety properties, a failure known as catastrophic forgetting. Biologically inspired local learning rules are often reported to forget less than backpropagation, but a rule that learns each new task poorly also has less to forget. Reading a retention score without holding learning accuracy fixed confounds protection of old knowledge with weak learning.</p>
 
 <p class="pp-section-num">02, The Approach</p>
 <h2 class="pp-section-title">Calibrate an instrument, then compare at matched learning</h2>
 
-<p>I never let a strong rule compete against a weak baseline, so I match the learning accuracy of every method before comparing how much it forgets. Weakening backpropagation along a ladder of settings makes backward transfer almost a deterministic function of learning accuracy, with an R-squared of 0.995, which sets how small a difference I can resolve: a held-out error of 1.09 points. I then score each rule against backpropagation at the same learning accuracy, so a retention gain counts as evidence only once the baseline is tuned as hard as the rule.</p>
+<p>To make a fair comparison on class-incremental Split-CIFAR-10, I first calibrated backpropagation across a ladder of weakened settings. Backward transfer becomes a near-deterministic function of learning accuracy (R&sup2; = 0.995), establishing an instrument resolution of 1.09 points in held-out error. I then scored each local rule against backpropagation tuned to the exact same learning accuracy.</p>
 
 <p class="pp-section-num">03, Results</p>
 <h2 class="pp-section-title">One finding, and its boundary</h2>
 
 <section class="pp-thread" id="locality">
-  <h3 class="pp-thread-title">A fair baseline erases the retention advantage of local learning rules</h3>
+  <h3 class="pp-thread-title">Matching learning accuracy erases the locality advantage</h3>
 
-  <p>Scored against backpropagation at the same learning accuracy, feedback alignment and direct feedback alignment matched backpropagation, predictive coding retained 0.21 points more with a 95% interval of [+0.11, +0.31], about a fifth of the instrument's own error, and replay added 10.6 points. Any retention advantage from locality on this protocol stays under a third of a point, while an explicit replay buffer is worth about fifty times as much.</p>
+  <p>Under this matched baseline, feedback alignment and direct feedback alignment match backpropagation. Predictive coding retains 0.21 points more (95% CI [+0.11, +0.31]), which is roughly one-fifth of the instrument's own error. By contrast, an explicit replay buffer adds 10.6 points, about fifty times as much. On this protocol, retention tracks learning accuracy rather than locality, and any method claiming to protect earlier behavior during continual training must be evaluated at matched learning of the new task.</p>
 
   <figure class="pp-fig cl-anim">
     <div class="cl-wrap"><canvas id="cl-plot"></canvas></div>
@@ -95,7 +95,7 @@ thesis: "Once learning accuracy is matched and the baseline is tuned as hard as 
 
 <p class="pp-section-num">Limitations</p>
 <div class="limitations">
-  <p>This result is scoped to class-incremental Split-CIFAR-10 with a growing head, which sits near a retention floor, and a wider-window replication is the next step. The architectures compared are feedforward convolutional networks, so this speaks to credit-assignment rules under this protocol and leaves recurrent or sequential architectures for later. The code will be released, and the Code link is held until then.</p>
+  <p>This evaluation is scoped to class-incremental Split-CIFAR-10 with a growing head, which sits near a retention floor, and uses feedforward convolutional networks. Wider-window replications and recurrent or sequential architectures remain for future work. The code link is held until release.</p>
 </div>
 
 </div>
