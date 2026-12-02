@@ -1289,6 +1289,9 @@ figure.pp-fig figcaption { font-family: var(--mono); font-size: 0.72rem; line-he
 .pp-back { max-width: 880px; margin: 40px auto 0; }
 .pp-back a { color: var(--accent); font-family: var(--mono); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; text-decoration: none; }
 .pp-thread-sub { font-family: var(--mono); font-size: 0.72rem; line-height: 1.5; color: var(--muted); margin: -2px 0 10px; }
+.pp-thread-sub a { color: var(--accent); text-decoration: none; }
+.pp-thread-sub a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.pp-thread-venue { display: inline-block; margin-top: 3px; font-style: italic; }
 
 /* BioMirage-style project detail: unified card, two-column header, sticky section nav */
 .pp-wrap { max-width: 1040px; margin: 0 auto; background: none; border: none; border-radius: 0; padding: 0; box-shadow: none; }
