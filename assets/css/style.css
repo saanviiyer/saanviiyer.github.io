@@ -874,19 +874,25 @@ footer a:hover { text-decoration: underline; }
   color: var(--muted);
   margin: 0 0 14px;
 }
+/* Justified collage: every image is one row-height tall and the row fills the
+   width before anything wraps to the next one. */
 .sketch-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
 }
 .sketch-grid img {
   display: block;
-  width: 100%;
-  height: auto;
+  height: 215px;
+  width: auto;
+  flex: 1 1 auto;
+  min-width: 150px;
+  max-width: 100%;
+  object-fit: cover;
   border-radius: 8px;
 }
 @media (max-width: 620px) {
-  .sketch-grid { grid-template-columns: 1fr; }
+  .sketch-grid img { height: 165px; min-width: 120px; }
 }
 .home-hi { font-size: 1.5rem; font-weight: 500; margin-bottom: 1.6rem; }
 /* Portrait: the full photo, upright, with the opening paragraphs wrapping beside it. */
