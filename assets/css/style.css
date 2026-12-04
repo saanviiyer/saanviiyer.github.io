@@ -863,37 +863,30 @@ footer a:hover { text-decoration: underline; }
   max-width: 900px;
   margin: 0 auto;
   padding: 44px 28px 96px;
-  position: relative;
 }
 
-/* Sketches in the margins beside the text, at half opacity. */
-.home-sketches {
-  position: absolute;
-  top: 96px;
-  width: 190px;
-  opacity: 0.5;
-  pointer-events: none;
+/* Sketch gallery on /more-me/. */
+.sketch-wrap { margin: 34px 0 10px; max-width: 760px; }
+.sketch-label {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  margin: 0 0 14px;
 }
-.home-sketches-left { right: calc(100% + 10px); }
-.home-sketches-right { left: calc(100% + 10px); top: 230px; }
-.home-sketches img {
+.sketch-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.sketch-grid img {
   display: block;
   width: 100%;
   height: auto;
   border-radius: 8px;
-  margin-bottom: 26px;
 }
-.home-sketches-left img:nth-of-type(2) { margin-left: 16px; }
-.home-sketches-right img:nth-of-type(2) { margin-right: 16px; }
-.home-sketches-label {
-  font-family: var(--mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.04em;
-  color: var(--muted);
-  margin: 0;
-}
-@media (max-width: 1340px) {
-  .home-sketches { display: none; }
+@media (max-width: 620px) {
+  .sketch-grid { grid-template-columns: 1fr; }
 }
 .home-hi { font-size: 1.5rem; font-weight: 500; margin-bottom: 1.6rem; }
 /* Portrait: the full photo, upright, with the opening paragraphs wrapping beside it. */
