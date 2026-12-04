@@ -729,23 +729,19 @@ body.is-post #neural-bg { display: none; }
 .post-body a { text-decoration-color: var(--accent); text-underline-offset: 3px; }
 
 /* Portfolio */
-/* Justified collage: each row fills the width before anything wraps. The
-   --ar on every .pf-item is the thumbnail's own aspect ratio, so widths come
-   out close to true and the cover crop only has to absorb a percent or two. */
-.gallery { --row-h: 230px; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 18px; margin-bottom: 56px; }
+/* Square collage: equal tiles that fill a row and then wrap. A short last row
+   simply leaves empty slots, so nothing has to stretch to fill the width. The
+   --ar left on each item is unused here and kept only for a future layout. */
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 18px; margin-bottom: 56px; align-items: start; }
 .pf-item {
   color: var(--ink);
   display: block;
   margin: 0;
   text-decoration: none;
-  flex-grow: var(--ar, 1);
-  flex-shrink: 1;
-  flex-basis: calc(var(--ar, 1) * var(--row-h));
   min-width: 0;
-  max-width: min(100%, calc(var(--ar, 1) * var(--row-h) * 1.3));
 }
 .pf-thumb { display: block; overflow: hidden; position: relative; }
-.pf-thumb img { border: 1px solid var(--border); display: block; height: var(--row-h); object-fit: cover; transition: filter 0.2s, transform 0.25s; width: 100%; }
+.pf-thumb img { border: 1px solid var(--border); display: block; aspect-ratio: 1 / 1; object-fit: cover; object-position: center; transition: filter 0.2s, transform 0.25s; width: 100%; height: auto; }
 .pf-item:hover .pf-thumb img { filter: saturate(1.06); transform: scale(1.012); }
 /* width:0 with min-width:100% keeps a long caption from widening its tile. */
 .pf-cap { color: var(--muted); display: block; font-size: 0.76rem; line-height: 1.48; padding-top: 8px; width: 0; min-width: 100%; overflow-wrap: break-word; }
@@ -804,7 +800,7 @@ footer a:hover { text-decoration: underline; }
   .hero { gap: 38px; grid-template-columns: 1fr 220px; }
   .hero h1 { font-size: clamp(3.5rem, 10vw, 5.2rem); }
   .home-note { grid-template-columns: 140px 1fr; }
-  .gallery { --row-h: 185px; }
+  .gallery, .sketch-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; }
 }
 
 @media (max-width: 620px) {
@@ -830,7 +826,7 @@ footer a:hover { text-decoration: underline; }
   .about-photo { max-width: 260px; }
   .post-card { gap: 5px; grid-template-columns: 1fr; }
   .post-card-meta { padding-top: 0; }
-  .gallery { --row-h: 145px; }
+  .gallery, .sketch-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; }
   .side-project-groups { grid-template-columns: 1fr; }
   .footer-inner { align-items: start; grid-template-columns: 1fr; }
 }
@@ -888,31 +884,20 @@ footer a:hover { text-decoration: underline; }
   color: var(--muted);
   margin: 0 0 14px;
 }
-/* Justified collage: every image is one row-height tall and the row fills the
-   width before anything wraps to the next one. */
+/* Square tiles, same grid as the portfolio below it. */
 .sketch-grid {
-  --row-h: 215px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 18px;
 }
 .sketch-grid img {
   display: block;
-  height: var(--row-h);
-  width: auto;
-  flex: 1 1 auto;
-  min-width: 150px;
-  /* A short last row must not stretch its few images across the whole width,
-     so nothing grows more than 30% past its true width. */
-  max-width: min(100%, calc(var(--ar, 1) * var(--row-h) * 1.3));
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
   object-fit: cover;
+  object-position: center;
   border-radius: 8px;
-}
-@media (min-width: 1200px) { .sketch-grid { --row-h: 260px; } }
-@media (min-width: 1600px) { .sketch-grid { --row-h: 300px; } }
-@media (max-width: 620px) {
-  .sketch-grid { --row-h: 165px; }
-  .sketch-grid img { min-width: 120px; }
 }
 .home-hi { font-size: 1.5rem; font-weight: 500; margin-bottom: 1.6rem; }
 /* Portrait: the full photo, upright, with the opening paragraphs wrapping beside it. */
