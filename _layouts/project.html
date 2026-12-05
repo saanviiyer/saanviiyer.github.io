@@ -1,31 +1,35 @@
 ---
 layout: default
 ---
+{% comment %}
+  Project pages read as one centered academic column: masthead, then the body,
+  then a back link. The old version put a sticky "on this page" list in a left
+  gutter that was narrower than the list itself, so the list hung off the left
+  edge of the page and the article sat off-centre. The sidebar is gone and the
+  column is centred instead. Styles live under .pj in assets/css/style.css.
+{% endcomment %}
 <div class="rp-progress" id="rpProgress" aria-hidden="true"></div>
 
-<header class="rp-masthead" id="top">
-  <p class="rp-eyebrow"><a href="{{ '/projects/' | relative_url }}">&larr; projects</a></p>
-  <h1 class="rp-title">{{ page.title }}</h1>
-  <p class="bm-authors">{{ page.authors | default: "Saanvi S. Subramanian" }}</p>
-  {% if page.affiliation %}<p class="bm-affil">{{ page.affiliation }}</p>{% endif %}
-  {% if page.venues %}<p class="bm-venues">{% for v in page.venues %}<span class="venue-badge">{{ v }}</span>{% endfor %}</p>{% endif %}
-  {% if page.links %}<p class="bm-links">{% for l in page.links %}<a href="{{ l.url }}" target="_blank" rel="noopener">{{ l.label }}</a>{% endfor %}</p>{% endif %}
-  {% if page.hook %}<p class="bm-hook">{{ page.hook }}</p>{% endif %}
-  {% if page.thesis %}<p class="bm-thesis">{{ page.thesis }}</p>{% endif %}
-</header>
+<div class="pj">
 
-<div class="wm-shell" id="ppShell">
-  <aside class="wm-toc" aria-label="On this page">
-    <p class="wm-toc-label">on this page</p>
-    <div id="ppToc"></div>
-  </aside>
+  <header class="pj-masthead" id="top">
+    <p class="pj-eyebrow"><a href="{{ '/projects/' | relative_url }}">&larr; projects</a></p>
+    <h1 class="pj-title">{{ page.title }}</h1>
+    <p class="pj-authors">{{ page.authors | default: "Saanvi S. Subramanian" }}</p>
+    {% if page.affiliation %}<p class="pj-affil">{{ page.affiliation }}</p>{% endif %}
+    {% if page.venues %}<p class="pj-venues">{% for v in page.venues %}<span class="venue-badge">{{ v }}</span>{% endfor %}</p>{% endif %}
+    {% if page.links %}<p class="pj-links">{% for l in page.links %}<a href="{{ l.url }}" target="_blank" rel="noopener">{{ l.label }}</a>{% endfor %}</p>{% endif %}
+    {% if page.hook %}<p class="pj-hook">{{ page.hook }}</p>{% endif %}
+    {% if page.thesis %}<p class="pj-thesis">{{ page.thesis }}</p>{% endif %}
+  </header>
 
   <article class="research-post">
     <div class="rp-body pp-body">
       {{ content }}
     </div>
-    <p class="post-back"><a href="{{ '/projects/' | relative_url }}">&larr; all projects</a></p>
+    <p class="post-back pj-back"><a href="{{ '/projects/' | relative_url }}">&larr; all projects</a></p>
   </article>
+
 </div>
 
 <script>
@@ -43,46 +47,5 @@ layout: default
   update();
   window.addEventListener('scroll', update, { passive: true });
   window.addEventListener('resize', update);
-})();
-</script>
-
-<script>
-/* Build the sticky "on this page" list from the project's thread sections.
-   If there are fewer than two real sections, hide the sidebar and let the
-   article use the full centered column. */
-(function () {
-  var toc = document.getElementById("ppToc");
-  if (!toc) return;
-  var links = [{ href: "#top", label: "Overview" }];
-  document.querySelectorAll(".pp-thread[id]").forEach(function (t) {
-    var ttl = t.querySelector(".pp-thread-title");
-    if (ttl) links.push({ href: "#" + t.id, label: ttl.textContent.trim() });
-  });
-  if (document.getElementById("takeaways")) links.push({ href: "#takeaways", label: "Takeaways" });
-  if (document.getElementById("cite")) links.push({ href: "#cite", label: "Cite" });
-
-  if (links.length < 2) {
-    var aside = document.querySelector('.wm-toc');
-    if (aside) aside.style.display = 'none';
-    var shell = document.getElementById('ppShell');
-    if (shell) shell.classList.add('wm-notoc');
-    return;
-  }
-
-  toc.innerHTML = links.map(function (l) { return '<a href="' + l.href + '">' + l.label + "</a>"; }).join("");
-  var map = {};
-  toc.querySelectorAll("a").forEach(function (a) { map[a.getAttribute("href").slice(1)] = a; });
-  try {
-    var obs = new IntersectionObserver(function (es) {
-      es.forEach(function (e) {
-        var a = map[e.target.id];
-        if (a && e.isIntersecting) {
-          toc.querySelectorAll("a").forEach(function (x) { x.classList.remove("active"); });
-          a.classList.add("active");
-        }
-      });
-    }, { rootMargin: "-25% 0px -70% 0px" });
-    document.querySelectorAll(".pp-thread[id], #takeaways, #top").forEach(function (el) { obs.observe(el); });
-  } catch (e) {}
 })();
 </script>

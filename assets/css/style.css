@@ -1884,3 +1884,86 @@ ol.nv-refs li b { color: #111; font-weight: 600; }
   font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase;
   color: var(--muted); font-weight: 700;
 }
+
+/* ---------------------------------------------------------------------------
+   Project pages (.pj), one centered academic column.
+   Replaces the old sidebar grid, whose 210px contents list sat in a gutter that
+   could shrink to 160px, pushing the list off the left edge and the article off
+   centre. Everything here is scoped to .pj, so blog posts are untouched.
+   --------------------------------------------------------------------------- */
+.pj { max-width: 980px; margin: 0 auto; }
+
+.pj-masthead { text-align: center; padding: 6px 0 30px; }
+.pj-eyebrow { font-family: var(--sans); font-size: 0.74rem; color: var(--muted); margin: 0 0 26px; }
+.pj-eyebrow a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--border); }
+.pj-eyebrow a:hover { color: var(--accent); }
+.pj-title {
+  font-family: var(--serif);
+  font-size: clamp(1.9rem, 3.6vw, 2.75rem);
+  font-weight: 600; line-height: 1.18; letter-spacing: -0.015em;
+  color: var(--ink); max-width: 860px; margin: 0 auto 22px;
+}
+.pj-authors { font-family: var(--sans); font-size: 1rem; color: var(--ink); margin: 0 0 6px; }
+.pj-affil { font-family: var(--sans); font-size: 0.9rem; color: var(--muted); line-height: 1.6; margin: 0; }
+.pj-venues { margin: 16px 0 0; }
+.pj-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin: 22px 0 0; }
+.pj-links a {
+  display: inline-flex; align-items: center;
+  background: var(--ink); color: var(--paper);
+  font-family: var(--sans); font-size: 0.82rem;
+  border: 1px solid var(--ink); border-radius: 999px;
+  padding: 7px 18px; text-decoration: none;
+}
+.pj-links a:hover { opacity: 0.84; }
+.pj-hook { font-family: var(--serif); font-size: 1.08rem; line-height: 1.7; color: var(--ink); max-width: 780px; margin: 28px auto 0; }
+.pj-thesis { font-family: var(--serif); font-size: 1rem; font-weight: 600; line-height: 1.65; color: var(--muted); max-width: 780px; margin: 14px auto 0; }
+
+/* Body: prose holds a readable measure in the middle of the column, while
+   figures, cards and tables are allowed to run wider. */
+.pj .pp-body { max-width: 980px; margin: 0 auto; }
+.pj .pp-body > p,
+.pj .pp-body > ul,
+.pj .pp-body > ol,
+.pj .pp-body > blockquote,
+.pj .pp-body .pp-thread > p,
+.pj .pp-body .pp-thread > ul,
+.pj .pp-body .pp-thread > ol { max-width: 820px; margin-left: auto; margin-right: auto; }
+
+.pj .pp-body h2,
+.pj .pp-body h3,
+.pj .pp-body .pp-section-num,
+.pj .pp-body .pp-section-title,
+.pj .pp-body .pp-thread-title { text-align: center; max-width: 880px; margin-left: auto; margin-right: auto; }
+
+.pj .pp-body .pp-abstract,
+.pj .pp-body .finding,
+.pj .pp-body .why-box,
+.pj .pp-body .limitations,
+.pj .pp-body .stat-row,
+.pj .pp-body .takeaways,
+.pj .pp-body figure,
+.pj .pp-body table,
+.pj .pp-body pre { max-width: 900px; margin-left: auto; margin-right: auto; }
+
+.pj .pp-body .pp-abstract p,
+.pj .pp-body .finding p,
+.pj .pp-body .why-box p,
+.pj .pp-body .limitations p,
+.pj .pp-body .takeaway,
+.pj .pp-body figcaption,
+.pj .pp-body table p { max-width: none; margin-left: 0; margin-right: 0; }
+
+.pj .pp-body figcaption { max-width: 820px; margin-left: auto; margin-right: auto; }
+.pj .pp-body figure img,
+.pj .pp-body figure canvas,
+.pj .pp-body figure svg { width: 100%; height: auto; }
+
+.pj-back { text-align: center; margin-top: 60px; }
+
+@media (max-width: 820px) {
+  .pj .pp-body h2,
+  .pj .pp-body h3,
+  .pj .pp-body .pp-section-num,
+  .pj .pp-body .pp-section-title,
+  .pj .pp-body .pp-thread-title { text-align: left; }
+}
