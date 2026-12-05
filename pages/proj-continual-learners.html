@@ -1,116 +1,398 @@
 ---
-layout: project
+layout: default
 title: "Can Lagged Encoding Recover Ground-Truth Temporal Delays from Recurrent Representations?"
 permalink: /continual-learners/
-authors: "Saanvi S. Subramanian"
-hook: "Encoding models read the best-predicting lag of a network as evidence of when a computation happened in the brain. Human recordings carry no ground-truth delay, so I built a benchmark where the delay is planted and known."
-thesis: "A trained GRU predicts the responses almost as well as the oracle features that generated them, and still recovers the planted delay barely more often than a rule that always guesses 2. Prediction and timing are separate properties."
+description: "DELAYBENCH, a synthetic benchmark where the generating features and their token-scale delays are known, used to separate encoding performance from temporal identifiability."
 ---
 
 {% comment %}
   This page used to carry the engram continual-learning write-up. That work moved
   to /pages/projects/engram/ unchanged. The permalink here is kept so older links
   do not break, which is why the URL still reads continual-learners.
+
+  The layout is a centered academic project page, built to match the structure of
+  https://sophtang.github.io/branch-sbm/ : hero, teaser, abstract, contributions,
+  method overview with display equations, experiments, BibTeX. All styles below
+  are scoped to .np- so nothing else on the site is affected.
+
+  When a paper PDF, an arXiv id or a code repository exists, fill in the
+  commented-out link buttons in the hero.
 {% endcomment %}
 
 <style>
-  .aid { --pink: #cf4d87; --red: #a8324a; }
-  .aid .fn-label { background: var(--red); color: #fff; }
-  .aid .finding { border-left: 3px solid var(--red); }
-  .aid .why-box { border-left: 3px solid var(--pink); }
-  .aid .pp-fig figcaption strong { color: var(--red); }
-  .aid .stat .n { color: var(--red); }
-  .db-anim .db-wrap { width: 100%; aspect-ratio: 16 / 8.5; background: var(--read-card, #fffdf7); border: 1px solid var(--read-card-edge, #efe7d7); border-radius: 12px; }
-  .db-anim .db-wrap canvas { width: 100%; height: 100%; display: block; }
-  .db-anim .db-controls { display: flex; align-items: center; gap: 14px; margin-top: 10px; font-family: var(--sans); font-size: 0.82rem; color: var(--muted); flex-wrap: wrap; }
-  .db-anim .db-controls button { font-family: var(--sans); font-size: 0.76rem; border: 1px solid var(--pink); color: var(--pink); background: transparent; border-radius: 999px; padding: 4px 15px; cursor: pointer; }
-  .db-anim .db-controls input[type=range] { flex: 1; min-width: 150px; accent-color: var(--red); }
-  .db-anim .db-readout b { color: var(--red); }
-  .db-anim .db-readout b.bad { color: var(--pink); }
+  .np { --np-pink: #cf4d87; --np-red: #a8324a; margin: 0 auto; max-width: 980px; }
+  .np-hero { text-align: center; padding: 8px 0 18px; }
+  .np-eyebrow { font-family: var(--sans); font-size: 0.74rem; letter-spacing: 0.06em; text-transform: lowercase; color: var(--muted); margin-bottom: 26px; }
+  .np-eyebrow a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--border); }
+  .np-title { font-family: var(--serif); font-size: clamp(1.9rem, 3.6vw, 2.75rem); font-weight: 600; line-height: 1.18; letter-spacing: -0.015em; color: var(--ink); max-width: 860px; margin: 0 auto 22px; }
+  .np-authors { font-family: var(--sans); font-size: 1.02rem; color: var(--ink); margin-bottom: 8px; }
+  .np-authors sup { font-size: 0.68em; }
+  .np-affil { font-family: var(--sans); font-size: 0.92rem; color: var(--muted); line-height: 1.6; margin-bottom: 22px; }
+  .np-links { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 30px; }
+  .np-links a { display: inline-flex; align-items: center; gap: 7px; background: var(--ink); color: var(--paper); font-family: var(--sans); font-size: 0.82rem; border-radius: 999px; padding: 7px 18px; text-decoration: none; }
+  .np-links a:hover { opacity: 0.85; }
+
+  .np-teaser { margin: 0 0 14px; }
+  .np-lede { font-family: var(--serif); font-size: 1.06rem; line-height: 1.7; color: var(--ink); max-width: 820px; margin: 0 auto 56px; text-align: center; }
+
+  .np h2.np-h { font-family: var(--serif); font-size: 1.5rem; font-weight: 600; color: var(--ink); text-align: center; margin: 0 0 20px; }
+  .np h3.np-sub { font-family: var(--serif); font-size: 1.08rem; font-weight: 600; color: var(--np-red); margin: 36px 0 12px; }
+  .np-sec { margin: 0 0 58px; }
+  .np-prose { max-width: 820px; margin: 0 auto; }
+  .np-prose p { font-family: var(--serif); font-size: 0.99rem; line-height: 1.76; color: var(--ink); margin: 0 0 16px; }
+  .np-prose ul { margin: 0 0 16px; padding-left: 22px; }
+  .np-prose li { font-family: var(--serif); font-size: 0.99rem; line-height: 1.72; color: var(--ink); margin-bottom: 12px; }
+
+  .np-eq { font-family: var(--code); font-size: 0.92rem; color: var(--ink); background: var(--read-card); border: 1px solid var(--read-card-edge); border-radius: 10px; padding: 16px 18px; margin: 0 0 18px; overflow-x: auto; text-align: center; line-height: 1.9; }
+  .np-eq .np-eq-note { display: block; font-family: var(--sans); font-size: 0.76rem; color: var(--muted); margin-top: 8px; }
+
+  .np-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 18px; max-width: 880px; margin: 0 auto 52px; }
+  .np-stat { background: var(--read-card); border: 1px solid var(--read-card-edge); border-radius: 12px; padding: 18px 20px; }
+  .np-stat .n { font-family: var(--serif); font-size: 1.5rem; font-weight: 600; color: var(--np-red); margin-bottom: 6px; }
+  .np-stat .l { font-family: var(--sans); font-size: 0.78rem; line-height: 1.55; color: var(--muted); }
+
+  .np-fig { margin: 26px 0 30px; }
+  .np-fig .np-wrap { width: 100%; aspect-ratio: 16 / 8.5; background: var(--read-card); border: 1px solid var(--read-card-edge); border-radius: 12px; }
+  .np-fig .np-wrap canvas { width: 100%; height: 100%; display: block; }
+  .np-fig figcaption { font-family: var(--sans); font-size: 0.8rem; line-height: 1.62; color: var(--muted); max-width: 820px; margin: 12px auto 0; }
+  .np-fig figcaption strong { color: var(--np-red); font-weight: 600; }
+  .np-controls { display: flex; align-items: center; gap: 14px; margin-top: 10px; font-family: var(--sans); font-size: 0.82rem; color: var(--muted); flex-wrap: wrap; }
+  .np-controls button { font-family: var(--sans); font-size: 0.76rem; border: 1px solid var(--np-pink); color: var(--np-pink); background: transparent; border-radius: 999px; padding: 4px 15px; cursor: pointer; }
+  .np-controls input[type=range] { flex: 1; min-width: 150px; accent-color: var(--np-red); }
+  .np-readout b { color: var(--np-red); }
+  .np-readout b.bad { color: var(--np-pink); }
+
+  .np-finding { background: var(--read-card); border-left: 3px solid var(--np-red); border-radius: 0 10px 10px 0; padding: 18px 22px; max-width: 820px; margin: 0 auto 22px; }
+  .np-finding .lbl { font-family: var(--sans); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--np-red); margin-bottom: 8px; }
+  .np-finding p { margin: 0; }
+
+  .np-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; max-width: 880px; margin: 0 auto; }
+  .np-card { background: var(--read-card); border: 1px solid var(--read-card-edge); border-radius: 12px; padding: 18px 20px; font-family: var(--serif); font-size: 0.92rem; line-height: 1.6; color: var(--ink); }
+  .np-card .h { font-family: var(--sans); font-size: 0.78rem; color: var(--np-red); margin-bottom: 8px; }
+
+  .np-bib { position: relative; max-width: 820px; margin: 0 auto; }
+  .np-bib pre { background: var(--read-card); border: 1px solid var(--read-card-edge); border-radius: 12px; padding: 18px 20px; overflow-x: auto; font-family: var(--code); font-size: 0.8rem; line-height: 1.65; color: var(--ink); }
+  .np-bib button { position: absolute; top: 10px; right: 12px; font-family: var(--sans); font-size: 0.7rem; border: 1px solid var(--border); color: var(--muted); background: var(--paper); border-radius: 999px; padding: 3px 12px; cursor: pointer; }
+  .np-back { text-align: center; font-family: var(--sans); font-size: 0.82rem; margin-top: 56px; }
+  .np-back a { color: var(--muted); }
+
+  @media (max-width: 620px) {
+    .np-fig .np-wrap { aspect-ratio: 4 / 3.4; }
+  }
 </style>
 
-<div class="aid">
+<div class="np">
 
-<div class="pp-abstract">
-  <div class="pp-ab-label">Abstract</div>
-  <p>Neural encoding models test whether artificial network representations can predict biological responses to the same stimuli. Strong prediction shows that a representation carries response-relevant information, but the lag with the highest encoding score need not be the delay that generated the response. I separate the two with DELAYBENCH, a synthetic language benchmark where both the generating features and their token-scale delays are known. A 48-unit gated recurrent unit (GRU) learns next-token prediction, and ridge regression maps its hidden states to held-out synthetic responses across candidate delays. Across 12 seeds the trained GRU nearly matches the oracle representation (r = 0.970 &plusmn; 0.001 against 0.972 &plusmn; 0.001) and clearly beats both untrained recurrent states and context-free embeddings. Even so, its best-predicting lag recovers the exact planted delay for only 54.2% &plusmn; 8.2% of channel-seed pairs, a mean absolute error of 0.71 &plusmn; 0.17 tokens, barely above the 50.0% reached by always guessing a delay of 2. Recurrent states hold information across successive tokens, so several candidate lags predict the same response accurately. Encoding performance and temporal identifiability are distinct properties.</p>
-</div>
+  <header class="np-hero">
+    <p class="np-eyebrow"><a href="{{ '/projects/' | relative_url }}">&larr; projects</a></p>
+    <h1 class="np-title">Can Lagged Encoding Recover Ground-Truth Temporal Delays from Recurrent Representations?</h1>
+    <p class="np-authors">Saanvi S. Subramanian<sup>1</sup></p>
+    <p class="np-affil"><sup>1</sup>California Institute of Technology<br>DELAYBENCH, a known-delay benchmark for neural encoding models</p>
+    {% comment %}
+      <p class="np-links">
+        <a href="PAPER_URL" target="_blank" rel="noopener">Paper</a>
+        <a href="CODE_URL" target="_blank" rel="noopener">Code</a>
+      </p>
+    {% endcomment %}
+  </header>
 
-<div class="stat-row">
-  <div class="stat"><div class="n">r = 0.970</div><div class="l">Mean peak held-out correlation of the trained GRU across 12 seeds, &plusmn; 0.001, against an oracle at 0.972</div></div>
-  <div class="stat"><div class="n">54.2%</div><div class="l">Exact planted-delay recovery, 26 of 48 channel-seed pairs, mean absolute error 0.71 &plusmn; 0.17 tokens</div></div>
-  <div class="stat"><div class="n">50.0%</div><div class="l">Best constant-delay baseline, always guessing 2, which gets 24 of 48 pairs right without using the model</div></div>
-</div>
-
-<p class="pp-section-num">01, The Challenge</p>
-<h2 class="pp-section-title">Why a high encoding score does not prove timing</h2>
-
-<p>Contextual language models predict human fMRI, MEG and intracranial recordings better than context-free embeddings, and lagged encoding studies often read the best-predicting lag as evidence of when a computation occurred. That inference is hard to check in human data, because the true generating features and delays are unknown. If a recurrent representation preserves information across successive states, several candidate lags can predict the same response accurately even when only one of them matches the delay that produced it.</p>
-
-<p class="pp-section-num">02, The Approach</p>
-<h2 class="pp-section-title">Plant known delays, then run standard lagged encoding</h2>
-
-<p>DELAYBENCH samples 480 eight-token sentences per run with a controlled contextual dependency, where verb choice depends on subject animacy. Four synthetic response channels emphasize lexical, syntactic, semantic and post-verb integration features. Each channel is generated from a known stimulus vector at a planted delay of 0, 1, 2 and 2 tokens respectively, with Gaussian noise at &sigma; = 0.15.</p>
-
-<p>I train a 48-unit GRU with 24-dimensional embeddings on next-token prediction, then fit ridge readouts (&lambda; = 10) at candidate delays of 0, 1, 2 and 3 tokens using sentence-level 75/25 train and test splits across 12 seeds. The trained GRU is compared against context-free embeddings, a matched untrained GRU, lexical one-hot vectors, position-only vectors, the oracle features themselves, and a response-shuffled null.</p>
-
-<p class="pp-section-num">03, Results</p>
-<h2 class="pp-section-title">Near-oracle prediction, near-chance delay recovery</h2>
-
-<section class="pp-thread" id="identifiability">
-  <h3 class="pp-thread-title">Language training lifts prediction, and leaves timing where it was</h3>
-
-  <p>Training helps encoding, by a lot. The trained GRU reaches a mean peak held-out correlation of 0.970 &plusmn; 0.001, above the matched untrained GRU at 0.906 &plusmn; 0.004 and trained context-free embeddings at 0.835 &plusmn; 0.002, while the response-shuffled null falls to 0.028 &plusmn; 0.013. Simpler controls stay strongly predictive for an uninteresting reason, since they correlate with the planted features: lexical one-hot reaches 0.836 &plusmn; 0.001 and position alone reaches 0.645 &plusmn; 0.011.</p>
-
-  <figure class="pp-fig db-anim">
-    <div class="db-wrap"><canvas id="db-bars"></canvas></div>
-    <figcaption><strong>Figure 1. What the encoding score separates, and what it does not.</strong> Peak held-out correlation for each representation, mean across 12 seeds. The trained GRU sits a thousandth below the oracle features that generated the responses, and the shuffled null sits near zero, so the encoding score is working. Position alone still reaches 0.645, which is the warning: a feature can predict well simply by correlating with the one that generated the response.</figcaption>
+  <figure class="np-fig np-teaser">
+    <div class="np-wrap"><canvas id="np-teaser"></canvas></div>
   </figure>
 
-  <p>Near-oracle prediction does not carry timing with it. Selecting the peak-encoding lag recovers the exact planted delay in 54.2% &plusmn; 8.2% of channel-seed pairs, 26 of 48, against 50.0%, or 24 of 48, for always answering 2. Recovery also splits sharply by channel. The semantic channel recovers its planted delay in all 12 seeds. The syntax channel manages 2 of 12.</p>
+  <p class="np-lede">DELAYBENCH plants a known delay between a stimulus feature and the response it generates, then runs ordinary lagged encoding on top. A trained recurrent network predicts those responses almost as well as the features that made them, and still points at the wrong delay about as often as a rule that ignores the model entirely.</p>
 
-  <figure class="pp-fig db-anim">
-    <div class="db-wrap"><canvas id="db-smear"></canvas></div>
-    <div class="db-controls">
-      <button id="db-play" type="button">pause</button>
-      <input id="db-slider" type="range" min="35" max="130" value="60" aria-label="How much information the recurrent state carries forward between tokens">
-      <span class="db-readout">peak lag <b id="db-peak">1</b>, planted delay <b>1</b> <b id="db-verdict">recovered</b></span>
+  <section class="np-sec">
+    <h2 class="np-h">Abstract</h2>
+    <div class="np-prose">
+      <p>Neural encoding models test whether artificial network representations can predict biological responses to the same stimuli. Strong prediction shows that a representation carries response-relevant information, but the lag with the highest encoding score need not be the delay that generated the response. I separate the two with DELAYBENCH, a synthetic language benchmark where both the generating features and their token-scale delays are known. A 48-unit gated recurrent unit (GRU) learns next-token prediction, and ridge regression maps its hidden states to held-out synthetic responses across candidate delays. Across 12 seeds the trained GRU nearly matches the oracle representation (r = 0.970 &plusmn; 0.001 against 0.972 &plusmn; 0.001) and clearly beats both untrained recurrent states and context-free embeddings. Even so, its best-predicting lag recovers the exact planted delay for only 54.2% &plusmn; 8.2% of channel-seed pairs, a mean absolute error of 0.71 &plusmn; 0.17 tokens, barely above the 50.0% reached by always guessing a delay of 2. Recurrent states hold information across successive tokens, so several candidate lags predict the same response accurately. Encoding performance and temporal identifiability are distinct properties.</p>
     </div>
-    <figcaption><strong>Interactive. Persistence smears the peak off the planted delay.</strong> A GRU state carries information forward from one token to the next, so a response generated at one delay is still readable at the next. Slide persistence up and the encoding curve flattens, the correlation with sentence position takes over, and the peak slides to a delay of 2 while the response was generated at 1. The curve illustrates that mechanism and is not a measured per-lag score. The planted delays, the recovery rates and the per-channel split are the measured values.</figcaption>
-  </figure>
+  </section>
 
-  <p>The mechanism is ordinary. A GRU state carries information forward across tokens, and sentence position correlates with later structure, so ridge regression can predict a response accurately from a lag that did not generate it. Nothing is broken in the model or the regression. The quantity being read off is simply not the one being claimed.</p>
-
-  <div class="finding"><div class="fn-label">Finding</div><p>A trained GRU can nearly match oracle encoding performance, r = 0.970, while recovering the true generating delay barely better than a constant guess, 54.2% against 50.0%. Peak encoding measures linear decodability. Delay recovery measures temporal identifiability.</p></div>
-
-  <div class="why-box">
-    <div class="wb-q">Why care for network-to-brain studies?</div>
-    <p>Human neural recordings do not come with the ground truth DELAYBENCH has. When lexical identity, sentence position and recurrent persistence all support strong linear readouts, a peak encoding score on its own cannot establish when a computation occurred. Lagged encoding analyses should compare contextual models against simpler correlated features and untrained controls, use held-out sentence-level or story-level splits, select lags on separate validation data, and test the pipeline on known-delay simulations before assigning a temporal interpretation to human recordings.</p>
+  <div class="np-stats">
+    <div class="np-stat"><div class="n">r = 0.970</div><div class="l">Mean peak held-out correlation of the trained GRU across 12 seeds, &plusmn; 0.001, against an oracle at 0.972</div></div>
+    <div class="np-stat"><div class="n">54.2%</div><div class="l">Exact planted-delay recovery, 26 of 48 channel-seed pairs, mean absolute error 0.71 &plusmn; 0.17 tokens</div></div>
+    <div class="np-stat"><div class="n">50.0%</div><div class="l">Best constant-delay baseline, always guessing 2, which gets 24 of 48 pairs right without using the model</div></div>
   </div>
-</section>
 
-<p class="pp-section-num" id="takeaways">Takeaways</p>
-<h2 class="pp-section-title">What it adds up to</h2>
+  <section class="np-sec">
+    <h2 class="np-h">Key Contributions</h2>
+    <div class="np-prose">
+      <ul>
+        <li>DELAYBENCH, a synthetic language benchmark in which the generating stimulus features and their token-scale delays are planted and therefore known, so a lagged encoding pipeline can be scored on whether it recovers a delay instead of only on how well it predicts.</li>
+        <li>A direct measurement of the gap between the two quantities. A trained GRU reaches r = 0.970 against an oracle at 0.972, and recovers the planted delay for 54.2% of channel-seed pairs against 50.0% for a constant-delay rule that never looks at the model.</li>
+        <li>An account of why the gap appears. Recurrent persistence keeps a response readable from the lag after the one that generated it, and sentence position correlates with later structure, so ridge regression predicts accurately from a lag that did not produce the response.</li>
+      </ul>
+    </div>
+  </section>
 
-<div class="takeaways">
-  <div class="takeaway"><div class="tk-h">Decodability is not identifiability</div>Near-oracle prediction at r = 0.970 coexists with 54.2% delay recovery, barely above a constant-delay rule.</div>
-  <div class="takeaway"><div class="tk-h">Recurrent persistence smears timing</div>Hidden states carry information across successive tokens, so ridge regression predicts accurately from the wrong lag.</div>
-  <div class="takeaway"><div class="tk-h">Validate the pipeline on ground truth</div>Benchmark against untrained and non-contextual controls, split by sentence, and verify temporal recovery in simulation before interpreting recordings.</div>
-</div>
+  <section class="np-sec">
+    <h2 class="np-h">Overview of the Benchmark</h2>
+    <div class="np-prose">
 
-<p class="pp-section-num">Limitations</p>
-<div class="limitations">
-  <p>DELAYBENCH isolates this failure mode deliberately, in a small synthetic setting with discrete token delays, a controlled eight-token grammar, Gaussian noise, a single recurrent architecture and a narrow delay range. Human neural recordings add temporal filtering, autocorrelation, subject variability and far richer stimulus structure. Peak lags here are selected on the test set, solely to ask whether the benchmark can recover a delay it already knows. Empirical studies should select both model and lag on separate validation splits.</p>
-</div>
+      <h3 class="np-sub">Why a high encoding score does not prove timing</h3>
+      <p>Contextual language models predict human fMRI, MEG and intracranial recordings better than context-free embeddings, and lagged encoding studies often read the best-predicting lag as evidence of when a computation occurred. That inference is hard to check in human data, because the true generating features and delays are unknown. If a recurrent representation preserves information across successive states, several candidate lags can predict the same response accurately even when only one of them matches the delay that produced it.</p>
+
+      <h3 class="np-sub">Planting the delay</h3>
+      <p>DELAYBENCH samples 480 eight-token sentences per run with a controlled contextual dependency, where verb choice depends on subject animacy. Four synthetic response channels emphasize lexical, syntactic, semantic and post-verb integration features. Each channel is generated from a known stimulus vector at a planted delay of 0, 1, 2 and 2 tokens respectively, with Gaussian noise at &sigma; = 0.15.</p>
+
+      <div class="np-eq">
+        y<sub>c</sub>(t) &nbsp;=&nbsp; f<sub>c</sub>( s(t &minus; d<sub>c</sub>) ) &nbsp;+&nbsp; &epsilon;,&nbsp;&nbsp; &epsilon; ~ N(0, &sigma;<sup>2</sup>),&nbsp;&nbsp; &sigma; = 0.15
+        <span class="np-eq-note">Response channel c at token t is a function of the stimulus d<sub>c</sub> tokens earlier, with d<sub>c</sub> &isin; {0, 1, 2, 2} across the four channels.</span>
+      </div>
+    </div>
+
+    <figure class="np-fig">
+      <div class="np-wrap"><canvas id="np-design"></canvas></div>
+      <figcaption><strong>Figure 1. How a delay gets planted.</strong> An eight-token sentence streams through the GRU. Each of the four response channels reads the stimulus at its own fixed offset, so the lexical channel responds to the current token, the syntax channel to the token before it, and the semantic and integration channels to the token two positions back. The planted delays are the quantity the encoding analysis is later asked to recover.</figcaption>
+    </figure>
+
+    <div class="np-prose">
+      <h3 class="np-sub">Lagged encoding on top</h3>
+      <p>I train a 48-unit GRU with 24-dimensional embeddings on next-token prediction, then fit ridge readouts (&lambda; = 10) at candidate delays of 0, 1, 2 and 3 tokens using sentence-level 75/25 train and test splits across 12 seeds. The trained GRU is compared against context-free embeddings, a matched untrained GRU, lexical one-hot vectors, position-only vectors, the oracle features themselves, and a response-shuffled null.</p>
+
+      <div class="np-eq">
+        w&#770;<sub>c,&#8467;</sub> &nbsp;=&nbsp; arg min<sub>w</sub> &nbsp; &#8721;<sub>t</sub> ( y<sub>c</sub>(t) &minus; w<sup>&#8868;</sup> h(t &minus; &#8467;) )<sup>2</sup> &nbsp;+&nbsp; &lambda; &#8214;w&#8214;<sup>2</sup>,&nbsp;&nbsp; &lambda; = 10
+        <span class="np-eq-note">One ridge readout per channel c and candidate lag &#8467; &isin; {0, 1, 2, 3}, mapping the GRU hidden state h to the response.</span>
+      </div>
+
+      <p>Two numbers come out of the same fit, and the paper keeps them apart. The first is the encoding score, the held-out correlation at the best lag. The second is delay recovery, whether that best lag equals the delay that generated the channel.</p>
+
+      <div class="np-eq">
+        r<sub>c</sub><sup>peak</sup> = max<sub>&#8467;</sub> r( y<sub>c</sub>, y&#770;<sub>c,&#8467;</sub> ) &nbsp;&nbsp;&nbsp;&nbsp; &#8467;&#770;<sub>c</sub> = arg max<sub>&#8467;</sub> r( y<sub>c</sub>, y&#770;<sub>c,&#8467;</sub> ) &nbsp;&nbsp;&nbsp;&nbsp; recovery = 1[ &#8467;&#770;<sub>c</sub> = d<sub>c</sub> ]
+        <span class="np-eq-note">Prediction quality and temporal identifiability are read off the same curve, and they do not have to agree.</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="np-sec">
+    <h2 class="np-h">Experiments</h2>
+
+    <div class="np-prose">
+      <h3 class="np-sub">Language training lifts prediction, and leaves timing where it was</h3>
+      <p>Training helps encoding, by a lot. The trained GRU reaches a mean peak held-out correlation of 0.970 &plusmn; 0.001, above the matched untrained GRU at 0.906 &plusmn; 0.004 and trained context-free embeddings at 0.835 &plusmn; 0.002, while the response-shuffled null falls to 0.028 &plusmn; 0.013. Simpler controls stay strongly predictive for an uninteresting reason, since they correlate with the planted features. Lexical one-hot reaches 0.836 &plusmn; 0.001 and position alone reaches 0.645 &plusmn; 0.011.</p>
+    </div>
+
+    <figure class="np-fig">
+      <div class="np-wrap"><canvas id="np-bars"></canvas></div>
+      <figcaption><strong>Figure 2. What the encoding score separates, and what it does not.</strong> Peak held-out correlation for each representation, mean across 12 seeds. The trained GRU sits a thousandth below the oracle features that generated the responses, and the shuffled null sits near zero, so the encoding score is working. Position alone still reaches 0.645, which is the warning. A feature can predict well simply by correlating with the one that generated the response.</figcaption>
+    </figure>
+
+    <div class="np-prose">
+      <p>Near-oracle prediction does not carry timing with it. Selecting the peak-encoding lag recovers the exact planted delay in 54.2% &plusmn; 8.2% of channel-seed pairs, 26 of 48, against 50.0%, or 24 of 48, for always answering 2. Recovery also splits sharply by channel. The semantic channel recovers its planted delay in all 12 seeds. The syntax channel manages 2 of 12.</p>
+    </div>
+
+    <figure class="np-fig">
+      <div class="np-wrap"><canvas id="np-recovery"></canvas></div>
+      <figcaption><strong>Figure 3. Recovery, and the rule that does not use the model.</strong> Exact planted-delay recovery across the 12 seeds. Pooled across all four channels the peak-encoding lag is right for 26 of 48 channel-seed pairs, and always answering 2 is right for 24 of 48. The pooled number hides a split. The semantic channel is recovered every time, and the syntax channel almost never is.</figcaption>
+    </figure>
+
+    <div class="np-prose">
+      <h3 class="np-sub">Why the peak drifts off the planted delay</h3>
+      <p>The mechanism is ordinary. A GRU state carries information forward across tokens, and sentence position correlates with later structure, so ridge regression can predict a response accurately from a lag that did not generate it. Nothing is broken in the model or the regression. The quantity being read off is simply not the one being claimed.</p>
+    </div>
+
+    <figure class="np-fig">
+      <div class="np-wrap"><canvas id="np-smear"></canvas></div>
+      <div class="np-controls">
+        <button id="np-play" type="button">pause</button>
+        <input id="np-slider" type="range" min="35" max="130" value="60" aria-label="How much information the recurrent state carries forward between tokens">
+        <span class="np-readout">peak lag <b id="np-peak">1</b>, planted delay <b>1</b> <b id="np-verdict">recovered</b></span>
+      </div>
+      <figcaption><strong>Figure 4, interactive. Persistence smears the peak off the planted delay.</strong> A GRU state carries information forward from one token to the next, so a response generated at one delay is still readable at the next. Slide persistence up and the encoding curve flattens, the correlation with sentence position takes over, and the peak slides to a delay of 2 while the response was generated at 1. The curve illustrates that mechanism and is not a measured per-lag score. The planted delays, the recovery rates and the per-channel split are the measured values.</figcaption>
+    </figure>
+
+    <div class="np-finding">
+      <div class="lbl">Finding</div>
+      <div class="np-prose"><p>A trained GRU can nearly match oracle encoding performance, r = 0.970, while recovering the true generating delay barely better than a constant guess, 54.2% against 50.0%. Peak encoding measures linear decodability. Delay recovery measures temporal identifiability.</p></div>
+    </div>
+
+    <div class="np-prose">
+      <h3 class="np-sub">Why this matters for network-to-brain studies</h3>
+      <p>Human neural recordings do not come with the ground truth DELAYBENCH has. When lexical identity, sentence position and recurrent persistence all support strong linear readouts, a peak encoding score on its own cannot establish when a computation occurred. Lagged encoding analyses should compare contextual models against simpler correlated features and untrained controls, use held-out sentence-level or story-level splits, select lags on separate validation data, and test the pipeline on known-delay simulations before assigning a temporal interpretation to human recordings.</p>
+    </div>
+  </section>
+
+  <section class="np-sec">
+    <h2 class="np-h">Takeaways</h2>
+    <div class="np-cards">
+      <div class="np-card"><div class="h">Decodability is not identifiability</div>Near-oracle prediction at r = 0.970 coexists with 54.2% delay recovery, barely above a constant-delay rule.</div>
+      <div class="np-card"><div class="h">Recurrent persistence smears timing</div>Hidden states carry information across successive tokens, so ridge regression predicts accurately from the wrong lag.</div>
+      <div class="np-card"><div class="h">Validate the pipeline on ground truth</div>Benchmark against untrained and non-contextual controls, split by sentence, and verify temporal recovery in simulation before interpreting recordings.</div>
+    </div>
+  </section>
+
+  <section class="np-sec">
+    <h2 class="np-h">Limitations</h2>
+    <div class="np-prose">
+      <p>DELAYBENCH isolates this failure mode deliberately, in a small synthetic setting with discrete token delays, a controlled eight-token grammar, Gaussian noise, a single recurrent architecture and a narrow delay range. Human neural recordings add temporal filtering, autocorrelation, subject variability and far richer stimulus structure. Peak lags here are selected on the test set, solely to ask whether the benchmark can recover a delay it already knows. Empirical studies should select both model and lag on separate validation splits.</p>
+    </div>
+  </section>
+
+  <section class="np-sec">
+    <h2 class="np-h">BibTeX</h2>
+    <div class="np-bib">
+      <button type="button" id="np-copy">copy</button>
+<pre id="np-bibtex">@misc{subramanian2026delaybench,
+  title  = {Can Lagged Encoding Recover Ground-Truth Temporal Delays
+            from Recurrent Representations?},
+  author = {Subramanian, Saanvi S.},
+  year   = {2026},
+  note   = {DELAYBENCH, a known-delay benchmark for neural encoding models}
+}</pre>
+    </div>
+  </section>
+
+  <p class="np-back"><a href="{{ '/projects/' | relative_url }}">&larr; all projects</a></p>
 
 </div>
 
 <script>
-/* Figure 1. Measured peak held-out correlation per representation, drawn as bars
-   that grow once the figure scrolls into view. */
+/* Shared helpers for the four canvas figures on this page. Each figure is
+   self-contained, so if one fails to start the rest of the page still reads. */
 (function(){
-  var cv=document.getElementById('db-bars'); if(!cv||!cv.getContext)return;
-  var ctx=cv.getContext('2d'), DPR=Math.min(2,window.devicePixelRatio||1);
+  window.npCol = function(v,f){ try{var c=getComputedStyle(document.documentElement).getPropertyValue(v).trim();return c||f;}catch(e){return f;} };
+  window.npFit = function(cv){
+    var ctx=cv.getContext('2d'), DPR=Math.min(2,window.devicePixelRatio||1);
+    var w=cv.clientWidth,h=cv.clientHeight;
+    cv.width=Math.max(1,w*DPR); cv.height=Math.max(1,h*DPR);
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+    return ctx;
+  };
+})();
+
+/* Teaser. Tokens stream in, the hidden state carries history forward, and a
+   response is generated from the token two positions back. The point of the
+   animation is that the state at the current step still contains the token
+   that generated the response, which is what makes the lag ambiguous. */
+(function(){
+  var cv=document.getElementById('np-teaser'); if(!cv||!cv.getContext)return;
+  var ctx=npFit(cv);
+  var TOK=['the','curious','otter','quietly','opened','the','small','latch'];
+  var DELAY=2, t=0;
+  function draw(){
+    var w=cv.clientWidth,h=cv.clientHeight; ctx.clearRect(0,0,w,h);
+    var pink=npCol('--np-pink','#cf4d87'), red=npCol('--np-red','#a8324a'), mut='#9a9183';
+    var ink=npCol('--ink','#17090f');
+    var n=TOK.length, L=46, R=34, span=w-L-R, step=span/n;
+    var head=(t*0.55)%(n+3)-1;
+    var yTok=h*0.26, yState=h*0.55, yResp=h*0.84;
+    ctx.font='11px Inter,system-ui,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+
+    /* row labels */
+    ctx.textAlign='left'; ctx.fillStyle=mut; ctx.font='10px Inter,system-ui,sans-serif';
+    ctx.fillText('tokens', 8, yTok-26);
+    ctx.fillText('GRU state', 8, yState-26);
+    ctx.fillText('response', 8, yResp-26);
+    ctx.textAlign='center'; ctx.font='11px Inter,system-ui,sans-serif';
+
+    for(var i=0;i<n;i++){
+      var x=L+step*i+step/2;
+      var seen = i<=head;
+      var isHead = Math.floor(head)===i;
+      var isSrc = Math.floor(head)-DELAY===i;
+      /* token chip */
+      ctx.fillStyle = seen ? (isSrc?pink:(isHead?red:'#cfc5b4')) : '#e8e0d2';
+      var tw=Math.max(34, ctx.measureText(TOK[i]).width+16);
+      roundRect(ctx, x-tw/2, yTok-11, tw, 22, 11); ctx.fill();
+      ctx.fillStyle = seen && (isSrc||isHead) ? '#fff' : (seen?ink:'#b9b0a1');
+      ctx.fillText(TOK[i], x, yTok);
+      /* state blob, opacity decays with distance behind the head */
+      if(seen){
+        var age=head-i;
+        var a=Math.max(0, Math.min(1, 1-age/3.2));
+        ctx.globalAlpha=0.18+0.72*a;
+        ctx.fillStyle = isSrc ? pink : red;
+        ctx.beginPath(); ctx.arc(x, yState, 5+6*a, 0, 7); ctx.fill();
+        ctx.globalAlpha=1;
+      }
+      /* response marker at the head, generated from the token DELAY back */
+      if(isHead && i-DELAY>=0){
+        ctx.strokeStyle=pink; ctx.lineWidth=1.6; ctx.setLineDash([3,3]);
+        ctx.beginPath();
+        ctx.moveTo(L+step*(i-DELAY)+step/2, yTok+13);
+        ctx.lineTo(L+step*(i-DELAY)+step/2, yResp);
+        ctx.lineTo(x-9, yResp);
+        ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle=pink; ctx.beginPath(); ctx.arc(x, yResp, 6, 0, 7); ctx.fill();
+        ctx.fillStyle=mut; ctx.font='10px Inter,system-ui,sans-serif';
+        ctx.fillText('generated '+DELAY+' tokens back', (L+step*(i-DELAY)+step/2 + x)/2, yResp+18);
+        ctx.font='11px Inter,system-ui,sans-serif';
+      }
+    }
+    /* state track */
+    ctx.strokeStyle='#e4dcce'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(L, yState); ctx.lineTo(w-R, yState); ctx.stroke();
+  }
+  function roundRect(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
+  function loop(){ t+=0.012; draw(); requestAnimationFrame(loop); }
+  window.addEventListener('resize',function(){ctx=npFit(cv);draw();});
+  loop();
+})();
+
+/* Figure 1. The four response channels and the offsets they read the stimulus
+   at. A sweeping token index shows which stimulus position each channel is
+   responding to at the current step. */
+(function(){
+  var cv=document.getElementById('np-design'); if(!cv||!cv.getContext)return;
+  var ctx=npFit(cv);
+  var CH=[{k:'lexical',d:0},{k:'syntax',d:1},{k:'semantic',d:2},{k:'integration',d:2}];
+  var N=8, t=0;
+  function draw(){
+    var w=cv.clientWidth,h=cv.clientHeight; ctx.clearRect(0,0,w,h);
+    var pink=npCol('--np-pink','#cf4d87'), red=npCol('--np-red','#a8324a'), mut='#9a9183';
+    var L=104, R=28, T=30, B=34, span=w-L-R, step=span/N;
+    var head=3+Math.floor((t*0.5)%(N-3));
+    ctx.font='11px Inter,system-ui,sans-serif'; ctx.textBaseline='middle';
+
+    /* stimulus row */
+    ctx.textAlign='right'; ctx.fillStyle=mut; ctx.fillText('token position', L-12, T);
+    ctx.textAlign='center';
+    for(var i=0;i<N;i++){
+      var x=L+step*i+step/2;
+      ctx.fillStyle = i<=head ? '#cfc5b4' : '#e8e0d2';
+      ctx.beginPath(); ctx.arc(x,T,9,0,7); ctx.fill();
+      ctx.fillStyle = i<=head ? '#fff' : '#b9b0a1';
+      ctx.fillText(String(i), x, T);
+    }
+
+    /* channel rows */
+    var rowH=(h-T-B-18)/CH.length;
+    for(var c=0;c<CH.length;c++){
+      var y=T+22+rowH*c+rowH/2;
+      ctx.textAlign='right'; ctx.fillStyle=mut;
+      ctx.fillText(CH[c].k, L-12, y);
+      ctx.textAlign='left'; ctx.fillStyle='#b9b0a1'; ctx.font='10px Inter,system-ui,sans-serif';
+      ctx.fillText('delay '+CH[c].d, w-R+2-0, y);
+      ctx.font='11px Inter,system-ui,sans-serif';
+      ctx.strokeStyle='#e4dcce'; ctx.lineWidth=1;
+      ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(w-R-46, y); ctx.stroke();
+      var src=head-CH[c].d;
+      var xr=L+step*head+step/2;
+      /* response dot at the current step */
+      ctx.fillStyle=red; ctx.beginPath(); ctx.arc(xr, y, 5.5, 0, 7); ctx.fill();
+      if(src>=0){
+        var xs=L+step*src+step/2;
+        ctx.strokeStyle=pink; ctx.lineWidth=1.5; ctx.setLineDash([3,3]);
+        ctx.beginPath(); ctx.moveTo(xs, T+11); ctx.lineTo(xs, y-9); ctx.lineTo(xr-7, y); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle=pink; ctx.beginPath(); ctx.arc(xs, T, 9, 0, 7); ctx.fill();
+        ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.fillText(String(src), xs, T);
+      }
+    }
+    ctx.textAlign='center'; ctx.fillStyle=mut; ctx.font='10px Inter,system-ui,sans-serif';
+    ctx.fillText('each channel responds at the current token to the stimulus at its own planted offset', L+span/2, h-12);
+  }
+  function loop(){ t+=0.016; draw(); requestAnimationFrame(loop); }
+  window.addEventListener('resize',function(){ctx=npFit(cv);draw();});
+  loop();
+})();
+
+/* Figure 2. Measured peak held-out correlation per representation, drawn as
+   bars that grow once the figure scrolls into view. */
+(function(){
+  var cv=document.getElementById('np-bars'); if(!cv||!cv.getContext)return;
+  var ctx=npFit(cv);
   var DATA=[
     {k:'oracle features', v:0.972, hl:1},
     {k:'trained GRU', v:0.970, hl:2},
@@ -120,12 +402,10 @@ thesis: "A trained GRU predicts the responses almost as well as the oracle featu
     {k:'position only', v:0.645, hl:0},
     {k:'shuffled null', v:0.028, hl:0}
   ];
-  function col(v,f){ try{var c=getComputedStyle(document.documentElement).getPropertyValue(v).trim();return c||f;}catch(e){return f;} }
   var t=0, running=false;
-  function resize(){var w=cv.clientWidth,h=cv.clientHeight;cv.width=Math.max(1,w*DPR);cv.height=Math.max(1,h*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);draw();}
   function draw(){
     var w=cv.clientWidth,h=cv.clientHeight; ctx.clearRect(0,0,w,h);
-    var pink=col('--pink','#cf4d87'), red=col('--red','#a8324a'), mut='#9a9183';
+    var pink=npCol('--np-pink','#cf4d87'), red=npCol('--np-red','#a8324a'), mut='#9a9183';
     var L=118, R=52, T=16, B=30, n=DATA.length;
     var rowH=(h-T-B)/n, barH=Math.min(15, rowH*0.52);
     ctx.font='11px Inter,system-ui,sans-serif';
@@ -150,20 +430,68 @@ thesis: "A trained GRU predicts the responses almost as well as the oracle featu
   if('IntersectionObserver' in window){
     new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting) start(); }); },{threshold:0.25}).observe(cv);
   } else { start(); }
-  window.addEventListener('resize',resize); resize();
+  window.addEventListener('resize',function(){ctx=npFit(cv);draw();});
+  draw();
 })();
 
-/* Figure 2. Encoding score across candidate lags as recurrent persistence rises.
-   The curve is schematic; the planted delay and the wrong peak it slides to are
-   the ones the syntax channel actually shows. */
+/* Figure 3. Measured delay recovery. Pooled recovery against the constant-rule
+   baseline, plus the two per-channel rates reported in the results. */
 (function(){
-  var cv=document.getElementById('db-smear'); if(!cv||!cv.getContext)return;
-  var ctx=cv.getContext('2d'), DPR=Math.min(2,window.devicePixelRatio||1);
+  var cv=document.getElementById('np-recovery'); if(!cv||!cv.getContext)return;
+  var ctx=npFit(cv);
+  var DATA=[
+    {k:'pooled, peak-encoding lag', v:26/48, lab:'26 / 48', hl:2},
+    {k:'pooled, always guess 2', v:24/48, lab:'24 / 48', hl:0},
+    {k:'semantic channel', v:12/12, lab:'12 / 12', hl:1},
+    {k:'syntax channel', v:2/12, lab:'2 / 12', hl:1}
+  ];
+  var t=0, running=false;
+  function draw(){
+    var w=cv.clientWidth,h=cv.clientHeight; ctx.clearRect(0,0,w,h);
+    var pink=npCol('--np-pink','#cf4d87'), red=npCol('--np-red','#a8324a'), mut='#9a9183';
+    var L=168, R=58, T=22, B=34, n=DATA.length;
+    var rowH=(h-T-B)/n, barH=Math.min(17, rowH*0.5);
+    ctx.font='11px Inter,system-ui,sans-serif';
+    for(var i=0;i<n;i++){
+      var d=DATA[i], y=T+rowH*i+rowH/2;
+      ctx.fillStyle=mut; ctx.textAlign='right'; ctx.textBaseline='middle';
+      ctx.fillText(d.k, L-10, y);
+      ctx.fillStyle='#ece4d6'; ctx.fillRect(L, y-barH/2, w-L-R, barH);
+      var ease=Math.min(1, Math.max(0, t-i*0.1)); ease=1-Math.pow(1-ease,3);
+      ctx.fillStyle = d.hl===2 ? red : (d.hl===1 ? pink : '#c9bfae');
+      ctx.fillRect(L, y-barH/2, (w-L-R)*d.v*ease, barH);
+      ctx.fillStyle = d.hl ? red : mut; ctx.textAlign='left';
+      ctx.fillText(d.lab, L+(w-L-R)*d.v*ease+8, y);
+    }
+    /* chance line for four candidate lags */
+    var xc=L+(w-L-R)*0.25;
+    ctx.strokeStyle='rgba(154,145,131,0.55)'; ctx.setLineDash([4,4]); ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(xc, T-6); ctx.lineTo(xc, h-B+6); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle=mut; ctx.textAlign='center'; ctx.textBaseline='alphabetic';
+    ctx.font='10px Inter,system-ui,sans-serif';
+    ctx.fillText('chance, 1 of 4 lags', xc, T-10);
+    ctx.font='11px Inter,system-ui,sans-serif';
+    ctx.fillText('share of channel-seed pairs where the selected lag equals the planted delay', L+(w-L-R)/2, h-10);
+  }
+  function loop(){ if(t<1.8){ t+=0.016; draw(); requestAnimationFrame(loop);} else { t=1.8; draw(); } }
+  function start(){ if(running)return; running=true; loop(); }
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting) start(); }); },{threshold:0.25}).observe(cv);
+  } else { start(); }
+  window.addEventListener('resize',function(){ctx=npFit(cv);draw();});
+  draw();
+})();
+
+/* Figure 4. Encoding score across candidate lags as recurrent persistence
+   rises. The curve is schematic; the planted delay and the wrong peak it
+   slides to are the ones the syntax channel actually shows. */
+(function(){
+  var cv=document.getElementById('np-smear'); if(!cv||!cv.getContext)return;
+  var ctx=npFit(cv);
   var PLANTED=1, LAGS=[0,1,2,3], SMIN=0.35, SMAX=1.30;
-  var slider=document.getElementById('db-slider'), btn=document.getElementById('db-play');
-  var peakEl=document.getElementById('db-peak'), vEl=document.getElementById('db-verdict');
+  var slider=document.getElementById('np-slider'), btn=document.getElementById('np-play');
+  var peakEl=document.getElementById('np-peak'), vEl=document.getElementById('np-verdict');
   var s=0.60, playing=true, dir=1;
-  function col(v,f){ try{var c=getComputedStyle(document.documentElement).getPropertyValue(v).trim();return c||f;}catch(e){return f;} }
   /* As the state mixes more history, the single-token feature that generated the
      response gets harder to read off while the slow position signal, which lines
      up with a lag of 2, gets easier. The sum is what ridge regression sees. */
@@ -173,28 +501,24 @@ thesis: "A trained GRU predicts the responses almost as well as the oracle featu
     var pos=(0.05+0.45*p)*Math.exp(-Math.pow(d-2,2)/(2*1.0*1.0));
     return Math.min(0.995, sig+pos);
   }
-  function resize(){var w=cv.clientWidth,h=cv.clientHeight;cv.width=Math.max(1,w*DPR);cv.height=Math.max(1,h*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);}
   function X(d,w){var L=56,R=26;return L+(d/3)*(w-L-R);}
   function Y(v,h){var T=20,B=44;return T+(1.02-v)/(1.02-0)*(h-T-B);}
   function dot(x,y,r,c){ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=c;ctx.fill();}
   function draw(){
     var w=cv.clientWidth,h=cv.clientHeight; ctx.clearRect(0,0,w,h);
-    var pink=col('--pink','#cf4d87'), red=col('--red','#a8324a'), mut='#9a9183';
+    var pink=npCol('--np-pink','#cf4d87'), red=npCol('--np-red','#a8324a'), mut='#9a9183';
     ctx.strokeStyle='#e4dcce'; ctx.lineWidth=1;
     ctx.beginPath(); ctx.moveTo(X(0,w),Y(1.02,h)); ctx.lineTo(X(0,w),Y(0,h)); ctx.lineTo(X(3,w),Y(0,h)); ctx.stroke();
     ctx.fillStyle=mut; ctx.font='11px Inter,system-ui,sans-serif'; ctx.textAlign='center';
     ctx.save(); ctx.translate(16,h/2); ctx.rotate(-Math.PI/2); ctx.fillText('encoding score (held-out r)',0,0); ctx.restore();
     ctx.fillText('candidate lag, in tokens', (X(0,w)+X(3,w))/2, h-14);
-    /* planted delay */
     ctx.setLineDash([4,4]); ctx.strokeStyle='rgba(154,145,131,0.6)';
     ctx.beginPath(); ctx.moveTo(X(PLANTED,w),Y(1.02,h)); ctx.lineTo(X(PLANTED,w),Y(0,h)); ctx.stroke(); ctx.setLineDash([]);
     ctx.fillStyle=mut; ctx.font='600 11px Inter,system-ui,sans-serif';
     ctx.fillText('planted delay', X(PLANTED,w), Y(1.02,h)-6);
-    /* curve */
     ctx.strokeStyle=red; ctx.lineWidth=2.2; ctx.beginPath();
     for(var d=0;d<=3.001;d+=0.02){ var x=X(d,w), y=Y(score(d),h); if(d<=0)ctx.moveTo(x,y); else ctx.lineTo(x,y); }
     ctx.stroke();
-    /* the four lags that are actually fitted */
     var best=0, bv=-1;
     LAGS.forEach(function(d){ var v=score(d); if(v>bv+1e-9){bv=v;best=d;} });
     LAGS.forEach(function(d){
@@ -214,6 +538,18 @@ thesis: "A trained GRU predicts the responses almost as well as the oracle featu
   function loop(){ if(playing){ s+=0.0035*dir; if(s>=1.30){s=1.30;dir=-1;} if(s<=0.35){s=0.35;dir=1;} } draw(); requestAnimationFrame(loop); }
   if(slider) slider.addEventListener('input',function(){ playing=false; if(btn)btn.textContent='play'; s=slider.value/100; });
   if(btn) btn.addEventListener('click',function(){ playing=!playing; btn.textContent=playing?'pause':'play'; });
-  window.addEventListener('resize',resize); resize(); loop();
+  window.addEventListener('resize',function(){ctx=npFit(cv);draw();});
+  loop();
+})();
+
+/* BibTeX copy button. */
+(function(){
+  var b=document.getElementById('np-copy'), p=document.getElementById('np-bibtex');
+  if(!b||!p)return;
+  b.addEventListener('click',function(){
+    var done=function(){ b.textContent='copied'; setTimeout(function(){b.textContent='copy';},1600); };
+    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(p.textContent).then(done,function(){}); }
+    else { var r=document.createRange(); r.selectNodeContents(p); var s=window.getSelection(); s.removeAllRanges(); s.addRange(r); try{document.execCommand('copy');done();}catch(e){} }
+  });
 })();
 </script>
