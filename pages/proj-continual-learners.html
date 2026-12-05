@@ -76,7 +76,7 @@ thesis: "A trained GRU predicts the responses almost as well as the oracle featu
       <input id="db-slider" type="range" min="35" max="130" value="60" aria-label="How much information the recurrent state carries forward between tokens">
       <span class="db-readout">peak lag <b id="db-peak">1</b>, planted delay <b>1</b> <b id="db-verdict">recovered</b></span>
     </div>
-    <figcaption><strong>Interactive. Persistence smears the peak off the planted delay.</strong> A GRU state carries information forward from one token to the next, so a response generated at one delay is still readable at the next. Slide persistence up and the encoding curve flattens, the nuisance correlation with sentence position takes over, and the peak slides to a delay of 2 while the response was generated at 1. The curve is schematic. The planted delays, the recovery rates and the per-channel split are the measured values.</figcaption>
+    <figcaption><strong>Interactive. Persistence smears the peak off the planted delay.</strong> A GRU state carries information forward from one token to the next, so a response generated at one delay is still readable at the next. Slide persistence up and the encoding curve flattens, the correlation with sentence position takes over, and the peak slides to a delay of 2 while the response was generated at 1. The curve illustrates that mechanism and is not a measured per-lag score. The planted delays, the recovery rates and the per-channel split are the measured values.</figcaption>
   </figure>
 
   <p>The mechanism is ordinary. A GRU state carries information forward across tokens, and sentence position correlates with later structure, so ridge regression can predict a response accurately from a lag that did not generate it. Nothing is broken in the model or the regression. The quantity being read off is simply not the one being claimed.</p>
@@ -159,15 +159,19 @@ thesis: "A trained GRU predicts the responses almost as well as the oracle featu
 (function(){
   var cv=document.getElementById('db-smear'); if(!cv||!cv.getContext)return;
   var ctx=cv.getContext('2d'), DPR=Math.min(2,window.devicePixelRatio||1);
-  var PLANTED=1, LAGS=[0,1,2,3], NUIS=0.062;
+  var PLANTED=1, LAGS=[0,1,2,3], SMIN=0.35, SMAX=1.30;
   var slider=document.getElementById('db-slider'), btn=document.getElementById('db-play');
   var peakEl=document.getElementById('db-peak'), vEl=document.getElementById('db-verdict');
   var s=0.60, playing=true, dir=1;
   function col(v,f){ try{var c=getComputedStyle(document.documentElement).getPropertyValue(v).trim();return c||f;}catch(e){return f;} }
+  /* As the state mixes more history, the single-token feature that generated the
+     response gets harder to read off while the slow position signal, which lines
+     up with a lag of 2, gets easier. The sum is what ridge regression sees. */
   function score(d){
-    var peak=0.97*Math.exp(-Math.pow(d-PLANTED,2)/(2*s*s));
-    var pos=NUIS*s*Math.exp(-Math.pow(d-2,2)/(2*1.1*1.1));
-    return Math.min(0.995, peak+pos);
+    var p=(s-SMIN)/(SMAX-SMIN);
+    var sig=(0.97-0.42*p)*Math.exp(-Math.pow(d-PLANTED,2)/(2*s*s));
+    var pos=(0.05+0.45*p)*Math.exp(-Math.pow(d-2,2)/(2*1.0*1.0));
+    return Math.min(0.995, sig+pos);
   }
   function resize(){var w=cv.clientWidth,h=cv.clientHeight;cv.width=Math.max(1,w*DPR);cv.height=Math.max(1,h*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);}
   function X(d,w){var L=56,R=26;return L+(d/3)*(w-L-R);}
