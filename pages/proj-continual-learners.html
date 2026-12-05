@@ -1,14 +1,17 @@
 ---
 layout: project
-title: "Information Over Time in Continual Learners"
+title: "Can Lagged Encoding Recover Ground-Truth Temporal Delays from Recurrent Representations?"
 permalink: /continual-learners/
 authors: "Saanvi S. Subramanian"
-links:
-  - label: "Blog"
-    url: "/writing/apical-dust/"
-hook: "A learner that keeps training on new tasks tends to overwrite what it already knew. Biologically inspired learning rules are often reported to forget less than backpropagation, so I checked whether that advantage survives a fair comparison."
-thesis: "Once learning accuracy is matched and the baseline is tuned as hard as the rule, the retention advantage of local learning rules is under a third of a point, while replay adds about ten. On this protocol, retention tracks learning accuracy rather than locality."
+hook: "Encoding models read the best-predicting lag of a network as evidence of when a computation happened in the brain. Human recordings carry no ground-truth delay, so I built a benchmark where the delay is planted and known."
+thesis: "A trained GRU predicts the responses almost as well as the oracle features that generated them, and still recovers the planted delay barely more often than a rule that always guesses 2. Prediction and timing are separate properties."
 ---
+
+{% comment %}
+  This page used to carry the engram continual-learning write-up. That work moved
+  to /pages/projects/engram/ unchanged. The permalink here is kept so older links
+  do not break, which is why the URL still reads continual-learners.
+{% endcomment %}
 
 <style>
   .aid { --pink: #cf4d87; --red: #a8324a; }
@@ -17,70 +20,72 @@ thesis: "Once learning accuracy is matched and the baseline is tuned as hard as 
   .aid .why-box { border-left: 3px solid var(--pink); }
   .aid .pp-fig figcaption strong { color: var(--red); }
   .aid .stat .n { color: var(--red); }
-  .cl-anim .cl-wrap { width: 100%; aspect-ratio: 16 / 8.5; background: var(--read-card, #fffdf7); border: 1px solid var(--read-card-edge, #efe7d7); border-radius: 12px; }
-  .cl-anim .cl-wrap canvas { width: 100%; height: 100%; display: block; }
-  .cl-anim .cl-controls { display: flex; align-items: center; gap: 14px; margin-top: 10px; font-family: var(--sans); font-size: 0.82rem; color: var(--muted); flex-wrap: wrap; }
-  .cl-anim .cl-controls button { font-family: var(--sans); font-size: 0.76rem; border: 1px solid var(--pink); color: var(--pink); background: transparent; border-radius: 999px; padding: 4px 15px; cursor: pointer; }
-  .cl-anim .cl-controls input[type=range] { flex: 1; min-width: 150px; accent-color: var(--red); }
-  .cl-anim .cl-readout b { color: var(--red); }
+  .db-anim .db-wrap { width: 100%; aspect-ratio: 16 / 8.5; background: var(--read-card, #fffdf7); border: 1px solid var(--read-card-edge, #efe7d7); border-radius: 12px; }
+  .db-anim .db-wrap canvas { width: 100%; height: 100%; display: block; }
+  .db-anim .db-controls { display: flex; align-items: center; gap: 14px; margin-top: 10px; font-family: var(--sans); font-size: 0.82rem; color: var(--muted); flex-wrap: wrap; }
+  .db-anim .db-controls button { font-family: var(--sans); font-size: 0.76rem; border: 1px solid var(--pink); color: var(--pink); background: transparent; border-radius: 999px; padding: 4px 15px; cursor: pointer; }
+  .db-anim .db-controls input[type=range] { flex: 1; min-width: 150px; accent-color: var(--red); }
+  .db-anim .db-readout b { color: var(--red); }
+  .db-anim .db-readout b.bad { color: var(--pink); }
 </style>
 
 <div class="aid">
 
 <div class="pp-abstract">
   <div class="pp-ab-label">Abstract</div>
-  <p>What happens to an old skill when a model keeps training on new ones? The same training that teaches a new task can quietly overwrite an old one, and in a deployed model that is catastrophic forgetting with a cost attached, since the behavior being overwritten can be a capability or a safety property the model had before. Biologically inspired learning rules are often reported to forget less than backpropagation, so I tested whether the advantage survives a fair comparison on class-incremental Split-CIFAR-10. A rule that learns each new task less well also has less to forget, so I first calibrated an instrument, then scored each rule against backpropagation at the same learning accuracy, tuning the baseline as hard as the rule. Feedback alignment and direct feedback alignment matched backpropagation, predictive coding retained 0.21 points more, and replay added 10.6. Any retention advantage from locality on this protocol stays under a third of a point.</p>
+  <p>Neural encoding models test whether artificial network representations can predict biological responses to the same stimuli. Strong prediction shows that a representation carries response-relevant information, but the lag with the highest encoding score need not be the delay that generated the response. I separate the two with DELAYBENCH, a synthetic language benchmark where both the generating features and their token-scale delays are known. A 48-unit gated recurrent unit (GRU) learns next-token prediction, and ridge regression maps its hidden states to held-out synthetic responses across candidate delays. Across 12 seeds the trained GRU nearly matches the oracle representation (r = 0.970 &plusmn; 0.001 against 0.972 &plusmn; 0.001) and clearly beats both untrained recurrent states and context-free embeddings. Even so, its best-predicting lag recovers the exact planted delay for only 54.2% &plusmn; 8.2% of channel-seed pairs, a mean absolute error of 0.71 &plusmn; 0.17 tokens, barely above the 50.0% reached by always guessing a delay of 2. Recurrent states hold information across successive tokens, so several candidate lags predict the same response accurately. Encoding performance and temporal identifiability are distinct properties.</p>
 </div>
 
 <div class="stat-row">
-  <div class="stat"><div class="n">R&sup2; = 0.995</div><div class="l">Backward transfer as a function of learning accuracy along a weakened-backprop ladder, the calibrated instrument</div></div>
-  <div class="stat"><div class="n">+0.21 pts</div><div class="l">Retention edge of the best local rule at matched learning, 95% CI [+0.11, +0.31]</div></div>
-  <div class="stat"><div class="n">+10.6 pts</div><div class="l">Retention from replay, about fifty times the local-rule effect</div></div>
+  <div class="stat"><div class="n">r = 0.970</div><div class="l">Mean peak held-out correlation of the trained GRU across 12 seeds, &plusmn; 0.001, against an oracle at 0.972</div></div>
+  <div class="stat"><div class="n">54.2%</div><div class="l">Exact planted-delay recovery, 26 of 48 channel-seed pairs, mean absolute error 0.71 &plusmn; 0.17 tokens</div></div>
+  <div class="stat"><div class="n">50.0%</div><div class="l">Best constant-delay baseline, always guessing 2, which gets 24 of 48 pairs right without using the model</div></div>
 </div>
 
 <p class="pp-section-num">01, The Challenge</p>
-<h2 class="pp-section-title">Why a retention gain needs a matched baseline</h2>
+<h2 class="pp-section-title">Why a high encoding score does not prove timing</h2>
 
-<p>Continued training on new tasks can overwrite earlier capabilities or safety properties, a failure known as catastrophic forgetting. Biologically inspired local learning rules are often reported to forget less than backpropagation, but a rule that learns each new task poorly also has less to forget. Reading a retention score without holding learning accuracy fixed confounds protection of old knowledge with weak learning.</p>
+<p>Contextual language models predict human fMRI, MEG and intracranial recordings better than context-free embeddings, and lagged encoding studies often read the best-predicting lag as evidence of when a computation occurred. That inference is hard to check in human data, because the true generating features and delays are unknown. If a recurrent representation preserves information across successive states, several candidate lags can predict the same response accurately even when only one of them matches the delay that produced it.</p>
 
 <p class="pp-section-num">02, The Approach</p>
-<h2 class="pp-section-title">Calibrate an instrument, then compare at matched learning</h2>
+<h2 class="pp-section-title">Plant known delays, then run standard lagged encoding</h2>
 
-<p>To make a fair comparison on class-incremental Split-CIFAR-10, I first calibrated backpropagation across a ladder of weakened settings. Backward transfer becomes a near-deterministic function of learning accuracy (R&sup2; = 0.995), establishing an instrument resolution of 1.09 points in held-out error. I then scored each local rule against backpropagation tuned to the exact same learning accuracy.</p>
+<p>DELAYBENCH samples 480 eight-token sentences per run with a controlled contextual dependency, where verb choice depends on subject animacy. Four synthetic response channels emphasize lexical, syntactic, semantic and post-verb integration features. Each channel is generated from a known stimulus vector at a planted delay of 0, 1, 2 and 2 tokens respectively, with Gaussian noise at &sigma; = 0.15.</p>
+
+<p>I train a 48-unit GRU with 24-dimensional embeddings on next-token prediction, then fit ridge readouts (&lambda; = 10) at candidate delays of 0, 1, 2 and 3 tokens using sentence-level 75/25 train and test splits across 12 seeds. The trained GRU is compared against context-free embeddings, a matched untrained GRU, lexical one-hot vectors, position-only vectors, the oracle features themselves, and a response-shuffled null.</p>
 
 <p class="pp-section-num">03, Results</p>
-<h2 class="pp-section-title">One finding, and its boundary</h2>
+<h2 class="pp-section-title">Near-oracle prediction, near-chance delay recovery</h2>
 
-<section class="pp-thread" id="locality">
-  <h3 class="pp-thread-title">Matching learning accuracy erases the locality advantage</h3>
+<section class="pp-thread" id="identifiability">
+  <h3 class="pp-thread-title">Language training lifts prediction, and leaves timing where it was</h3>
 
-  <p>Under this matched baseline, feedback alignment and direct feedback alignment match backpropagation. Predictive coding retains 0.21 points more (95% CI [+0.11, +0.31]), which is roughly one-fifth of the instrument's own error. By contrast, an explicit replay buffer adds 10.6 points, about fifty times as much. On this protocol, retention tracks learning accuracy rather than locality, and any method claiming to protect earlier behavior during continual training must be evaluated at matched learning of the new task.</p>
+  <p>Training helps encoding, by a lot. The trained GRU reaches a mean peak held-out correlation of 0.970 &plusmn; 0.001, above the matched untrained GRU at 0.906 &plusmn; 0.004 and trained context-free embeddings at 0.835 &plusmn; 0.002, while the response-shuffled null falls to 0.028 &plusmn; 0.013. Simpler controls stay strongly predictive for an uninteresting reason, since they correlate with the planted features: lexical one-hot reaches 0.836 &plusmn; 0.001 and position alone reaches 0.645 &plusmn; 0.011.</p>
 
-  <figure class="pp-fig cl-anim">
-    <div class="cl-wrap"><canvas id="cl-plot"></canvas></div>
-    <div class="cl-controls">
-      <button id="cl-play" type="button">pause</button>
-      <input id="cl-slider" type="range" min="62" max="90" value="90" aria-label="Accuracy at which the baseline is compared">
-      <span class="cl-readout">locality's retention edge <b id="cl-edge">+4.3</b> pts</span>
+  <figure class="pp-fig db-anim">
+    <div class="db-wrap"><canvas id="db-bars"></canvas></div>
+    <figcaption><strong>Figure 1. What the encoding score separates, and what it does not.</strong> Peak held-out correlation for each representation, mean across 12 seeds. The trained GRU sits a thousandth below the oracle features that generated the responses, and the shuffled null sits near zero, so the encoding score is working. Position alone still reaches 0.645, which is the warning: a feature can predict well simply by correlating with the one that generated the response.</figcaption>
+  </figure>
+
+  <p>Near-oracle prediction does not carry timing with it. Selecting the peak-encoding lag recovers the exact planted delay in 54.2% &plusmn; 8.2% of channel-seed pairs, 26 of 48, against 50.0%, or 24 of 48, for always answering 2. Recovery also splits sharply by channel. The semantic channel recovers its planted delay in all 12 seeds. The syntax channel manages 2 of 12.</p>
+
+  <figure class="pp-fig db-anim">
+    <div class="db-wrap"><canvas id="db-smear"></canvas></div>
+    <div class="db-controls">
+      <button id="db-play" type="button">pause</button>
+      <input id="db-slider" type="range" min="35" max="130" value="60" aria-label="How much information the recurrent state carries forward between tokens">
+      <span class="db-readout">peak lag <b id="db-peak">1</b>, planted delay <b>1</b> <b id="db-verdict">recovered</b></span>
     </div>
-    <figcaption><strong>Interactive. A fair baseline erases the edge.</strong> Backward transfer falls along one curve as a network learns each task better, so comparing a local rule against backpropagation trained to a higher accuracy makes the rule look like it forgets less. Slide the baseline down to the rule's own learning accuracy and the edge collapses to the measured +0.21 points, while replay stays about 10.6 points above the curve. Axes are schematic; the matched edge (+0.21) and replay (+10.6) are the measured values.</figcaption>
+    <figcaption><strong>Interactive. Persistence smears the peak off the planted delay.</strong> A GRU state carries information forward from one token to the next, so a response generated at one delay is still readable at the next. Slide persistence up and the encoding curve flattens, the nuisance correlation with sentence position takes over, and the peak slides to a delay of 2 while the response was generated at 1. The curve is schematic. The planted delays, the recovery rates and the per-channel split are the measured values.</figcaption>
   </figure>
 
-  <figure class="pp-fig">
-    <img src="{{ '/assets/images/engram-continual-learning/locality.png' | relative_url }}" alt="Backward transfer against learning accuracy, local rules on the backpropagation curve and replay above it">
-    <figcaption><strong>Figure 1.</strong> Backward transfer against learning accuracy. The backpropagation ladder traces a curve, the local rules fall on that same curve, and only replay sits above it, so locality leaves the forgetting-versus-learning trade-off where backpropagation sets it.</figcaption>
-  </figure>
+  <p>The mechanism is ordinary. A GRU state carries information forward across tokens, and sentence position correlates with later structure, so ridge regression can predict a response accurately from a lag that did not generate it. Nothing is broken in the model or the regression. The quantity being read off is simply not the one being claimed.</p>
 
-  <figure class="pp-fig">
-    <img src="{{ '/assets/images/engram-continual-learning/neurreps.png' | relative_url }}" alt="Departure from the null for each rule, with and without replay">
-    <figcaption><strong>Figure 2.</strong> Each rule's departure from the null band. The credit-assignment rules sit within the null scatter, while adding replay lifts every rule about ten points above it. Representational geometry differs across rules while the retention story stays the same.</figcaption>
-  </figure>
-
-  <div class="finding"><div class="fn-label">Finding</div><p>Once learning accuracy is matched and the baseline is tuned fairly, the retention advantage of local rules stays under a third of a point while replay adds 10.6, so on this protocol retention tracks learning accuracy rather than locality.</p></div>
+  <div class="finding"><div class="fn-label">Finding</div><p>A trained GRU can nearly match oracle encoding performance, r = 0.970, while recovering the true generating delay barely better than a constant guess, 54.2% against 50.0%. Peak encoding measures linear decodability. Delay recovery measures temporal identifiability.</p></div>
 
   <div class="why-box">
-    <div class="wb-q">Why care beyond neuroscience?</div>
-    <p>Continued training of a deployed model, whether fine-tuning or reinforcement learning from human feedback, can erase capabilities and safety behaviors the model had before. That is catastrophic forgetting with a deployment address, and the one constraint this work adds is that any method claiming to protect earlier behavior has to be compared at matched learning of the new task.</p>
+    <div class="wb-q">Why care for network-to-brain studies?</div>
+    <p>Human neural recordings do not come with the ground truth DELAYBENCH has. When lexical identity, sentence position and recurrent persistence all support strong linear readouts, a peak encoding score on its own cannot establish when a computation occurred. Lagged encoding analyses should compare contextual models against simpler correlated features and untrained controls, use held-out sentence-level or story-level splits, select lags on separate validation data, and test the pipeline on known-delay simulations before assigning a temporal interpretation to human recordings.</p>
   </div>
 </section>
 
@@ -88,60 +93,123 @@ thesis: "Once learning accuracy is matched and the baseline is tuned as hard as 
 <h2 class="pp-section-title">What it adds up to</h2>
 
 <div class="takeaways">
-  <div class="takeaway"><div class="tk-h">A fair baseline is everything</div>Matched learning erases the local-rule retention edge, leaving under a third of a point.</div>
-  <div class="takeaway"><div class="tk-h">Replay is what moves retention</div>An explicit replay buffer adds 10.6 points, about fifty times the local-rule effect.</div>
-  <div class="takeaway"><div class="tk-h">Forgetting is an alignment problem</div>Continued training erases old behavior the same way it erases an old task, so retention claims deserve the same scrutiny as capability claims.</div>
+  <div class="takeaway"><div class="tk-h">Decodability is not identifiability</div>Near-oracle prediction at r = 0.970 coexists with 54.2% delay recovery, barely above a constant-delay rule.</div>
+  <div class="takeaway"><div class="tk-h">Recurrent persistence smears timing</div>Hidden states carry information across successive tokens, so ridge regression predicts accurately from the wrong lag.</div>
+  <div class="takeaway"><div class="tk-h">Validate the pipeline on ground truth</div>Benchmark against untrained and non-contextual controls, split by sentence, and verify temporal recovery in simulation before interpreting recordings.</div>
 </div>
 
 <p class="pp-section-num">Limitations</p>
 <div class="limitations">
-  <p>This evaluation is scoped to class-incremental Split-CIFAR-10 with a growing head, which sits near a retention floor, and uses feedforward convolutional networks. Wider-window replications and recurrent or sequential architectures remain for future work. The code link is held until release.</p>
+  <p>DELAYBENCH isolates this failure mode deliberately, in a small synthetic setting with discrete token delays, a controlled eight-token grammar, Gaussian noise, a single recurrent architecture and a narrow delay range. Human neural recordings add temporal filtering, autocorrelation, subject variability and far richer stimulus structure. Peak lags here are selected on the test set, solely to ask whether the benchmark can recover a delay it already knows. Empirical studies should select both model and lag on separate validation splits.</p>
 </div>
 
 </div>
 
 <script>
+/* Figure 1. Measured peak held-out correlation per representation, drawn as bars
+   that grow once the figure scrolls into view. */
 (function(){
-  var cv=document.getElementById('cl-plot'); if(!cv||!cv.getContext)return;
-  var ctx=cv.getContext('2d'); var DPR=Math.min(2,window.devicePixelRatio||1);
-  var PC_ACC=0.62, PC_EDGE=0.21, REPLAY_EDGE=10.6, MAXY=10, MINY=-8, A0=0.35, A1=0.90;
-  function bwt(a){ return 2 - 8*(a-A0)/(A1-A0); }
+  var cv=document.getElementById('db-bars'); if(!cv||!cv.getContext)return;
+  var ctx=cv.getContext('2d'), DPR=Math.min(2,window.devicePixelRatio||1);
+  var DATA=[
+    {k:'oracle features', v:0.972, hl:1},
+    {k:'trained GRU', v:0.970, hl:2},
+    {k:'untrained GRU', v:0.906, hl:0},
+    {k:'lexical one-hot', v:0.836, hl:0},
+    {k:'context-free emb.', v:0.835, hl:0},
+    {k:'position only', v:0.645, hl:0},
+    {k:'shuffled null', v:0.028, hl:0}
+  ];
   function col(v,f){ try{var c=getComputedStyle(document.documentElement).getPropertyValue(v).trim();return c||f;}catch(e){return f;} }
-  var slider=document.getElementById('cl-slider'), btn=document.getElementById('cl-play'), ed=document.getElementById('cl-edge');
-  var comp=0.90, playing=true, dir=-1;
+  var t=0, running=false;
+  function resize(){var w=cv.clientWidth,h=cv.clientHeight;cv.width=Math.max(1,w*DPR);cv.height=Math.max(1,h*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);draw();}
+  function draw(){
+    var w=cv.clientWidth,h=cv.clientHeight; ctx.clearRect(0,0,w,h);
+    var pink=col('--pink','#cf4d87'), red=col('--red','#a8324a'), mut='#9a9183';
+    var L=118, R=52, T=16, B=30, n=DATA.length;
+    var rowH=(h-T-B)/n, barH=Math.min(15, rowH*0.52);
+    ctx.font='11px Inter,system-ui,sans-serif';
+    for(var i=0;i<n;i++){
+      var d=DATA[i], y=T+rowH*i+rowH/2;
+      ctx.fillStyle=mut; ctx.textAlign='right'; ctx.textBaseline='middle';
+      ctx.fillText(d.k, L-10, y);
+      ctx.fillStyle='#ece4d6';
+      ctx.fillRect(L, y-barH/2, w-L-R, barH);
+      var ease=Math.min(1, Math.max(0, t-i*0.07));
+      ease=1-Math.pow(1-ease,3);
+      ctx.fillStyle = d.hl===1 ? pink : (d.hl===2 ? red : '#c9bfae');
+      ctx.fillRect(L, y-barH/2, (w-L-R)*d.v*ease, barH);
+      ctx.fillStyle = d.hl ? red : mut; ctx.textAlign='left';
+      ctx.fillText(d.v.toFixed(3), L+(w-L-R)*d.v*ease+8, y);
+    }
+    ctx.fillStyle=mut; ctx.textAlign='center'; ctx.textBaseline='alphabetic';
+    ctx.fillText('peak held-out correlation with the response', L+(w-L-R)/2, h-10);
+  }
+  function loop(){ if(t<1.6){ t+=0.016; draw(); requestAnimationFrame(loop);} else { t=1.6; draw(); } }
+  function start(){ if(running)return; running=true; loop(); }
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting) start(); }); },{threshold:0.25}).observe(cv);
+  } else { start(); }
+  window.addEventListener('resize',resize); resize();
+})();
+
+/* Figure 2. Encoding score across candidate lags as recurrent persistence rises.
+   The curve is schematic; the planted delay and the wrong peak it slides to are
+   the ones the syntax channel actually shows. */
+(function(){
+  var cv=document.getElementById('db-smear'); if(!cv||!cv.getContext)return;
+  var ctx=cv.getContext('2d'), DPR=Math.min(2,window.devicePixelRatio||1);
+  var PLANTED=1, LAGS=[0,1,2,3], NUIS=0.062;
+  var slider=document.getElementById('db-slider'), btn=document.getElementById('db-play');
+  var peakEl=document.getElementById('db-peak'), vEl=document.getElementById('db-verdict');
+  var s=0.60, playing=true, dir=1;
+  function col(v,f){ try{var c=getComputedStyle(document.documentElement).getPropertyValue(v).trim();return c||f;}catch(e){return f;} }
+  function score(d){
+    var peak=0.97*Math.exp(-Math.pow(d-PLANTED,2)/(2*s*s));
+    var pos=NUIS*s*Math.exp(-Math.pow(d-2,2)/(2*1.1*1.1));
+    return Math.min(0.995, peak+pos);
+  }
   function resize(){var w=cv.clientWidth,h=cv.clientHeight;cv.width=Math.max(1,w*DPR);cv.height=Math.max(1,h*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);}
-  function X(a,w){var L=54,R=18;return L+(a-A0)/(A1-A0)*(w-L-R);}
-  function Y(v,h){var T=18,B=40;return T+(MAXY-v)/(MAXY-MINY)*(h-T-B);}
+  function X(d,w){var L=56,R=26;return L+(d/3)*(w-L-R);}
+  function Y(v,h){var T=20,B=44;return T+(1.02-v)/(1.02-0)*(h-T-B);}
   function dot(x,y,r,c){ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=c;ctx.fill();}
   function draw(){
     var w=cv.clientWidth,h=cv.clientHeight; ctx.clearRect(0,0,w,h);
     var pink=col('--pink','#cf4d87'), red=col('--red','#a8324a'), mut='#9a9183';
     ctx.strokeStyle='#e4dcce'; ctx.lineWidth=1;
-    ctx.beginPath(); ctx.moveTo(X(A0,w),Y(MAXY,h)); ctx.lineTo(X(A0,w),Y(MINY,h)); ctx.lineTo(X(A1,w),Y(MINY,h)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(X(0,w),Y(1.02,h)); ctx.lineTo(X(0,w),Y(0,h)); ctx.lineTo(X(3,w),Y(0,h)); ctx.stroke();
     ctx.fillStyle=mut; ctx.font='11px Inter,system-ui,sans-serif'; ctx.textAlign='center';
-    ctx.save(); ctx.translate(16,h/2); ctx.rotate(-Math.PI/2); ctx.fillText('backward transfer (retention)',0,0); ctx.restore();
-    ctx.fillText('learning accuracy on the new task',(X(A0,w)+X(A1,w))/2,h-12);
-    ctx.strokeStyle=mut; ctx.lineWidth=2; ctx.beginPath();
-    for(var a=A0;a<=A1+1e-9;a+=0.01){var x=X(a,w),y=Y(bwt(a),h); if(a<=A0)ctx.moveTo(x,y); else ctx.lineTo(x,y);} ctx.stroke();
-    ctx.fillStyle=mut; ctx.textAlign='left'; ctx.fillText('backprop ladder', X(0.74,w), Y(bwt(0.74),h)+16);
-    dot(X(0.5,w),Y(bwt(0.5)+0.1,h),3.5,'rgba(207,77,135,0.55)');
-    dot(X(0.55,w),Y(bwt(0.55)+0.1,h),3.5,'rgba(207,77,135,0.55)');
-    var cx=X(comp,w), cyC=Y(bwt(comp),h);
-    ctx.setLineDash([4,4]); ctx.strokeStyle='rgba(168,50,74,0.3)'; ctx.beginPath(); ctx.moveTo(cx,Y(MAXY,h)); ctx.lineTo(cx,Y(MINY,h)); ctx.stroke();
-    var pcy=Y(bwt(PC_ACC)+PC_EDGE,h);
-    ctx.strokeStyle=red; ctx.lineWidth=2.5; ctx.beginPath(); ctx.moveTo(cx,pcy); ctx.lineTo(cx,cyC); ctx.stroke(); ctx.setLineDash([]);
-    dot(cx,cyC,4,mut);
-    dot(X(PC_ACC,w),pcy,5.5,red);
-    var ry=Y(bwt(PC_ACC)+REPLAY_EDGE,h); dot(X(PC_ACC,w),ry,5.5,pink);
-    ctx.font='600 11px Inter,system-ui,sans-serif'; ctx.fillStyle=red; ctx.textAlign='left';
-    ctx.fillText('predictive coding', X(PC_ACC,w)+9, pcy+4);
-    ctx.fillStyle=pink; ctx.fillText('replay', X(PC_ACC,w)+9, ry+4);
-    var e=(bwt(PC_ACC)+PC_EDGE)-bwt(comp); if(ed) ed.textContent='+'+(e<1?e.toFixed(2):e.toFixed(1));
-    if(slider&&document.activeElement!==slider) slider.value=String(Math.round(comp*100));
+    ctx.save(); ctx.translate(16,h/2); ctx.rotate(-Math.PI/2); ctx.fillText('encoding score (held-out r)',0,0); ctx.restore();
+    ctx.fillText('candidate lag, in tokens', (X(0,w)+X(3,w))/2, h-14);
+    /* planted delay */
+    ctx.setLineDash([4,4]); ctx.strokeStyle='rgba(154,145,131,0.6)';
+    ctx.beginPath(); ctx.moveTo(X(PLANTED,w),Y(1.02,h)); ctx.lineTo(X(PLANTED,w),Y(0,h)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle=mut; ctx.font='600 11px Inter,system-ui,sans-serif';
+    ctx.fillText('planted delay', X(PLANTED,w), Y(1.02,h)-6);
+    /* curve */
+    ctx.strokeStyle=red; ctx.lineWidth=2.2; ctx.beginPath();
+    for(var d=0;d<=3.001;d+=0.02){ var x=X(d,w), y=Y(score(d),h); if(d<=0)ctx.moveTo(x,y); else ctx.lineTo(x,y); }
+    ctx.stroke();
+    /* the four lags that are actually fitted */
+    var best=0, bv=-1;
+    LAGS.forEach(function(d){ var v=score(d); if(v>bv+1e-9){bv=v;best=d;} });
+    LAGS.forEach(function(d){
+      var v=score(d), x=X(d,w), y=Y(v,h);
+      dot(x,y, d===best?6:4, d===best ? (d===PLANTED?red:pink) : '#c9bfae');
+      ctx.fillStyle=mut; ctx.font='11px Inter,system-ui,sans-serif'; ctx.textAlign='center';
+      ctx.fillText(String(d), x, Y(0,h)+16);
+      ctx.fillText(v.toFixed(3), x, y-12);
+    });
+    ctx.textAlign='left'; ctx.font='600 11px Inter,system-ui,sans-serif';
+    ctx.fillStyle = best===PLANTED ? red : pink;
+    ctx.fillText(best===PLANTED ? 'peak on the planted delay' : 'peak on the wrong lag', X(best,w)+10, Y(bv,h)+4);
+    if(peakEl) peakEl.textContent=String(best);
+    if(vEl){ vEl.textContent = best===PLANTED ? 'recovered' : 'missed'; vEl.className = best===PLANTED ? '' : 'bad'; }
+    if(slider && document.activeElement!==slider) slider.value=String(Math.round(s*100));
   }
-  function loop(){ if(playing){ comp+=0.0012*dir; if(comp<=PC_ACC){comp=PC_ACC;dir=1;} if(comp>=0.90){comp=0.90;dir=-1;} } draw(); requestAnimationFrame(loop); }
-  if(slider) slider.addEventListener('input',function(){playing=false;if(btn)btn.textContent='play';comp=slider.value/100;});
-  if(btn) btn.addEventListener('click',function(){playing=!playing;btn.textContent=playing?'pause':'play';});
+  function loop(){ if(playing){ s+=0.0035*dir; if(s>=1.30){s=1.30;dir=-1;} if(s<=0.35){s=0.35;dir=1;} } draw(); requestAnimationFrame(loop); }
+  if(slider) slider.addEventListener('input',function(){ playing=false; if(btn)btn.textContent='play'; s=slider.value/100; });
+  if(btn) btn.addEventListener('click',function(){ playing=!playing; btn.textContent=playing?'pause':'play'; });
   window.addEventListener('resize',resize); resize(); loop();
 })();
 </script>
