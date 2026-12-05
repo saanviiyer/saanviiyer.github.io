@@ -365,8 +365,9 @@ description: "DELAYBENCH, a synthetic benchmark where the generating features an
       var y=T+22+rowH*c+rowH/2;
       ctx.textAlign='right'; ctx.fillStyle=mut;
       ctx.fillText(CH[c].k, L-12, y);
-      ctx.textAlign='left'; ctx.fillStyle='#b9b0a1'; ctx.font='10px Inter,system-ui,sans-serif';
-      ctx.fillText('delay '+CH[c].d, w-R+2-0, y);
+      /* Right-aligned inside the canvas, so the label is never clipped. */
+      ctx.textAlign='right'; ctx.fillStyle='#b9b0a1'; ctx.font='10px Inter,system-ui,sans-serif';
+      ctx.fillText('delay '+CH[c].d, w-10, y);
       ctx.font='11px Inter,system-ui,sans-serif';
       ctx.strokeStyle='#e4dcce'; ctx.lineWidth=1;
       ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(w-R-46, y); ctx.stroke();
