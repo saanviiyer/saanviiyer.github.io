@@ -1920,52 +1920,52 @@ ol.nv-refs li b { color: #111; font-weight: 600; }
 
 /* Body: prose holds a readable measure in the middle of the column, while
    figures, cards and tables are allowed to run wider. */
-.pj .pp-body { max-width: 980px; margin: 0 auto; }
-.pj .pp-body > p,
-.pj .pp-body > ul,
-.pj .pp-body > ol,
-.pj .pp-body > blockquote,
-.pj .pp-body .pp-thread > p,
-.pj .pp-body .pp-thread > ul,
-.pj .pp-body .pp-thread > ol { max-width: 820px; margin-left: auto; margin-right: auto; }
+.pj .rp-body.pp-body { max-width: 980px; margin: 0 auto; }
+.pj .rp-body.pp-body > p,
+.pj .rp-body.pp-body > ul,
+.pj .rp-body.pp-body > ol,
+.pj .rp-body.pp-body > blockquote,
+.pj .rp-body.pp-body .pp-thread > p,
+.pj .rp-body.pp-body .pp-thread > ul,
+.pj .rp-body.pp-body .pp-thread > ol { max-width: 820px; margin-left: auto; margin-right: auto; }
 
-.pj .pp-body h2,
-.pj .pp-body h3,
-.pj .pp-body .pp-section-num,
-.pj .pp-body .pp-section-title,
-.pj .pp-body .pp-thread-title { text-align: center; max-width: 880px; margin-left: auto; margin-right: auto; }
+.pj .rp-body.pp-body h2,
+.pj .rp-body.pp-body h3,
+.pj .rp-body.pp-body .pp-section-num,
+.pj .rp-body.pp-body .pp-section-title,
+.pj .rp-body.pp-body .pp-thread-title { text-align: center; max-width: 880px; margin-left: auto; margin-right: auto; }
 
-.pj .pp-body .pp-abstract,
-.pj .pp-body .finding,
-.pj .pp-body .why-box,
-.pj .pp-body .limitations,
-.pj .pp-body .stat-row,
-.pj .pp-body .takeaways,
-.pj .pp-body figure,
-.pj .pp-body table,
-.pj .pp-body pre { max-width: 900px; margin-left: auto; margin-right: auto; }
+.pj .rp-body.pp-body .pp-abstract,
+.pj .rp-body.pp-body .finding,
+.pj .rp-body.pp-body .why-box,
+.pj .rp-body.pp-body .limitations,
+.pj .rp-body.pp-body .stat-row,
+.pj .rp-body.pp-body .takeaways,
+.pj .rp-body.pp-body figure,
+.pj .rp-body.pp-body table,
+.pj .rp-body.pp-body pre { max-width: 900px; margin-left: auto; margin-right: auto; }
 
-.pj .pp-body .pp-abstract p,
-.pj .pp-body .finding p,
-.pj .pp-body .why-box p,
-.pj .pp-body .limitations p,
-.pj .pp-body .takeaway,
-.pj .pp-body figcaption,
-.pj .pp-body table p { max-width: none; margin-left: 0; margin-right: 0; }
+.pj .rp-body.pp-body .pp-abstract p,
+.pj .rp-body.pp-body .finding p,
+.pj .rp-body.pp-body .why-box p,
+.pj .rp-body.pp-body .limitations p,
+.pj .rp-body.pp-body .takeaway,
+.pj .rp-body.pp-body figcaption,
+.pj .rp-body.pp-body table p { max-width: none; margin-left: 0; margin-right: 0; }
 
-.pj .pp-body figcaption { max-width: 820px; margin-left: auto; margin-right: auto; }
-.pj .pp-body figure img,
-.pj .pp-body figure canvas,
-.pj .pp-body figure svg { width: 100%; height: auto; }
+.pj .rp-body.pp-body figcaption { max-width: 820px; margin-left: auto; margin-right: auto; }
+.pj .rp-body.pp-body figure img,
+.pj .rp-body.pp-body figure canvas,
+.pj .rp-body.pp-body figure svg { width: 100%; height: auto; }
 
 .pj-back { text-align: center; margin-top: 60px; }
 
 @media (max-width: 820px) {
-  .pj .pp-body h2,
-  .pj .pp-body h3,
-  .pj .pp-body .pp-section-num,
-  .pj .pp-body .pp-section-title,
-  .pj .pp-body .pp-thread-title { text-align: left; }
+  .pj .rp-body.pp-body h2,
+  .pj .rp-body.pp-body h3,
+  .pj .rp-body.pp-body .pp-section-num,
+  .pj .rp-body.pp-body .pp-section-title,
+  .pj .rp-body.pp-body .pp-thread-title { text-align: left; }
 }
 
 /* Corresponding-author note under a project masthead's affiliation list. */
