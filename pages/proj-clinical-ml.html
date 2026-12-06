@@ -1,19 +1,35 @@
 ---
 layout: project
-title: "Multimodality in Medical AI: Evaluating and Simulating Multiclinician Workflow for Brain Lesions"
+title: "Clinical AI for Brain Lesions: Detection, Localization, Supervision, and Evaluation"
 permalink: /projects/clinical-ml/
-authors: "Saanvi S. Subramanian<sup>1*</sup>, Mateus A. Esmeraldo<sup>2,3</sup>, Matheus Tonholo Ikedo<sup>2,3</sup>, Sergios Gatidis<sup>2,3</sup>, Stefanie Chambers<sup>4</sup>, Robbie Holland<sup>5</sup>, Ashwin Kumar<sup>5</sup>, Shreyas Vasanawala<sup>3</sup>, Bruno P. Soares<sup>2,3*</sup>"
-affiliation: "<sup>1</sup>Division of Biology and Biological Engineering, California Institute of Technology, Pasadena, CA, USA. <sup>2</sup>Lab for Early-Age Neuroimaging at Stanford, Stanford, CA, USA. <sup>3</sup>Department of Radiology, Stanford University, Stanford, CA, USA. <sup>4</sup>Medical University of Vienna, Vienna, Austria. <sup>5</sup>Stanford Center for Artificial Intelligence in Medicine and Imaging, Stanford University, Stanford, CA, USA. <br><span class=\"pj-corr\">*Corresponding authors</span>"
+redirect_from:
+  - /projects/cortseer/
+  - /pages/projects/radiology/
+  - /pages/projects/surgical-video-models/
+authors: "Saanvi S. Subramanian"
+affiliation: "Division of Biology and Biological Engineering, California Institute of Technology. With the Lab for Early-Age Neuroimaging at Stanford, Stanford Department of Radiology, and the Caltech Computer Vision Lab. Each paper's full author list appears with its thread below."
 hook: "A clinical model can post a strong number and still be wrong about what matters at the bedside, so the evaluation has to match how the model would actually be used."
 thesis: "A clinical model is only as trustworthy as the assumption printed beside its headline number."
-video: ""  # TODO: Saanvi to add explainer video
 ---
+
+{% comment %}
+  This page absorbs the former standalone pages for CortSeer, radiology and
+  medical video models. Those URLs now redirect here. Each thread keeps the
+  numbers that were verified on its own page; nothing was recomputed for the
+  merge.
+{% endcomment %}
+
+<style>
+  .cm-anim .cm-wrap { width: 100%; aspect-ratio: 16 / 7; background: var(--read-card); border: 1px solid var(--read-card-edge); border-radius: 12px; }
+  .cm-anim .cm-wrap canvas { width: 100%; height: 100%; display: block; }
+  @media (max-width: 620px) { .cm-anim .cm-wrap { aspect-ratio: 4 / 4.2; } }
+</style>
 
 <p class="pp-question">When a clinical model reports a gain, is it a gain a clinician could obtain in practice, or one that exists only because the evaluation already assumed part of the answer?</p>
 
 <div class="pp-abstract">
   <div class="pp-ab-label">Abstract</div>
-  <p>The same worry follows me into the clinic, where a number that looks like a gain can point a radiologist at the wrong part of the brain. A clinical model is usually judged by one benchmark number, and that number can be correct while the conclusion drawn from it is wrong. I build and evaluate clinical models against the decision they would actually support at the bedside. The main study asks whether an anatomical localization prior helps a 3D detector recover epileptogenic lesions it would otherwise miss. Restricting the search to the suspected lobe and looking for several candidate peaks recovers 14 of 25 missed lesions, 56%, against 1.4 expected by chance, with P below 0.001. That number is an upper bound reported under oracle localization, which means it assumes the correct lobe is already known, so I report it as a ceiling rather than an achievable EEG-guided result. Two further threads carry the same standard: a routing policy that decides per patient whether to wait, predict, or defer, and a catalogue of seven ways a clinical evaluation can report the right number and still support the wrong conclusion.</p>
+  <p>A clinical model is usually judged by one benchmark number, and that number can be correct while the conclusion drawn from it is wrong. I build and evaluate clinical imaging models against the decision they would actually support at the bedside. The main study asks whether an anatomical localization prior helps a 3D detector recover epileptogenic lesions it would otherwise miss. Restricting the search to the suspected lobe and looking for several candidate peaks recovers 14 of 25 missed lesions, 56%, against 1.4 expected by chance, with P below 0.001. That number is an upper bound reported under oracle localization, which means it assumes the correct lobe is already known, so I report it as a ceiling rather than an achievable EEG-guided result. Four further threads carry the same standard. A routing policy decides per patient whether to wait, predict, or defer, and answers at 88.4% accuracy on cross-segment self-agreement against 70.0% on the model's own confidence. A label-degradation study shows that the usual protocol, scoring a fixed model against corrupted masks, ranks the reference rather than the supervision, and reverses once you train on the degraded labels instead. A check on medical video encoders finds a single still frame matching the full 16-frame clip. The last thread is a catalogue of seven ways a clinical evaluation can report the right number and still support the wrong conclusion, drawn from corrections to my own work.</p>
 </div>
 
 <div class="stat-row">
@@ -46,13 +62,16 @@ video: ""  # TODO: Saanvi to add explainer video
 </div>
 
 <p class="pp-section-num">02, Results</p>
-<h2 class="pp-section-title">Three threads, one standard of evidence</h2>
+<h2 class="pp-section-title">Five threads, one standard of evidence</h2>
+
+<p>The first two threads ask whether a model helps a decision a clinician actually makes, where to look and when to answer. The third and fourth ask whether the measurement protocols underneath those models report what they claim to, in supervision quality and in temporal information. The fifth is the checklist the other four are held to.</p>
 
 <!-- ===================== Thread 1 ===================== -->
 <section class="pp-thread" id="t1">
   <h3 class="pp-thread-title">Detecting subtle epileptic lesions</h3>
   <p class="pp-thread-sub"><a href="https://assets-eu.researchsquare.com/files/rs-10781100/v1_covered_c4e41a01-c529-4c4c-9f29-4a2239e4a388.pdf?c=1788849251" target="_blank" rel="noopener noreferrer">Recovering Failures in Brain Lesion Detection: Multimodal EEG-MRI Approach for Epilepsy</a><br>
-  <span class="pp-thread-venue">Oral presentation at AI4M3D, the AI for Medical 3D Vision workshop at ECCV 2026.</span></p>
+  <span class="pp-thread-venue">Oral presentation at AI4M3D, the AI for Medical 3D Vision workshop at ECCV 2026.</span><br>
+  <span class="pp-thread-venue"><strong>Subramanian</strong>, Esmeraldo, Ikedo, Gatidis, Chambers, Holland, Kumar, Vasanawala, Soares. Caltech, the Lab for Early-Age Neuroimaging at Stanford, Stanford Radiology, the Medical University of Vienna, and the Stanford Center for Artificial Intelligence in Medicine and Imaging.</span></p>
 
   <p>Standard 3D lesion detectors apply one global threshold across the brain, which either sets the bar too high and misses faint lesions or sets it too low and floods the output with false positives. To test whether anatomical priors can recover missed lesions, I adjusted a 3D nnU-Net detection threshold across SynthSeg anatomical parcels, lowering the threshold inside the suspected lobe and raising it to 0.90 outside. Within that restricted lobe, the pipeline searches for multiple candidate peaks instead of a single maximum.</p>
 
@@ -76,6 +95,10 @@ video: ""  # TODO: Saanvi to add explainer video
   </ol>
 
   <p>Under oracle localization, where the correct lobe is supplied from clinical annotations rather than measured EEG, this lobe-restricted multi-peak search recovers 14 of 25 previously missed lesions (56%), compared to 1.4 expected by chance (P &lt; 0.001). Because the pipeline is told where to look, this figure is an upper bound rather than an achievable EEG-guided result.</p>
+
+  <p>The cohort is 175 confirmed-FCD scans. The baseline 3D nnU-Net, trained on FLAIR volumes with five-fold cross-validation, detects 150 of them (85.7%) and misses 25 completely, where a complete miss means no voxel above threshold anywhere inside the lesion. Two nulls calibrate the recovery, shuffling the detector's probabilities inside each zone (1.4 recoveries) and drawing a random connected cluster of matched size inside the zone (4.0). The recovery stage adds no training at all on top of the detector. What it adds is where to look.</p>
+
+  <p>The recovery leans on the zone restriction rather than on detector confidence, since only 8 of the 14 recovered lesions clear the per-case detection threshold on their own. Of the 25 misses, 24 are frontal or temporal.</p>
 
   <div class="stat-callout"><div class="sc-num">14 of 25</div><div class="sc-lab">Missed lesions recovered (56%) under oracle localization, against 1.4 expected by chance, P &lt; 0.001</div></div>
 
@@ -103,13 +126,13 @@ video: ""  # TODO: Saanvi to add explainer video
 
   <div class="why-box">
     <div class="wb-q">Why call it an upper bound?</div>
-    <p>The recovery of 14 of 25 assumes the correct lobe is already known. A deployable pipeline would have to find the lobe from data first, so the achievable number is lower than this oracle number. That is why I report it as an upper bound every time it appears, and why the next step is removing the assumption rather than tuning it.</p>
+    <p>The recovery of 14 of 25 assumes the correct lobe is already known. A deployable pipeline would have to find the lobe from data first, so the achievable number is lower than this oracle number. A companion analysis on the fusion side makes that concrete: a realistically accurate prior applied after segmentation transfers almost no benefit, with a break-even near chance. The gap between this ceiling and a deployable result is the open problem, not a solved one, which is why I report the ceiling as a ceiling every time it appears.</p>
   </div>
 
   <p class="why-box" style="background:none;border:none;padding-left:0;">This matters because the lesions that reach imaging are the subtle ones, and a prior that recovers 14 of 25 of the misses would change a patient's path only if a deployable pipeline can supply the lobe without being told it. The oracle number shows the ceiling is high enough to aim for, and the next step is reaching it from measured data.</p>
 
   <div class="limitations">
-    <p><strong>Limitations.</strong> The localization zones are simulated from confirmed lesion lobes rather than derived from raw EEG or clinical reports. Recovery hyperparameters (fusion scale, flood-fill thresholds, the 0.90 out-of-zone threshold, and the 10 mm margin) were fixed a priori and remain stable across a sweep, but they were set on this cohort without a held-out split or an external test set. The method also requires a specificity check on healthy controls and a shift to measured EEG inputs.</p>
+    <p><strong>Limitations.</strong> The localization zones are simulated from confirmed lesion lobes rather than derived from raw EEG or clinical reports. No EEG signal and no EEG report is processed anywhere in this pipeline. Recovery hyperparameters (fusion scale, flood-fill thresholds, the 0.90 out-of-zone threshold, and the 10 mm margin) were fixed a priori and remain stable across a sweep, but they were set on this cohort without a held-out split or an external test set. Eighteen of the confirmed-FCD cases were in the detector's training data, and a documented-only, FCD-only retrain has not been run. A separate journal manuscript frames the same work on a 231-case all-comers cohort with different denominators, so the two sets of numbers should not be mixed. The method still needs a specificity check on healthy controls and a shift to measured EEG inputs.</p>
   </div>
 </section>
 
@@ -146,6 +169,54 @@ video: ""  # TODO: Saanvi to add explainer video
 
 <!-- ===================== Thread 3 ===================== -->
 <section class="pp-thread" id="t3">
+  <h3 class="pp-thread-title">What a label-degradation study actually measures</h3>
+  <p class="pp-thread-sub">In preparation for the CVPR 2027 main track. Not submitted, not accepted.<br>
+  <span class="pp-thread-venue">Started inside the FCD work above, then moved to natural images so the claim could be tested at scale.</span></p>
+
+  <p>Annotation quality is usually probed by holding a trained segmenter fixed and scoring it against deliberately degraded masks. I started this on focal cortical dysplasia MRI and found that the ordering of corruption types the protocol produces can be reproduced by an eroded copy of the expert mask, with no learned model involved at all. The fixed model is ranking the reference, not the supervision. That makes the whole protocol a measurement of the corruption operator rather than of what a model can learn from imperfect labels.</p>
+
+  <div class="concept-card">
+    <span class="cc-term">the two protocols</span>
+    <span class="cc-gloss">Score a fixed model against degraded labels, or train on degraded labels and score against clean ones.</span>
+    <p>Only the second asks the question people mean to ask. The first measures how far a corruption moves a mask away from the reference, which an eroded mask reproduces without any model. The two protocols do not merely differ in sensitivity. On the same data they put the label types in opposite orders.</p>
+  </div>
+
+  <p>Asked the right way, by training on degraded labels and scoring against clean ones, the ranking reverses. In pre-registered tests on ADE20K and COCO, labels that are precise but partial (scribbles) trained better segmenters than labels that are complete but coarse (boxes) at matched training-label fidelity when both were trained as dense masks. A fixed model scored against those same labels ranked them the other way. The reversal held for two modern pretrained backbones.</p>
+
+  <figure class="pp-fig cm-anim">
+    <div class="cm-wrap"><canvas id="cm-protocol"></canvas></div>
+    <figcaption><strong>Figure 3. The same labels, two protocols, opposite orders.</strong> Left, the usual protocol holds a trained model fixed and scores it against degraded masks, which ranks a coarse but complete box above a precise but partial scribble. Right, training on the degraded labels and scoring against clean ones puts the scribble first. The figure shows the structure of the reversal, not per-dataset scores. The datasets, the matched-fidelity condition and the direction of the reversal are the measured parts.</figcaption>
+  </figure>
+
+  <p>How much the label type matters depends on how poor the labels are. The effect showed up most clearly when the most label had been removed, and at higher fidelity it depended on the model and the loss. On PASCAL-Part the type effect was present but about 18 times smaller than the effect of how much label was removed, so the headline is the amount of supervision, with type as a second-order term that can still flip a conclusion.</p>
+
+  <div class="finding"><div class="fn-label">Finding 5</div><p>A fixed model scored against corrupted masks ranks the reference rather than the supervision, since an eroded expert mask reproduces the same ordering with no model at all. Training on the degraded labels reverses the ranking of scribbles against boxes at matched fidelity on ADE20K and COCO.</p></div>
+
+  <div class="why-box">
+    <div class="wb-q">Why this belongs next to the lesion work</div>
+    <p>The FCD detector is trained on expert masks, so what those masks need to be worth is a live question for it. The failure found here is the same shape as the one in thread 1. A protocol can supply part of its own answer, and the number it returns is then about the protocol rather than about the model.</p>
+  </div>
+
+  <div class="limitations">
+    <p><strong>Limitations.</strong> The natural-image results are the pre-registered grid on ADE20K, COCO and PASCAL-Part. The medical replication that motivated the question has not been redone under the corrected protocol, so the claim is currently about segmentation supervision in general and not specifically about lesion masks.</p>
+  </div>
+</section>
+
+<!-- ===================== Thread 4 ===================== -->
+<section class="pp-thread" id="t4">
+  <h3 class="pp-thread-title">Do medical video models use time at all?</h3>
+  <p class="pp-thread-sub">Ongoing, for RCP. Preliminary, and stated as such.</p>
+
+  <p>Video foundation models are used to score medical movement, which presumes they read the movement rather than the frame. Across the encoders I have tested so far, a single still frame matched the full 16-frame clip. That is a preliminary result and not a conclusion, because matching performance does not by itself show that temporal information is unused, only that it is not needed for this score on this data. The next experiments isolate order, change and static appearance separately, so the representation claim can be falsified rather than inferred from a tie.</p>
+
+  <div class="why-box">
+    <div class="wb-q">Why it is here and not on its own page</div>
+    <p>It is the same question as thread 3 pointed at a different axis. If one frame does the work, a temporal benchmark reports something other than temporal understanding, and any clinical claim resting on movement has a gap under it.</p>
+  </div>
+</section>
+
+<!-- ===================== Thread 5 ===================== -->
+<section class="pp-thread" id="t5">
   <h3 class="pp-thread-title">Seven failures in clinical ML evaluation</h3>
   <p class="pp-thread-sub">Right number, wrong conclusion: seven failures in clinical ML evaluation</p>
 
@@ -153,7 +224,7 @@ video: ""  # TODO: Saanvi to add explainer video
 
   <figure class="pp-fig">
     <img src="{{ '/assets/images/projects/clinical/rcmlr-seven-corrections.png' | relative_url }}" alt="Seven corrections where a correctly computed number changed meaning after a check, chance floor, break-even threshold, coordinate ablation, missing control, axis granularity, the re-analysis, and cohort scope.">
-    <figcaption><strong>Figure 3. Right number, wrong conclusion.</strong> The seven corrections, each with the number as it first read and what the check changed it to. In every row the value was computed correctly. What moved was the claim it supported. Five of the seven right-hand entries are not hypothetical, they existed in internal write-ups, and one retracts another.</figcaption>
+    <figcaption><strong>Figure 4. Right number, wrong conclusion.</strong> The seven corrections, each with the number as it first read and what the check changed it to. In every row the value was computed correctly. What moved was the claim it supported. Five of the seven right-hand entries are not hypothetical, they existed in internal write-ups, and one retracts another.</figcaption>
   </figure>
 
   <ol class="howto">
@@ -187,7 +258,7 @@ video: ""  # TODO: Saanvi to add explainer video
     </li>
   </ol>
 
-  <div class="finding"><div class="fn-label">Finding 5</div><p>Across seven self-reported corrections the value was computed correctly each time and the check changed what it licensed. Six were cheap to notice, a single run or count or question, and the seventh, the break-even threshold, had no cheap diagnostic, which is why I report it as an ordering rather than a threshold.</p></div>
+  <div class="finding"><div class="fn-label">Finding 6</div><p>Across seven self-reported corrections the value was computed correctly each time and the check changed what it licensed. Six were cheap to notice, a single run or count or question, and the seventh, the break-even threshold, had no cheap diagnostic, which is why I report it as an ordering rather than a threshold.</p></div>
 
   <div class="why-box">
     <div class="wb-q">Why write the failures down?</div>
@@ -204,12 +275,18 @@ video: ""  # TODO: Saanvi to add explainer video
   <div class="takeaway"><div class="tk-h">Label the assumption</div>A localization prior recovered 14 of 25 missed lesions, reported as an upper bound under oracle localization rather than an achievable EEG-guided result.</div>
   <div class="takeaway"><div class="tk-h">Report the harm</div>The same method that recovers missed lesions can suppress well-detected ones, and that failure case is stated next to the gain.</div>
   <div class="takeaway"><div class="tk-h">Evaluate the decision</div>A routing policy that answers on cross-segment self-agreement reaches 88.4% at 40% coverage, against 70.0% for the model's own confidence.</div>
-  <div class="takeaway"><div class="tk-h">Make the standard explicit</div>The seven-failures catalogue is the checklist the other two threads are held to, applied first to my own numbers.</div>
+  <div class="takeaway"><div class="tk-h">Check the protocol first</div>A fixed model scored against corrupted masks ranks the reference, not the supervision, and training on the degraded labels reverses the ranking.</div>
+  <div class="takeaway"><div class="tk-h">Make the standard explicit</div>The seven-failures catalogue is the checklist the other four threads are held to, applied first to my own numbers.</div>
+</div>
+
+<p class="pp-section-num">Also running</p>
+<div class="limitations">
+  <p>Two imaging-and-genomics threads are underway at the Caltech Computer Vision Lab with no results to report yet. The first is a CLIP-style model that links 3D CT scans of kidney tumors to the tumors' gene mutations in one embedding space, for which I built and fine-tuned the CT encoder. The second asks what the genomic side of such a model encodes, before it is trusted to stand in for a tumor's biology. They are listed here so the record is complete, not because there is a finding.</p>
 </div>
 
 <p class="pp-section-num">Limitations</p>
 <div class="limitations">
-  <p><strong>Limitations across the line.</strong> The strongest detection result is an oracle upper bound that a deployable pipeline has not yet reached, the routing result is an offline replay rather than a clinician-agent study, and the failure-mode catalogue is a set of self-reported corrections to my own EEG-localization work rather than a general audit of the field. None of these numbers should be quoted outside the papers until the appendices are complete.</p>
+  <p><strong>Limitations across the line.</strong> The strongest detection result is an oracle upper bound that a deployable pipeline has not yet reached, the routing result is an offline replay rather than a clinician-agent study, the label-degradation reversal is established on natural images and not yet replicated on lesion masks under the corrected protocol, the video result is a preliminary tie rather than a demonstration that time is unused, and the failure-mode catalogue is a set of self-reported corrections to my own EEG-localization work rather than a general audit of the field. None of these numbers should be quoted outside the papers until the appendices are complete.</p>
 </div>
 
 <p class="pp-section-num" id="cite">Cite</p>
@@ -231,3 +308,56 @@ video: ""  # TODO: Saanvi to add explainer video
   note   = {Preprint}
 }
 </div>
+
+<script>
+/* Figure 3. The reversal between the two label-degradation protocols, drawn as
+   two ranked pairs that swap. Schematic: it shows the structure of the result,
+   not per-dataset scores, and the caption says so. */
+(function(){
+  var cv=document.getElementById('cm-protocol'); if(!cv||!cv.getContext)return;
+  var ctx=cv.getContext('2d'), DPR=Math.min(2,window.devicePixelRatio||1);
+  var t=0, started=false;
+  function col(v,f){ try{var c=getComputedStyle(document.documentElement).getPropertyValue(v).trim();return c||f;}catch(e){return f;} }
+  function fit(){var w=cv.clientWidth,h=cv.clientHeight;cv.width=Math.max(1,w*DPR);cv.height=Math.max(1,h*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);draw();}
+  function roundRect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+  function panel(x0,w,title,sub,order,ease,accent){
+    var h=cv.clientHeight, mut='#9a9183';
+    ctx.textAlign='center'; ctx.fillStyle=mut; ctx.font='600 12px Inter,system-ui,sans-serif';
+    ctx.fillText(title, x0+w/2, 26);
+    ctx.font='11px Inter,system-ui,sans-serif'; ctx.fillStyle='#b9b0a1';
+    ctx.fillText(sub, x0+w/2, 44);
+    var rows=[{k:'scribble, precise but partial',c:accent},{k:'box, complete but coarse',c:'#c9bfae'}];
+    var top=74, gap=52, bw=Math.min(240, w-48);
+    for(var i=0;i<2;i++){
+      var targetSlot=order.indexOf(i);
+      var slot=(1-ease)*i+ease*targetSlot;
+      var y=top+gap*slot;
+      ctx.fillStyle=rows[i].c;
+      roundRect(x0+(w-bw)/2, y, bw, 30, 15); ctx.fill();
+      ctx.fillStyle='#fff'; ctx.font='11px Inter,system-ui,sans-serif'; ctx.textAlign='center';
+      ctx.fillText(rows[i].k, x0+w/2, y+19);
+      ctx.fillStyle=mut; ctx.textAlign='right'; ctx.font='600 11px Inter,system-ui,sans-serif';
+      ctx.fillText(Math.round(slot)===0?'ranked first':'ranked second', x0+(w-bw)/2-10, y+19);
+    }
+  }
+  function draw(){
+    var w=cv.clientWidth,h=cv.clientHeight; ctx.clearRect(0,0,w,h);
+    var pink=col('--pink','#cf4d87'), berry=col('--berry','#a8324a'), mut='#9a9183';
+    var ease=Math.min(1,Math.max(0,(t-0.9)/0.9)); ease=ease<0.5?4*ease*ease*ease:1-Math.pow(-2*ease+2,3)/2;
+    var half=w/2;
+    ctx.strokeStyle='#e4dcce'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(half, 18); ctx.lineTo(half, h-28); ctx.stroke();
+    panel(0, half, 'fixed model, degraded labels', 'the usual protocol', [1,0], 0, pink);
+    panel(half, half, 'train on degraded, score on clean', 'the question people mean to ask', [1,0], ease, berry);
+    ctx.textAlign='center'; ctx.fillStyle=mut; ctx.font='10px Inter,system-ui,sans-serif';
+    ctx.fillText('an eroded expert mask reproduces this order with no model at all', half/2, h-12);
+    ctx.fillText('ADE20K and COCO, matched training-label fidelity', half+half/2, h-12);
+  }
+  function loop(){ if(t<2.1){ t+=0.016; draw(); requestAnimationFrame(loop);} else { t=2.1; draw(); } }
+  function start(){ if(started)return; started=true; loop(); }
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)start();});},{threshold:0.3}).observe(cv);
+  } else { start(); }
+  window.addEventListener('resize',fit); fit();
+})();
+</script>
