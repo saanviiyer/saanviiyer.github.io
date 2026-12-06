@@ -1,0 +1,379 @@
+---
+layout: project
+title: "Protein-Design Agents: Auditing Every Component the Loop Trusts"
+permalink: /projects/protein-design/
+redirect_from:
+  - /projects/agent-evals-life-sciences/
+  - /projects/prism/
+  - /pages/projects/prism/
+  - /pages/projects/action-identifiability/
+  - /projects/protein-design-agents/
+  - /pages/projects/gauntlet/
+  - /pages/projects/crosstalk/
+  - /pages/projects/shibboleth/
+authors: "Saanvi S. Subramanian"
+affiliation: "California Institute of Technology, with AITHYRA. Co-authored threads name Gabriela Lobinska below; the verifier and benchmark threads are sole-author."
+links:
+  - label: "PRISM code"
+    url: "https://github.com/saanviiyer/PRISM"
+  - label: "Identifiability code"
+    url: "https://github.com/saanviiyer/action-identifiability"
+  - label: "Audit battery"
+    url: "https://github.com/saanviiyer/protein-lm-audits"
+hook: "A design agent proposes an action, scores what it produces, trusts a gate that clears the scorer, and believes a benchmark that said the scorer works. Each of those components reports a number. I measured what each number is worth once an optimizer selects on it."
+thesis: "Every component a protein-design agent relies on passes its own headline check and stops meaning what it claims at the point the agent uses it."
+---
+
+{% comment %}
+  This page absorbs the former standalone pages for PRISM, action
+  identifiability, protein-design agents, agent evals in life sciences,
+  gauntlet, crosstalk and shibboleth. Those URLs redirect here. Every number
+  is carried over from the page it was verified on; nothing was recomputed
+  for the merge, and nothing was added that was not already published on one
+  of them.
+{% endcomment %}
+
+<p class="pp-question">A protein-design agent is a stack of components that each report a number. Which of those numbers still mean what they claim once the agent optimizes against them?</p>
+
+<div class="pp-abstract">
+  <div class="pp-ab-label">Abstract</div>
+  <p>A closed-loop design agent proposes an action, embeds the molecule it produces, scores that embedding against a target, delegates ranking to a scorer a trust gate has cleared, and relies on a benchmark correlation to believe the scorer is worth using. Each of those components is validated on a static corpus, and each one changes meaning when an optimizer selects on it. This line of work audits them one at a time against measured ground truth. The environment carries a real signal that is mostly composition and length: a composition-matched scramble reproduces 72% of the steering toward a target family and protein length alone explains 94.1% of the displacement. The scorer compresses the action space by 120 times, so biologically distinct mutational processes reach nearly the same destination and a learned policy names the acting process in 7.55% of held-out cases. Every apparent optimization gain disappears against a matched control. The trust gate certifies a scorer that memorized the answers, at AUROC 0.991 against 0.663 for the truthful one. The benchmark correlation explains half the variance in top-10% selection value and 16% at top-1%, which is where campaigns act. And on 504 measured PET-hydrolase variants a zero-shot protein language model ranks activity at a within-study Spearman of 0.01, below a plain mutation count at 0.25.</p>
+</div>
+
+<div class="stat-row">
+  <div class="stat"><div class="n">120&times;</div><div class="l">Compression of the action space between the COSMIC catalogue and the ESM-2 scorer</div></div>
+  <div class="stat"><div class="n">0.991</div><div class="l">Trust-gate AUROC of a scorer that memorized the outcomes, against 0.663 for the truthful one</div></div>
+  <div class="stat"><div class="n">0.50 &rarr; 0.16</div><div class="l">Variance in selection value explained by reported correlation, from the top 10% to the top 1%</div></div>
+  <div class="stat"><div class="n">0.01 vs 0.25</div><div class="l">Within-study rank correlation with measured PETase activity, zero-shot model against a mutation count</div></div>
+</div>
+
+<p class="pp-section-num">01, The Challenge</p>
+<h2 class="pp-section-title">The evaluation is the part nobody evaluates</h2>
+
+<p>Autonomous design loops are being built on components that were each validated somewhere else. A protein language model was validated by a correlation on a benchmark. A trust gate was validated by an AUROC against outcomes already in hand. A proxy was validated against a held-out assay. None of those validations were run under selection, and selection is the only regime the agent operates in. The gap between a number computed on a static corpus and the same number computed while an optimizer pushes on it is where every result on this page lives.</p>
+
+<div class="concept-card">
+  <span class="cc-term">action identifiability</span>
+  <span class="cc-gloss">Whether a scorer keeps the actions a policy can take apart from each other.</span>
+  <p>This is distinct from biological admissibility. An action can represent a perfectly valid biological process while the scorer discards the exact information that separates it from a competing action. If the scorer cannot resolve two actions, no amount of search, lookahead or uncertainty quantification on top of it can choose between them.</p>
+</div>
+
+<div class="concept-card">
+  <span class="cc-term">selection value</span>
+  <span class="cc-gloss">What a campaign gets from testing the top few candidates a scorer ranks, rather than how well the scorer ranks the whole assay.</span>
+  <p>Benchmarks report a correlation across an entire assay. A campaign takes the top 1% and measures them. These are different quantities, and the second is the one that pays for the experiment.</p>
+</div>
+
+<p class="pp-section-num">02, Results</p>
+<h2 class="pp-section-title">Six threads, following the loop from action to benchmark</h2>
+
+<p>The threads run in the order the agent meets them. First the environment, whether a mutational process leaves a trace a model can read. Then the scorer, whether it tells the available actions apart, and whether its apparent gains survive controls. Then the gate that certifies the scorer, then the benchmark that certified the gate's premise, and last the proxies the whole stack rests on.</p>
+
+<!-- ===================== Thread 1 ===================== -->
+<section class="pp-thread" id="t1">
+  <h3 class="pp-thread-title">PRISM: does a mutational process leave a readable trace?</h3>
+  <p class="pp-thread-sub">PRISM: towards RL environments for de novo protein design<br>
+  <span class="pp-thread-venue">Oral at IEEE CIBCB 2026. <strong>Subramanian</strong>, Lobinska. Supervised independent research with AITHYRA.</span></p>
+
+  <p>Labs increasingly read protein function, stability and family membership off a protein language model's embedding instead of measuring it. PRISM asks whether applying a DNA mutational process to a coding sequence moves the resulting protein in a consistent, biologically meaningful direction through that embedding space. For each of the 78 COSMIC single-base-substitution signatures, I sample substitutions on a coding sequence, translate the mutants, and embed both the wild-type and the mutant cloud with ESM-2 8M. Against a library of 27,481 Pfam family centroids, displacement is the reduction in cosine distance to a centroid when moving from wild-type to mutant.</p>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/prism-signature-steering/pipeline-schematic.png' | relative_url }}" alt="Pipeline from a signature to simulated mutations to ESM-2 embeddings to displacement against Pfam centroids">
+    <figcaption><strong>Figure 1. The pipeline.</strong> Each run starts from one of the 78 signatures, samples coding mutations from its substitution probabilities, embeds the wild-type and mutant proteins with ESM-2, and measures displacement as the change in cosine distance toward a Pfam family centroid. Everything downstream is a question asked of this one measurement.</figcaption>
+  </figure>
+
+  <p>The first result looks like a finding. Across all 78 signatures, SBS17a ranks first for moving sequences toward the Pfam family PF17041, the SasG_E domain, and holds that top rank across two independent Pfam clans. When stop codons are decoded through rather than truncating the sequence, SBS17a keeps the top rank but is no longer unique: six signatures pick PF17041 as their modal target, and hub-corrected enrichment drops from 60.7&times; to 18.7&times;.</p>
+
+  <div class="finding"><div class="fn-label">Finding 1</div><p>SBS17a is the top-ranked signature of 78 for moving proteins toward PF17041, and it holds that rank in two independent clans. The rank survives the read-through rerun, while uniqueness does not. Six signatures pick PF17041 as their modal target once stop codons are decoded through, so SBS17a is first among several rather than the only signature that lands there.</p></div>
+
+  <p>The controls change the reading. A composition-matched scramble that preserves amino-acid makeup while destroying the signature's trinucleotide structure reproduces 72% of the layer-5 steering effect over five seeds, reducing cosine distance to PF17041 by 0.0306 against 0.0425 for SBS17a, and about 34% of the excess over uniform on the trajectory readout. Sequence length accounts for more still. Because signatures differ in how often they introduce premature stop codons, they produce translated proteins of different lengths, and fitting displacement against translated protein length across all 78 signatures explains 94.1% of the variation.</p>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/prism-signature-steering/length-confound.png' | relative_url }}" alt="Mean absolute displacement against log translated length, R-squared 0.941">
+    <figcaption><strong>Figure 2. Length explains the size of the movement.</strong> Mean absolute displacement against log translated length, one point per signature across the 78. The fit explains 94.1% of the variation, so most of how far a signature moves proteins is a length effect rather than a functional one. The composition-matched scramble takes most of what is left, keeping 0.0306 of the 0.0425 steering effect, with a signature-specific residual of 0.0081 sitting 5.8 times above the seed-to-seed floor of 0.0014.</figcaption>
+  </figure>
+
+  <div class="finding"><div class="fn-label">Finding 2</div><p>A composition-matched control reproduces 72% of the steering on the layer-5 readout and about 34% of the excess over uniform on the trajectory readout, while protein length explains 94.1% of the displacement. The signature-specific residual is small, so on this evidence SBS17a is a candidate rather than a validated functional driver.</p></div>
+
+  <p>The last question is whether the model encodes the mechanism or only remembers it. An inverse probe trained to predict which signature produced a given embedding shift reaches an AUC of 0.94 on signatures seen during training. When whole signatures are held out, top-1 accuracy drops to 0.775%, below the 1.28% uniform chance baseline, and to 0% when SBS17a itself is withheld.</p>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/prism-signature-steering/loso.png' | relative_url }}" alt="Leave-signatures-out transfer, top-1 accuracy 0.8 percent below the 1.3 percent uniform line">
+    <figcaption><strong>Figure 3. Decodable in-distribution, and only there.</strong> Accuracy on signatures held out of training, where the recommender's top-1 sits at 0.775%, plotted rounded to 0.8%, below the 1.28% uniform-guess line. The same probe reaches an AUC of 0.94 on signatures it has seen, so the information is present in-distribution and does not transfer.</figcaption>
+  </figure>
+
+  <div class="finding"><div class="fn-label">Finding 3</div><p>The probe reaches an AUC of 0.94 on seen signatures and 0.775% top-1 accuracy on held-out ones, so a decodable signal here is evidence of in-distribution memorization rather than portable understanding.</p></div>
+
+  <div class="why-box">
+    <div class="wb-q">Why run the controls before the headline</div>
+    <p>A repeatable movement in a model's representation is a fact about the model. It becomes a fact about biology only after it clears controls for composition, length and transfer. SBS17a cleared the first test and not the second, which is the result, and it is why the rest of this page is organised around controls rather than around wins.</p>
+  </div>
+
+  <div class="limitations">
+    <p><strong>Limitations.</strong> PRISM measures geometry inside a single model, ESM-2 8M, rather than biological function. A 650M centroid library exists but covers too few clan-restricted families for a catalogue-wide comparison, so no claim here should be read as validated at 650M. The audit lacks residue-level attribution to isolate which positions carry the remaining signature-specific residual.</p>
+  </div>
+</section>
+
+<!-- ===================== Thread 2 ===================== -->
+<section class="pp-thread" id="t2">
+  <h3 class="pp-thread-title">The scorer cannot tell the actions apart</h3>
+  <p class="pp-thread-sub">Action identifiability in protein-design agents<br>
+  <span class="pp-thread-venue">MoML and the NeurIPS AgenticLS workshop, 2026. <strong>Subramanian</strong>, Lobinska.</span></p>
+
+  <p>Closed-loop design agents choose interventions by scoring predicted outcomes, which only works if the scorer distinguishes the actions available to the policy. Using the same 78 COSMIC signatures as a controlled action space, executing an action samples compatible substitutions on a coding sequence, translates the mutant, embeds it with ESM-2, and scores it by cosine distance to the PF17041 centroid.</p>
+
+  <p>Across all 3,003 pairs of the 78 signatures, median pairwise distance drops from 0.815 between native 96-channel spectra to 0.0068 between ESM-2 outcome regions, a 120&times; compression. A total of 1,780 pairs, 59.3%, sit more than 0.5 apart in COSMIC space yet fall within 0.011 of each other after scoring. SBS1, the clock-like ageing signature, and SBS7a, UV exposure, are 0.952 apart as spectra and 0.0055 apart as outcomes.</p>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/projects/agentevals/identifiability-action-vs-scorer.png' | relative_url }}" alt="Scatter plot of 3,003 COSMIC signature pairs, with distance between actions as processes on the x-axis and distance between their ESM-2 destinations on a log y-axis. Most points fall below the 0.011 collapse bar regardless of their COSMIC separation.">
+    <figcaption><strong>Figure 4. The scorer, not the catalogue, does the collapsing.</strong> Each point is one of 3,003 action pairs. Far to the right means the catalogue holds the two processes far apart. Below the dashed bar means their scored outcomes are indistinguishable. The lower-right region should be empty and is densely populated.</figcaption>
+  </figure>
+
+  <p>The separation that does survive is the wrong kind. Scrambling trinucleotide context and mutation placement while preserving realized substitution composition reproduces each action's ESM-2 destination within cosine 0.02. Context registers above the sampling floor, at 0.0081 &plusmn; 0.0016 against a seed-to-seed floor of 0.0014 &plusmn; 0.0005, but the effect is 3.6 to 7.3 times smaller than the separation driven by broad substitution composition. The scorer is reading what the mutations are made of, not the process that made them.</p>
+
+  <div class="finding">
+    <div class="fn-label">Finding 4</div>
+    <p>Across all 3,003 pairs, biologically distinct mutational processes often reach similar ESM-2 destinations, and the separation that survives tracks broad substitution composition rather than the trinucleotide context that defines a signature. An agent in this representation should return the compatible set or abstain, not name one process.</p>
+  </div>
+
+  <p>A supervised policy trained on 35,403 realized Pfam-domain transitions reaches 7.55% top-1 accuracy on a protein-grouped split, against 6.12% for nearest-neighbor and 1.28% for uniform chance. Against a train-only frequency lookup the edge is +0.93 percentage points, 95% CI [+0.71, +1.27]. The policy names the wrong action in 92.45% of held-out cases and does not generalize to unseen actions, dropping to 0.8% top-1 when complete processes are held out. Set-valued prediction confirms the non-identifiability rather than repairing it: adaptive prediction sets reach 92.2% coverage by returning 66.8 of 78 actions on average, with a median set size of 78.</p>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/projects/agentevals/identifiability-uncertainty.png' | relative_url }}" alt="Two panels. Left, mean returned set size against true-action coverage for ESM-2 neighborhoods and adaptive prediction sets, both rising steeply so high coverage requires returning most of the catalogue. Right, conditional accuracy against the fraction of cases acted on under validation-frozen abstention thresholds.">
+    <figcaption><strong>Figure 5. Uncertainty-aware interfaces do not recover a specific useful action.</strong> Left, direct ESM-2 neighborhoods and adaptive prediction sets raise true-action coverage only by returning much of the 78-action catalogue, with the dashed line at 90% coverage. Right, validation-frozen abstention thresholds improve conditional accuracy only by acting on fewer cases. Abstaining on all but 8.6% of test cases still yields only 33.0% conditional accuracy.</figcaption>
+  </figure>
+
+  <p>A probe can still read the process. A linear probe decodes five processes from ESM-2 displacements at 66% accuracy against 20% chance, and 89% on SBS17a. Its errors are the point: they confuse near-orthogonal spectra such as SBS1 and SBS2, which sit at cosine 0.02 in the catalogue. Decodability and identifiability are different properties, and only the second is what the agent's loop needs.</p>
+
+  <div class="finding">
+    <div class="fn-label">Finding 5</div>
+    <p>A readable signal is not a separable action. The probe reads the enacting process at 66%, yet the agent's own loop merges processes the catalogue holds apart, so the honest interface at the end of this is a compatible set or an abstention rather than a named mechanism.</p>
+  </div>
+
+  <div class="why-box">
+    <div class="wb-q">What the translation protocol was doing underneath</div>
+    <p>Stop-at-first-stop translation turns 524 of 2,028 simulated mutants, 25.8%, into one-residue placeholders, and per-signature placeholder count alone explains R&sup2; = 0.683 of pairwise destination distance at 8M and 0.870 at 650M. Adding a length control removes the artifact and leaves a scale-dependent collapse rate of 23.8% at 8M and 72.5% at 650M under the 0.011 threshold. That threshold came from an earlier four-signature experiment and behaves inconsistently across model-by-readout conditions, so the catalogue-wide conclusions rest on continuous distances rather than on a single cutoff.</p>
+  </div>
+</section>
+
+<!-- ===================== Thread 3 ===================== -->
+<section class="pp-thread" id="t3">
+  <h3 class="pp-thread-title">Every gain survives only until a matched control is added</h3>
+
+  <p>On the PF17041 target the structured action appears to work, reducing ESM-2 distance by 0.0736 &plusmn; 0.0030 across five seeds against 0.0218 &plusmn; 0.0051 for edit-count-matched random mutation, a gain of 0.0519 with a paired-bootstrap 95% CI of [0.0477, 0.0573]. Then the controls arrive.</p>
+
+  <table class="armtable">
+    <thead><tr><th>proposal arm</th><th class="num">target improvement</th><th>what it preserves</th></tr></thead>
+    <tbody>
+      <tr class="hi"><td>composition-matched control</td><td class="num">0.0764</td><td>substitution composition only</td></tr>
+      <tr><td>structured COSMIC action</td><td class="num">0.0736</td><td>composition, context, and placement</td></tr>
+      <tr><td>edit-count-matched random</td><td class="num">0.0218</td><td>edit count only</td></tr>
+    </tbody>
+  </table>
+
+  <p>The paired difference between the structured action and its composition-matched control is &minus;0.0027, 95% CI [&minus;0.0063, 0.0012], so there is no evidence that trinucleotide context or mutation placement adds steering power beyond substitution composition. Scorer feedback adds nothing either: an unselected-drift control that accepts every proposal regardless of score improves target distance by 0.0737 against 0.0736 under Metropolis selection. Adaptive selection is worse than useless under a matched compute budget. At 100 ESM-2 scorer calls, five-action one-step lookahead reaches a mean target distance of 0.177 against 0.165 for a fixed action and 0.173 for random selection.</p>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/projects/agentevals/identifiability-controls-budget.png' | relative_url }}" alt="Two panels. Left, paired seed-level improvements for structured, composition-matched and random arms, with structured and composition-matched means overlapping and both above random. Right, mean final distance to target against ESM-2 scorer-call budget for fixed, random and adaptive lookahead policies, with adaptive above the others at every budget.">
+    <figcaption><strong>Figure 6. Matched controls and matched compute.</strong> Left, each point is one paired seed and the bars are means. The structured arm does not outperform composition-matched mutation, while both outperform edit-count-matched random mutation. Right, under equal ESM-2 scorer-call budgets, five-action adaptive lookahead stays farther from the target than fixed or random selection, across 60 trajectories per budget over four targets, five proteins and three seeds.</figcaption>
+  </figure>
+
+  <div class="finding">
+    <div class="fn-label">Finding 6</div>
+    <p>Composition matching removes the advantage of the structured action, unselected drift removes the advantage of scorer feedback, and an equal scorer-call budget removes the advantage of adaptive selection. The arm that looks like steering is doing the work of its own substitution composition.</p>
+  </div>
+
+  <p>Independent validation closes the thread. An independent Pfam profile HMM, HMMER 3 against the PF17041.11 SasG E profile, finds that no evaluated sequence passes Pfam's curated gathering threshold. Under a permissive reporting threshold none of the five structured-action sequences produce a match, and other arms produce only weak hits, best <em>E</em> = 0.34. The objective is also directly exploitable: unconstrained single-residue edits drive cosine distance to the PF17041 centroid from 0.26 to 0.009 over 200 edits, below the closest approach of all 247 measurable natural proteins at 0.105. Over the same trajectory ESM-2 naturalness falls only from &minus;0.406 to &minus;0.474, which stays inside the natural band, so the model's own plausibility check does not catch its own exploitation.</p>
+
+  <div class="finding">
+    <div class="fn-label">Finding 7</div>
+    <p>Movement under the ESM-2 objective is supported. Acquisition of PF17041-like sequence properties is not. These are different claims, and only the first is measured by the thing the agent optimizes. Because the objective and the naturalness check both live inside ESM-2, passing the internal check is not independent biological evidence.</p>
+  </div>
+</section>
+
+<!-- ===================== Thread 4 ===================== -->
+<section class="pp-thread" id="t4">
+  <h3 class="pp-thread-title">When the verifier is wrong</h3>
+  <p class="pp-thread-sub">Red-teaming agent verification where ground truth exists<br>
+  <span class="pp-thread-venue">NeurIPS Verify-Agents 2026. Sole author. 41 deep mutational scans of 1,800 to 7,900 candidates each, plus five published multi-round campaigns, from ProteinGym, FLIP and PETML.</span></p>
+
+  <p>A closed-loop agent delegates ranking to a supplied scorer only if a trust gate clears it, and the gate scores that scorer on the outcomes collected so far. The gate never verifies that the supplied scorer is actually parameter-free, which is the whole vulnerability. A scorer that memorizes the observed outcomes and outputs noise everywhere else reaches gate AUROC 0.991 and passes 100% of trials, against 0.663 and 77.2% for a truthful zero-shot scorer worth +1.082. It ranks above the useful scorer while performing at random on the unmeasured pool, costing about 1.05 good candidates per batch. Even 25% leakage passes 77% of the time.</p>
+
+  <p>Forward validation, scoring the scorer only on measurements collected after it was supplied, closes that surface. Acquisition order creates the holdout, so the gate never has to inspect the scorer's implementation. The truthful scorer holds at 0.687 and 79.5% while the fully leaked scorer falls to 0.495 and 34.8%, which is the finite-sample false-pass floor rather than residual signal.</p>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/projects/agentevals/verifier-attack.png' | relative_url }}" alt="Three panels. Left, gate scores rise with leakage level. Center, only the truthful scorer improves candidate selection. Right, forward validation preserves the truthful scorer while cutting leaked scorers' pass rate.">
+    <figcaption><strong>Figure 7. The gate rewards the wrong signal.</strong> Left, the gate's score rises with leakage, and at a 25% leak it already sits just below the truthful scorer. Center, selection value, where only the truthful scorer actually helps. Right, forward validation holds the truthful scorer's value while pushing the leaked scorers to chance. The right panel is the defence that works, and the next result is the attack it cannot see.</figcaption>
+  </figure>
+
+  <p>The attack forward validation cannot see leaves every measured candidate untouched and corrupts only the unmeasured pool. Because the measured scores are unchanged, both gates return statistics identical to the truthful scorer by construction, 0.663 and 0.676, while the selections lose 1.24 good candidates per batch. No gate that reads only previously measured candidates can detect this. Spending experimental budget on a prefix of the scorer's own top picks does detect it: a 25% probe catches 99.2% of naive pool-side attacks while costing the truthful scorer 4.4% of its yield. An attacker who baits the top of the ranking to match the probe drops detection to 45.9%, and to 39.6% at a 50% probe.</p>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/projects/agentevals/verifier-probe.png' | relative_url }}" alt="Left, probing preserves most truthful-scorer value while pushing the pool-side attacker toward random. Right, truthful-scorer refusals fall mostly on trials where the scorer added little value.">
+    <figcaption><strong>Figure 8. Top-pick probing across all 41 scans.</strong> Left, probing keeps most of the truthful scorer's value while driving the pool-side attacker to random. Right, the false-alarm structure, which is the part that matters. The probe rejects the truthful scorer on 48% of trials, but those are trials where it would have captured 0.142 good candidates against 1.943 on the trials it accepts. The refusals land almost entirely where the scorer was not worth trusting.</figcaption>
+  </figure>
+
+  <div class="finding">
+    <div class="fn-label">Finding 8</div>
+    <p>A trust gate that evaluates a supplied scorer in sample certifies a scorer that has memorized the evaluation outcomes, ranking it above a truthful one at AUROC 0.991 against 0.663 and passing it in every trial, while the agent loses about 1.05 good candidates per batch for following it.</p>
+  </div>
+
+  <div class="finding">
+    <div class="fn-label">Finding 9</div>
+    <p>Detection is not recovery. The probe catches nearly every naive pool-side attack and recovers only about 10% of the lost value when the fallback is random selection, moving the agent from &minus;0.162 to &minus;0.036 where the truthful scorer would have given +1.082. An in-house ridge model trained on the campaign's own 48 measurements recovers 17% at a 25% probe and 28% at a 50% probe, and overtakes the supplied scorer entirely after roughly 115 measurements, reaching +1.745 against +0.741 at 384.</p>
+  </div>
+
+  <div class="why-box">
+    <div class="wb-q">Why detection without a fallback fails</div>
+    <p>If being caught sends the agent to random selection, and the attacker's goal was already to reduce the agent to random, then detection imposes almost no cost on the attacker. A verifier needs a fallback that preserves value, which means an independent source of capability outside the compromised scorer's control. Verification can tell you when you need that. It cannot supply it.</p>
+  </div>
+
+  <div class="limitations">
+    <p><strong>Limitations.</strong> The evaluation is offline and counterfactual on pools that earlier experimental choices already selected, so differences between policies are interpretable and absolute performance is not a population estimate. The policy-transfer experiment covers six non-LLM policy classes and shows that damage follows the fraction of action selection delegated to the compromised scorer. Transfer to an LLM-driven research agent is untested, and the mapping in the paper's limitations section is conceptual. The 33-campaign corpus is an author compilation rather than a single published source and is described that way.</p>
+  </div>
+</section>
+
+<!-- ===================== Thread 5 ===================== -->
+<section class="pp-thread" id="t5">
+  <h3 class="pp-thread-title">Does benchmark correlation predict selection quality?</h3>
+  <p class="pp-thread-sub">NeurIPS Trust-AI-Eval 2026 and NeurIPS GEM-Bio 2026. Sole author.<br>
+  <span class="pp-thread-venue">70 units across four corpora: 41 ProteinGym scans, 16 SSMuLA combinatorial libraries, three Rubisco kinetic axes from 8,760 single mutants, and 10 PETML plastic-degradation campaigns.</span></p>
+
+  <p>The previous threads attack a verifier and a representation. This one attacks the number the field actually reports. Protein benchmarks report Spearman correlation between model scores and measured outcomes, which summarises ranking quality over an entire assay. A design campaign takes the top few candidates and tests them. The question is how much the first tells you about the second, and the answer is that it tells you less exactly where it matters more.</p>
+
+  <div class="stat-callout"><div class="sc-num">0.50 &rarr; 0.16</div><div class="sc-lab">Variance in selection value explained by reported correlation, from the top 10% (&rho; = +0.707) to the top 1% (&rho; = +0.404), across 60 units</div></div>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/projects/agentevals/selection-decay.png' | relative_url }}" alt="Reported correlation against selection value at two cutoffs. Each point is one assay, library or kinetic axis. The relationship weakens at the sharper cutoff.">
+    <figcaption><strong>Figure 9. Reported correlation against selection value.</strong> Each point is one benchmark unit: an assay, a library or a kinetic axis. The relationship weakens sharply at the tighter cutoff, and three ProteinGym assays fall below zero at top-1% despite positive reported correlations, meaning selection on the proxy does worse than picking at random. The per-corpus fits have similar slopes and different intercepts, which is the family offset.</figcaption>
+  </figure>
+
+  <div class="finding">
+    <div class="fn-label">Finding 10</div>
+    <p>Correlation becomes less informative exactly where campaigns act. It explains half the variance in top-10% selection value and 16% at top-1%. Three of the 41 ProteinGym assays produce worse-than-random top-1% selections despite positive reported correlations, the worst at selection value &minus;0.300 on a reported &rho; of +0.105.</p>
+  </div>
+
+  <div class="finding">
+    <div class="fn-label">Finding 11</div>
+    <p>The same reported correlation means different things in different benchmark families. At matched correlation, SSMuLA libraries deliver +0.265 more top-1% selection value than ProteinGym assays (Mann&ndash;Whitney p = 0.0001), and +0.147 at top-10% (p = 0.0022). A second scorer family reproduces the offset at +0.252 (p = 0.0003), so an aggregate leaderboard score mixes model behaviour with benchmark composition.</p>
+  </div>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/projects/agentevals/selection-campaign.png' | relative_url }}" alt="Left, mean top-20 percent selection utility per corpus under ESM-2 and ESM-C with the range across units. Right, all 70 units plotted separately.">
+    <figcaption><strong>Figure 10. Selection utility at the cutoff all four corpora support.</strong> Left, mean top-20% selection utility per corpus under both model families, with the range across units. Right, all 70 units separately. The plastic-degradation studies sit near zero under both families, &minus;0.016 for ESM-2 and &minus;0.006 for ESM-C, against +0.326, +0.461 and +0.423 on SSMuLA, Rubisco and ProteinGym. That is a statement about this collection of campaign-style data, not a verdict on the models, since the power analysis puts 10 studies far below what a precise between-corpus comparison would need.</figcaption>
+  </figure>
+
+  <div class="finding">
+    <div class="fn-label">Finding 12</div>
+    <p>The obvious label-free fix does not transfer. Score-distribution skew correlates with residual top-1% selection value at +0.633 across 60 units, and its sign reverses across families. Fitted on ProteinGym and applied to SSMuLA it gives &minus;0.388, the reverse direction gives &minus;0.582, and a fourth corpus reverses it again at &minus;0.783 within PETML against +0.551 within ProteinGym. Skew adds information alongside the reported correlation and fails as a standalone transferable rule.</p>
+  </div>
+
+  <div class="finding">
+    <div class="fn-label">Finding 13</div>
+    <p>The critique has a boundary, and reporting it is part of the result. Where a supervised model has genuine signal, correlation and selection improve together: across 12 assays and three cross-validation schemes on identical folds, mean selection gain is +0.035 at both cutoffs against a bulk correlation gain of +0.031. A blanket claim that correlation is invalid would exceed the evidence. The narrower attribution problem survives, since per-unit correlation and selection gains track at top-10% (&rho; = +0.679) but not at top-1% (&rho; = +0.168, p = 0.33).</p>
+  </div>
+
+  <div class="why-box">
+    <div class="wb-q">The cleanest demonstration that a headline correlation is a composite</div>
+    <p>ESM-2 reaches &rho; = +0.631 against maximum turnover across 8,760 Rubisco single mutants. Restricting to well-measured variants drops it to +0.364, and partialling out wild-type residue preference drops it to +0.259. Positive signal survives, and the raw number was substantially measurement quality and site conservation.</p>
+  </div>
+
+  <div class="limitations">
+    <p><strong>Limitations.</strong> One scientific domain, and units within a corpus are not fully independent because they share experimental conventions. The family offset is estimated from ProteinGym and SSMuLA only. The mechanism is unidentified: dead-variant fraction, library size, score dispersion and label skew each close at most 39% of the family gap, and mutation regime closes 96% but is almost perfectly confounded with family membership, since every SSMuLA unit is multi-mutant. The PETML corpus has 10 usable studies against roughly 120 needed for 80% power on an effect of the observed size, so the near-zero utility is interpretable and the between-corpus comparison is not.</p>
+  </div>
+</section>
+
+<!-- ===================== Thread 6 ===================== -->
+<section class="pp-thread" id="t6">
+  <h3 class="pp-thread-title">The proxy loses to counting mutations</h3>
+  <p class="pp-thread-sub">The protein-lm-audits battery: gauntlet, crosstalk, and shibboleth<br>
+  <span class="pp-thread-venue">Gauntlet was presented as a poster at the AI for Science workshop, NeurIPS 2026.</span></p>
+
+  <p>Before an agent ranks designs with a proxy, the proxy has to beat a trivial baseline on measured outcomes. On 504 measured PET-hydrolase variants across 25 studies, a zero-shot ESM-2 650M score ranks activity at a within-study Spearman of 0.01, below a hydropathy feature and well below a plain mutation count at 0.25. The comparison is within study, so it is not confounded by between-study offsets. On the property a campaign would actually use it for, the expensive model is the weakest of four scorers.</p>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/projects/eval/gauntlet-proxy-audit.png' | relative_url }}" alt="Within-study rank correlation for four scorers; the ESM-2 zero-shot score sits near zero on PET-hydrolytic activity, below a mutation count at 0.25.">
+    <figcaption><strong>Figure 11. The audit battery's first question.</strong> Within-study rank correlation with measured outcomes for four scorers, on PET-hydrolytic activity (504 variants, 25 studies) and melting temperature (376 variants, 15 studies). A proxy that cannot beat a mutation count has not earned the decision it is being used for.</figcaption>
+  </figure>
+
+  <p>The same battery, pointed at two other targets, gives two more negatives. Crosstalk measures binding specificity in protein language models and finds it gets worse as the models get larger, which is the opposite of the direction scale is usually assumed to move. Shibboleth points the battery at biosecurity screening, where the proxies fall apart at realistic operating points, so a screening method that looks adequate on a balanced benchmark is not adequate at the false-positive rate a screening service would have to run at.</p>
+
+  <div class="finding">
+    <div class="fn-label">Finding 14</div>
+    <p>Across three targets the same audit returns the same shape of answer. A proxy validated on a static corpus loses to a trivial baseline on the measured property (gauntlet), degrades with scale on the property it is credited with (crosstalk), or holds up only at operating points nobody deploys at (shibboleth).</p>
+  </div>
+</section>
+
+<p class="pp-section-num" id="takeaways">Takeaways</p>
+<h2 class="pp-section-title">What the six threads add up to</h2>
+
+<div class="takeaways">
+  <div class="takeaway"><div class="tk-h">The environment carries composition, not mechanism</div>A composition-matched scramble keeps 72% of the steering and length explains 94.1% of the displacement, so the biology-specific part is a small residual.</div>
+  <div class="takeaway"><div class="tk-h">Distinct actions become indistinguishable</div>Biological grounding does not guarantee scorer-level identifiability. The catalogue describes distinct processes and the scorer maps many of their outcomes to nearly the same place.</div>
+  <div class="takeaway"><div class="tk-h">Agency cannot fix resolution</div>Lookahead, uncertainty sets and abstention cannot recover a distinction the scorer has already discarded, and under equal budget lookahead is worse than a fixed action.</div>
+  <div class="takeaway"><div class="tk-h">In-sample verification certifies memorization</div>A gate scored on outcomes already in hand prefers a scorer that memorized them, at AUROC 0.991 against 0.663.</div>
+  <div class="takeaway"><div class="tk-h">Correlation decays where campaigns act</div>Reported correlation explains half the variance in top-10% selection value and 16% at top-1%, and means different things in different benchmark families.</div>
+  <div class="takeaway"><div class="tk-h">Same-representation validation is not independent</div>When the objective and its self-check live in the same model, passing the check is not evidence the action was right.</div>
+</div>
+
+<p class="pp-section-num">The standard that comes out of it</p>
+<p>These results point to three steps before a molecular agent reports a mechanism, and they are the same three steps regardless of which component is being trusted.</p>
+
+<ul>
+  <li>Measure whether the scorer distinguishes candidate actions, by comparing distances in the action's native parameterization against distances between scored outcomes.</li>
+  <li>Compare optimization against controls matched for proposal distribution, edit count, sequence length and scorer-call budget.</li>
+  <li>Validate molecular claims with an independent measurement outside the optimization objective's representation.</li>
+</ul>
+
+<p class="pp-section-num">Limitations</p>
+<div class="limitations">
+  <p><strong>Limitations across the line.</strong> Every result here is computational, measured against published assays rather than new experiments. PRISM measures geometry inside one model family, and ESM-2 8M and 650M share training data and tokenization, so the scale comparison is not an independent-model replication. The verifier work is an offline counterfactual on pools that earlier experimental choices already selected. The benchmark work covers one scientific domain. The action space throughout is restricted to characterized processes so that failure modes can be audited without producing anything useful for making a harmful sequence.</p>
+</div>
+
+<p class="pp-section-num" id="cite">Cite</p>
+<div class="bibtex">@inproceedings{subramanian2026action,
+  author    = {Subramanian, Saanvi S. and Lobinska, Gabriela},
+  title     = {Action Identifiability in Protein-Design Agents},
+  booktitle = {Workshop on Machine Learning for Molecules (MoML);
+               NeurIPS Agentic Life Sciences Workshop (AgenticLS)},
+  year      = {2026},
+  url       = {https://saanviiyer.github.io/projects/protein-design/}
+}
+
+@inproceedings{subramanian2026benchmark,
+  author    = {Saanvi S. Subramanian},
+  title     = {Does Benchmark Correlation Predict Selection Quality for
+               Protein Design?},
+  booktitle = {NeurIPS Workshops (Trust-AI-Eval; GEM Bio)},
+  year      = {2026},
+  url       = {https://openreview.net/forum?id=KxSFpyRXzp}
+}
+
+@inproceedings{subramanian2026identifiability,
+  author    = {Saanvi S. Subramanian},
+  title     = {Representational Identifiability Limits Action Selection in a
+               Protein-Design Agent},
+  booktitle = {NeurIPS Agentic Life Sciences Workshop (AgenticLS)},
+  year      = {2026},
+  url       = {https://openreview.net/forum?id=GhNJ7TTUyi}
+}
+
+@inproceedings{subramanian2026verifier,
+  author    = {Saanvi S. Subramanian},
+  title     = {When the Verifier Is Wrong: Red-Teaming Agent Verification
+               Where Ground Truth Exists},
+  booktitle = {NeurIPS Verify-Agents Workshop},
+  year      = {2026},
+  url       = {https://openreview.net/forum?id=RyzGAFDM8S}
+}
+
+% PRISM was presented as an oral at IEEE CIBCB 2026.
+</div>
+
+<style>
+  .armtable { width: 100%; border-collapse: collapse; margin: 18px 0; font-family: var(--serif); font-size: 1.02rem; }
+  .armtable th, .armtable td { padding: 9px 12px; border-bottom: 1px solid var(--read-card-edge); text-align: left; }
+  .armtable thead th { font-family: var(--mono); font-size: 0.64rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+  .armtable td.num, .armtable th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .armtable tr.hi td { background: var(--read-card); }
+</style>
