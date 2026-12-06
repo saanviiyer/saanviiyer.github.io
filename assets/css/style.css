@@ -1970,3 +1970,9 @@ ol.nv-refs li b { color: #111; font-weight: 600; }
 
 /* Corresponding-author note under a project masthead's affiliation list. */
 .pj-corr { display: inline-block; margin-top: 6px; font-size: 0.82rem; color: var(--muted); }
+
+/* On a narrow screen a project-page table can be wider than the column's own
+   minimum content width, so let it scroll sideways instead of pushing the page. */
+@media (max-width: 680px) {
+  .pj .rp-body.pp-body table { display: block; overflow-x: auto; max-width: 100%; }
+}
