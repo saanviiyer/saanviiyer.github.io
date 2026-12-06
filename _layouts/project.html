@@ -49,3 +49,34 @@ layout: default
   window.addEventListener('resize', update);
 })();
 </script>
+
+<script>
+/* Rise-in on scroll for the page's blocks. Additive: the class is only added
+   by this script, so with JavaScript off nothing is ever hidden. Honours
+   prefers-reduced-motion, and marks everything visible at once if the browser
+   has no IntersectionObserver. */
+(function () {
+  var sel = '.pj .pp-fig, .pj figure, .pj .finding, .pj .takeaway, .pj .stat, ' +
+            '.pj .concept-card, .pj .limitations, .pj .why-box, .pj .nv-table-wrap, ' +
+            '.pj .pp-thread-title, .pj .pp-section-title';
+  var els = [].slice.call(document.querySelectorAll(sel));
+  if (!els.length) return;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce || !('IntersectionObserver' in window)) return;
+  els.forEach(function (el) { el.classList.add('pj-rise'); });
+  var obs = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('pj-in');
+      obs.unobserve(e.target);
+    });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+  els.forEach(function (el) { obs.observe(el); });
+  /* Anything already on screen at load should not wait for a scroll. */
+  requestAnimationFrame(function () {
+    els.forEach(function (el) {
+      if (el.getBoundingClientRect().top < window.innerHeight) el.classList.add('pj-in');
+    });
+  });
+})();
+</script>
