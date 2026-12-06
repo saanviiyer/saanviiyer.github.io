@@ -1902,7 +1902,6 @@ ol.nv-refs li b { color: #111; font-weight: 600; }
 .pj {
   --pj-wide: 1120px;
   --pj-read: 760px;
-  --pj-band: color-mix(in srgb, var(--accent-soft) 55%, transparent);
   max-width: var(--pj-wide);
   margin: 0 auto;
 }
@@ -2107,3 +2106,15 @@ ol.nv-refs li b { color: #111; font-weight: 600; }
   .pj .rp-body.pp-body .finding,
   .pj .rp-body.pp-body .limitations { padding: 18px 20px; }
 }
+
+/* The short app and tool pages carry one or two .proj-blurb paragraphs and no
+   threads. Give them a deliberate compact lede instead of one sentence adrift
+   in a wide empty page. */
+.pj .rp-body.pp-body .proj-blurb {
+  max-width: 660px; margin: 0 auto 16px; text-align: center;
+  font-family: var(--serif); font-size: 1.04rem; line-height: 1.72; color: var(--ink);
+}
+.pj .rp-body.pp-body .proj-blurb:first-child { font-size: 1.18rem; line-height: 1.6; margin-top: 10px; }
+.pj .rp-body.pp-body .proj-blurb + .proj-blurb { color: var(--muted); font-size: 0.98rem; }
+.pj:not(:has(.pp-thread)):not(:has(figure)) .pj-masthead { padding-bottom: 2px; }
+.pj:not(:has(.pp-thread)):not(:has(figure)) .pj-back { margin-top: 54px; }
