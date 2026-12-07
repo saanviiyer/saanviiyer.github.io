@@ -10,7 +10,7 @@ redirect_from:
   - /latent-coordinates/
   - /pages/projects/reward-learning/
 authors: "Saanvi S. Subramanian"
-affiliation: "California Institute of Technology. The reward-learning thread is joint work with Google DeepMind and the University of Edinburgh."
+affiliation: "California Institute of Technology"
 links:
   - label: "Heading code"
     url: "https://github.com/saanviiyer/used_coordinates"
@@ -25,7 +25,7 @@ thesis: "Decodability is where a representational claim starts, not where it end
 {% comment %}
   This page absorbs the former standalone pages for robot world models, the
   steerable heading variable, latent coordinates, DELAYBENCH (which lived at
-  /continual-learners/), engram and task-space reward learning. Those URLs
+  /continual-learners/) and engram. Those URLs
   redirect here. Every number is carried from the page it was verified on.
 {% endcomment %}
 
@@ -189,13 +189,11 @@ thesis: "Decodability is where a representational claim starts, not where it end
   <div class="finding"><div class="fn-label">Finding 4</div><p>Once learning accuracy is matched and the baseline is tuned as hard as the rule, the retention advantage of local rules stays under a third of a point while replay adds 10.6. On this protocol retention tracks learning accuracy rather than locality, so any method claiming to protect earlier behavior must be compared at matched learning of the new task.</p></div>
 </section>
 
-<!-- ===================== Thread 5 ===================== -->
-<section class="pp-thread" id="t5">
-  <h3 class="pp-thread-title">Task-space reward learning</h3>
-  <p class="pp-thread-sub">With researchers at Google DeepMind and the University of Edinburgh. Ongoing, with no conclusions reported yet.</p>
-
-  <p>This thread fits recurrent neural networks to human behavior across a 487-participant bandit task space, to recover the learning rule a person actually uses rather than the one a fitted summary statistic implies. It is listed here because it asks the same question as the four studies above, pointed at people instead of models, and it is explicitly not reporting results yet.</p>
-</section>
+{% comment %}
+  The task-space reward-learning thread was removed on request. The DeepMind and
+  Edinburgh bandit work is not described on any project page; the experience
+  entry on /pages/portfolio/ still carries it.
+{% endcomment %}
 
 <p class="pp-section-num" id="takeaways">Takeaways</p>
 <h2 class="pp-section-title">What the studies share</h2>
