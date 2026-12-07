@@ -2180,3 +2180,9 @@ ol.nv-refs li b { color: #111; font-weight: 600; }
   .pj .rp-body.pp-body figure:has(> .rx-diagram) { overflow-x: auto; }
   .pj .rp-body.pp-body .rx-diagram { min-width: 760px; }
 }
+
+/* Centred masthead prose is harder to read on a phone, so the lede and thesis
+   go left there while the title stays centred. */
+@media (max-width: 760px) {
+  .pj-hook, .pj-thesis { text-align: left; }
+}
