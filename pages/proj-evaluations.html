@@ -1,6 +1,6 @@
 ---
 layout: project
-title: "Evaluations That Survive Optimizers"
+title: "When evaluations become objectives"
 permalink: /projects/evaluations/
 redirect_from:
   - /pages/projects/white-box-evaluation/
@@ -16,7 +16,7 @@ links:
     url: "/writing/evaluating-ai-for-biology/"
   - label: "biologos code"
     url: "https://github.com/saanviiyer/biologos"
-hook: "A score that looks healthy on a benchmark can be useless, or gameable, in the exact place a search would use it, so I build the controls that tell the two apart before anyone acts on the number."
+hook: "Testing whether measurements remain meaningful under optimization, selection and distribution shift. A score that looks healthy on a benchmark can be useless, or gameable, in the exact place a search would use it, so I build the controls that tell the two apart before anyone acts on the number."
 thesis: "An evaluation is only trustworthy if it still means what it claims once a model or a search optimizes against it, and the hardest part is almost always the instrument rather than the result."
 ---
 
@@ -29,6 +29,56 @@ thesis: "An evaluation is only trustworthy if it still means what it claims once
 {% endcomment %}
 
 <p class="pp-question">When a model scores well on a benchmark, is it good at the task, or good at the benchmark?</p>
+
+<figure class="pp-fig">
+  <svg viewBox="0 0 1000 310" role="img" aria-labelledby="battery-t battery-d" class="rx-diagram">
+    <title id="battery-t">The four-part battery, a conceptual diagram</title>
+    <desc id="battery-d">A reported score passes through four checks in order: whether it beats a trivial baseline, whether it holds in the top-ranked region a search acts on, whether it survives a confound control, and whether it transfers to unseen cases. Each check has a named failure mode and an example from this work.</desc>
+    <g font-family="Inter, Helvetica Neue, Helvetica, Arial, sans-serif">
+      <text x="0" y="16" font-size="12" font-weight="600" letter-spacing="1.6" fill="var(--muted)">A REPORTED SCORE</text>
+      <line x1="0" y1="34" x2="1000" y2="34" stroke="var(--border)" stroke-width="1"/>
+      <g>
+        <text x="0" y="68" font-size="11" font-weight="700" fill="var(--accent)">01</text>
+        <text x="0" y="92" font-size="15" font-weight="600" fill="var(--ink)">Beats a trivial baseline?</text>
+        <text x="0" y="116" font-size="12.5" fill="var(--muted)">Fails when a mutation count or</text>
+        <text x="0" y="134" font-size="12.5" fill="var(--muted)">the longest option scores as well.</text>
+        <line x1="0" y1="162" x2="214" y2="162" stroke="var(--accent)" stroke-width="2"/>
+        <text x="0" y="186" font-size="12.5" fill="var(--ink)">WMDP-Bio: 46.5% without</text>
+        <text x="0" y="204" font-size="12.5" fill="var(--ink)">reading the question.</text>
+      </g>
+      <g transform="translate(262,0)">
+        <text x="0" y="68" font-size="11" font-weight="700" fill="var(--accent)">02</text>
+        <text x="0" y="92" font-size="15" font-weight="600" fill="var(--ink)">Holds in the top tail?</text>
+        <text x="0" y="116" font-size="12.5" fill="var(--muted)">Fails when the average is carried</text>
+        <text x="0" y="134" font-size="12.5" fill="var(--muted)">by cases a search never selects.</text>
+        <line x1="0" y1="162" x2="214" y2="162" stroke="var(--accent)" stroke-width="2"/>
+        <text x="0" y="186" font-size="12.5" fill="var(--ink)">Benchmark correlation: 0.50</text>
+        <text x="0" y="204" font-size="12.5" fill="var(--ink)">at top 10%, 0.16 at top 1%.</text>
+      </g>
+      <g transform="translate(524,0)">
+        <text x="0" y="68" font-size="11" font-weight="700" fill="var(--accent)">03</text>
+        <text x="0" y="92" font-size="15" font-weight="600" fill="var(--ink)">Survives a confound control?</text>
+        <text x="0" y="116" font-size="12.5" fill="var(--muted)">Fails when composition, length or</text>
+        <text x="0" y="134" font-size="12.5" fill="var(--muted)">answer style reproduces the effect.</text>
+        <line x1="0" y1="162" x2="214" y2="162" stroke="var(--accent)" stroke-width="2"/>
+        <text x="0" y="186" font-size="12.5" fill="var(--ink)">White-box: 6 of 12 claims</text>
+        <text x="0" y="204" font-size="12.5" fill="var(--ink)">invert once named.</text>
+      </g>
+      <g transform="translate(786,0)">
+        <text x="0" y="68" font-size="11" font-weight="700" fill="var(--accent)">04</text>
+        <text x="0" y="92" font-size="15" font-weight="600" fill="var(--ink)">Transfers to unseen cases?</text>
+        <text x="0" y="116" font-size="12.5" fill="var(--muted)">Fails when the score works only</text>
+        <text x="0" y="134" font-size="12.5" fill="var(--muted)">on familiar examples.</text>
+        <line x1="0" y1="162" x2="214" y2="162" stroke="var(--accent)" stroke-width="2"/>
+        <text x="0" y="186" font-size="12.5" fill="var(--ink)">Evo 2 does not clear a</text>
+        <text x="0" y="204" font-size="12.5" fill="var(--ink)">substitution matrix.</text>
+      </g>
+      <line x1="0" y1="244" x2="1000" y2="244" stroke="var(--border)" stroke-width="1"/>
+      <text x="0" y="268" font-size="12" font-weight="600" letter-spacing="1.6" fill="var(--muted)">A SCORE THAT PASSES ALL FOUR HAS EARNED THE DECISION IT IS USED FOR</text>
+    </g>
+  </svg>
+  <figcaption><strong>Figure 1. The four-part battery. This is a conceptual diagram, not a measurement.</strong> Each column names one way the gap between a score and the truth tends to hide, with the failure mode it catches and one measured example from this programme. The examples are real results and are reported in full on this page or on the linked clinical and protein-design pages. The ordering of the four checks is an organizing choice, not an empirical finding.</figcaption>
+</figure>
 
 <div class="pp-abstract">
   <div class="pp-ab-label">Abstract</div>

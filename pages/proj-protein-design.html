@@ -1,6 +1,6 @@
 ---
 layout: project
-title: "Protein-Design Agents: Auditing Every Component the Loop Trusts"
+title: "Auditing protein-design agents"
 permalink: /projects/protein-design/
 redirect_from:
   - /projects/agent-evals-life-sciences/
@@ -34,6 +34,11 @@ thesis: "Every component a protein-design agent relies on passes its own headlin
 {% endcomment %}
 
 <p class="pp-question">A protein-design agent is a stack of components that each report a number. Which of those numbers still mean what they claim once the agent optimizes against them?</p>
+
+<figure class="pp-fig">
+  <img src="{{ '/assets/images/prism-signature-steering/pipeline-schematic.png' | relative_url }}" alt="Pipeline diagram: a mutational signature samples coding mutations, the wild-type and mutant proteins are embedded with ESM-2, and displacement is measured as the change in cosine distance toward a Pfam family centroid.">
+  <figcaption><strong>Figure 1. The measurement the whole programme is built on.</strong> A run starts from one of the 78 COSMIC signatures, samples coding mutations from its substitution probabilities, embeds the wild-type and mutant proteins with ESM-2, and measures displacement as the change in cosine distance toward a Pfam family centroid. This is the PRISM pipeline specifically. The studies below use it, or the components around it, as the thing under audit; it is not a claim that every paper here runs an identical loop.</figcaption>
+</figure>
 
 <div class="pp-abstract">
   <div class="pp-ab-label">Abstract</div>
@@ -77,10 +82,7 @@ thesis: "Every component a protein-design agent relies on passes its own headlin
 
   <p>Labs increasingly read protein function, stability and family membership off a protein language model's embedding instead of measuring it. PRISM asks whether applying a DNA mutational process to a coding sequence moves the resulting protein in a consistent, biologically meaningful direction through that embedding space. For each of the 78 COSMIC single-base-substitution signatures, I sample substitutions on a coding sequence, translate the mutants, and embed both the wild-type and the mutant cloud with ESM-2 8M. Against a library of 27,481 Pfam family centroids, displacement is the reduction in cosine distance to a centroid when moving from wild-type to mutant.</p>
 
-  <figure class="pp-fig">
-    <img src="{{ '/assets/images/prism-signature-steering/pipeline-schematic.png' | relative_url }}" alt="Pipeline from a signature to simulated mutations to ESM-2 embeddings to displacement against Pfam centroids">
-    <figcaption><strong>Figure 1. The pipeline.</strong> Each run starts from one of the 78 signatures, samples coding mutations from its substitution probabilities, embeds the wild-type and mutant proteins with ESM-2, and measures displacement as the change in cosine distance toward a Pfam family centroid. Everything downstream is a question asked of this one measurement.</figcaption>
-  </figure>
+  <p>The pipeline diagram above is that measurement; everything in this thread is a question asked of it.</p>
 
   <p>The first result looks like a finding. Across all 78 signatures, SBS17a ranks first for moving sequences toward the Pfam family PF17041, the SasG_E domain, and holds that top rank across two independent Pfam clans. When stop codons are decoded through rather than truncating the sequence, SBS17a keeps the top rank but is no longer unique: six signatures pick PF17041 as their modal target, and hub-corrected enrichment drops from 60.7&times; to 18.7&times;.</p>
 

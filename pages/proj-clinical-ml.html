@@ -1,6 +1,6 @@
 ---
 layout: project
-title: "Clinical AI for Brain Lesions: Detection, Localization, Supervision, and Evaluation"
+title: "Clinical AI for brain lesions"
 permalink: /projects/clinical-ml/
 redirect_from:
   - /projects/cortseer/
@@ -26,6 +26,11 @@ thesis: "A clinical model is only as trustworthy as the assumption printed besid
 </style>
 
 <p class="pp-question">When a clinical model reports a gain, is it a gain a clinician could obtain in practice, or one that exists only because the evaluation already assumed part of the answer?</p>
+
+<figure class="pp-fig">
+  <img src="{{ '/assets/images/projects/clinical/cortseer-recovery.png' | relative_url }}" alt="Bar chart of recoveries among the 25 complete misses: the oracle localization zone recovers 14, against 4.0 for a random in-zone cluster of matched size and 1.4 for a within-zone probability shuffle.">
+  <figcaption><strong>Figure 1. Detection, then recovery.</strong> The baseline T2-FLAIR nnU-Net detects 150 of 175 lesions (85.7%) across the four cohorts and misses 25 completely. The recovery search covers 24 of those 25 (one 193-voxel lesion is omitted), which split into 17 silent, meaning no suprathreshold output at all, and 7 mislocalized, meaning a confident prediction away from the lesion. Restricting a multi-peak search to the lesion lobe recovers 14 of the 25, including 10 of the 17 silent, against 1.4 and 4.0 for two spatially uninformative nulls (P &lt; 0.001). Every recovery appears within the top four candidate peaks. The lobe is a stand-in for the region an EEG work-up would flag, so this is a ceiling rather than an achievable EEG-guided number.</figcaption>
+</figure>
 
 <div class="pp-abstract">
   <div class="pp-ab-label">Abstract</div>
@@ -102,10 +107,7 @@ thesis: "A clinical model is only as trustworthy as the assumption printed besid
 
   <div class="stat-callout"><div class="sc-num">14 of 25</div><div class="sc-lab">Missed lesions recovered (56%) under oracle localization, against 1.4 expected by chance, P &lt; 0.001</div></div>
 
-  <figure class="pp-fig">
-    <img src="{{ '/assets/images/projects/clinical/cortseer-recovery.png' | relative_url }}" alt="Bar chart: the oracle localization zone recovers 14 of 25 complete misses, against 4.0 for a random in-zone cluster null and 1.4 for a probability shuffle null.">
-    <figcaption><strong>Figure 1. Detection, then recovery.</strong> The baseline T2-FLAIR nnU-Net detects 150 of 175 lesions (85.7%) across the four cohorts and misses 25 completely. The recovery search covers 24 of those 25 (one 193-voxel lesion is omitted), which split into 17 silent, meaning no suprathreshold output at all, and 7 mislocalized, meaning a confident prediction away from the lesion. Restricting a multi-peak search to the lesion lobe recovers 14 of the 25, including 10 of the 17 silent, against 1.4 and 4.0 for two spatially uninformative nulls (P &lt; 0.001). Every recovery appears within the top four candidate peaks. The lobe is a stand-in for the region an EEG work-up would flag, so this is a ceiling rather than an achievable EEG-guided number.</figcaption>
-  </figure>
+  <p>Figure 1 above shows that recovery against its two nulls.</p>
 
   <div class="finding">
     <div class="fn-label">Finding 1</div>

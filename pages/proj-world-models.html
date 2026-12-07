@@ -1,6 +1,6 @@
 ---
 layout: project
-title: "World Models and Neural Representations: Readable Is Not the Same as Used"
+title: "What do learned representations actually do?"
 permalink: /projects/world-models/
 redirect_from:
   - /robot-world-models/
@@ -18,7 +18,7 @@ links:
     url: "https://github.com/saanviiyer/engram"
   - label: "Blog"
     url: "/writing/apical-dust/"
-hook: "A probe can read a variable out of a network's state while the network's own dynamics act on something else. Across four studies I test what an internal variable is actually used for, rather than what can be decoded from it."
+hook: "Geometry, dynamics, and causal computation in recurrent networks. A probe can read a variable out of a network's state while the network's own dynamics act on something else, so across four studies I test what an internal variable is used for rather than what can be decoded from it."
 thesis: "Decodability is where a representational claim starts, not where it ends. The same gap shows up as heading you can read but not steer, timing you can predict but not recover, and retention that tracks learning accuracy rather than the mechanism credited for it."
 ---
 
@@ -52,6 +52,11 @@ thesis: "Decodability is where a representational claim starts, not where it end
 <div class="wmx">
 
 <p class="pp-question">A probe reads a variable out of a network's hidden state. Does that mean the network is using it?</p>
+
+<figure class="pp-fig">
+  <img src="{{ '/assets/images/projects/wm/faithful-ring.png' | relative_url }}" alt="Hidden states of two world models projected to their first two components and coloured by true heading. The blackout-trained model keeps a clean ring whose coordinate tracks heading; the always-observed model's ring is scrambled during a blackout.">
+  <figcaption><strong>Hidden states of two world models, coloured by true heading.</strong> The model trained with observation blackouts keeps a clean ring whose coordinate tracks heading at a fidelity of 0.99. The always-observed model's ring scrambles during a blackout and loses heading fidelity. These two panels are one example model pair, not the aggregate. Across the 36 models the lowest blackout fidelity, 0.860, stays above the highest control, 0.613, with no overlap.</figcaption>
+</figure>
 
 <div class="pp-abstract">
   <div class="pp-ab-label">Abstract</div>

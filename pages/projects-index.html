@@ -3,56 +3,60 @@ title: Research, Saanvi S. Subramanian
 permalink: /projects/
 ---
 
-<section class="pf-section">
-  <h2 class="pf-heading">research</h2>
+<section class="pf-section rx">
 
-  <div class="pub-list">
+  <header class="rx-head">
+    <h1 class="rx-h1">Research</h1>
+    <p class="rx-lede">Four lines of work on whether a measurement still means what it claims once something optimizes against it, in clinical imaging, protein design, learned representations, and evaluation itself.</p>
+  </header>
 
-    <div class="pub-row">
-      <a class="pub-thumb" href="{{ '/projects/clinical-ml/' | relative_url }}"><img src="{{ '/assets/images/projects/cover-clinical.png' | relative_url }}" alt="Clinical machine learning"></a>
-      <div class="pub-main">
-        <h3 class="pub-title"><a href="{{ '/projects/clinical-ml/' | relative_url }}">Clinical AI for brain lesions: detection, localization, supervision, and evaluation</a></h3>
-        <div class="pub-venue">Oral at AI4M3D @ ECCV 2026, oral at RCMLR @ NeurIPS 2026, and a CVPR 2027 submission in preparation</div>
-        <div class="pub-papers"><strong>Subramanian</strong>, Esmeraldo, Ikedo, Gatidis, Chambers, Holland, Kumar, Vasanawala, Soares, on the lesion-detection paper.</div>
-        <div class="pub-links"><a href="{{ '/projects/clinical-ml/' | relative_url }}">project page</a></div>
-      </div>
-      <div class="pub-year">2026</div>
-    </div>
+  <h2 class="rx-sec">Research directions</h2>
 
-    <div class="pub-row">
-      <a class="pub-thumb" href="{{ '/projects/protein-design/' | relative_url }}"><img src="{{ '/assets/images/projects/agentevals/identifiability-signatures.png' | relative_url }}" alt="Protein-design agents"></a>
-      <div class="pub-main">
-        <h3 class="pub-title"><a href="{{ '/projects/protein-design/' | relative_url }}">Protein-design agents: auditing every component the loop trusts</a></h3>
-        <div class="pub-venue">Oral at IEEE CIBCB 2026, MoML 2026, and the AgenticLS, Verify-Agents, Trust-AI-Eval and GEM-Bio workshops at NeurIPS 2026</div>
-        <div class="pub-papers"><strong>Subramanian</strong>, Lobinska, on PRISM and action identifiability.</div>
-        <div class="pub-links"><a href="{{ '/projects/protein-design/' | relative_url }}">project page</a>, <a href="https://github.com/saanviiyer/PRISM" target="_blank" rel="noopener noreferrer">code</a></div>
-      </div>
-      <div class="pub-year">2026</div>
-    </div>
+  <div class="rx-grid">
 
-    <div class="pub-row">
-      <a class="pub-thumb" href="{{ '/projects/world-models/' | relative_url }}"><img src="{{ '/assets/images/projects/wm/faithful-ring.png' | relative_url }}" alt="World models and neural representations"></a>
-      <div class="pub-main">
-        <h3 class="pub-title"><a href="{{ '/projects/world-models/' | relative_url }}">World models and neural representations: readable is not the same as used</a></h3>
-        <div class="pub-venue">RoBoWoMo @ IEEE IROS 2026, Robotics World Modeling, NeurReps and DevAI @ NeurIPS 2026</div>
-        <div class="pub-links"><a href="{{ '/projects/world-models/' | relative_url }}">project page</a>, <a href="https://github.com/saanviiyer/used_coordinates" target="_blank" rel="noopener noreferrer">code</a>, <a href="{{ '/writing/apical-dust/' | relative_url }}">blog</a></div>
-      </div>
-      <div class="pub-year">2026</div>
-    </div>
+    <article class="rx-item">
+      <a class="rx-thumb" href="{{ '/projects/clinical-ml/' | relative_url }}" aria-label="Clinical AI for brain lesions">
+        <img src="{{ '/assets/images/projects/clinical/cortseer-recovery.png' | relative_url }}" alt="Bar chart: an oracle localization zone recovers 14 of 25 complete misses, against 4.0 for a random in-zone cluster and 1.4 for a probability shuffle" loading="lazy">
+      </a>
+      <h3 class="rx-title"><a href="{{ '/projects/clinical-ml/' | relative_url }}">Clinical AI for brain lesions</a></h3>
+      <p class="rx-meta">Oral at AI4M3D, ECCV 2026 &middot; oral at RCMLR, NeurIPS 2026 &middot; CVPR 2027 submission in preparation</p>
+      <p class="rx-desc">An anatomical prior recovers 14 of 25 epileptogenic lesions an image-only detector misses, reported as an oracle ceiling. Four further threads test routing, supervision quality, temporal evidence, and the evaluations themselves.</p>
+      <p class="rx-links"><a href="{{ '/projects/clinical-ml/' | relative_url }}">project</a> <a href="https://assets-eu.researchsquare.com/files/rs-10781100/v1_covered_c4e41a01-c529-4c4c-9f29-4a2239e4a388.pdf?c=1788849251" target="_blank" rel="noopener">preprint</a></p>
+    </article>
 
-    <div class="pub-row">
-      <a class="pub-thumb" href="{{ '/projects/evaluations/' | relative_url }}"><img src="{{ '/assets/images/wmdp-bio-audit/option-only.png' | relative_url }}" alt="Evaluations that survive optimizers"></a>
-      <div class="pub-main">
-        <h3 class="pub-title"><a href="{{ '/projects/evaluations/' | relative_url }}">Evaluations that survive optimizers</a></h3>
-        <div class="pub-venue">Benchmark integrity, sequence-model transfer, and white-box evaluation. An ICML main-track submission in preparation.</div>
-        <div class="pub-links"><a href="{{ '/projects/evaluations/' | relative_url }}">project page</a>, <a href="{{ '/writing/interpretability/' | relative_url }}">blog</a></div>
-      </div>
-      <div class="pub-year">2026</div>
-    </div>
+    <article class="rx-item">
+      <a class="rx-thumb" href="{{ '/projects/protein-design/' | relative_url }}" aria-label="Auditing protein-design agents">
+        <img src="{{ '/assets/images/projects/agentevals/identifiability-signatures.png' | relative_url }}" alt="Steering cross-matrix and pairwise destination distances showing distinct mutational processes reaching overlapping ESM-2 regions" loading="lazy">
+      </a>
+      <h3 class="rx-title"><a href="{{ '/projects/protein-design/' | relative_url }}">Auditing protein-design agents</a></h3>
+      <p class="rx-meta">Oral at IEEE CIBCB 2026 &middot; MoML 2026 &middot; AgenticLS, Verify-Agents, Trust-AI-Eval and GEM-Bio at NeurIPS 2026</p>
+      <p class="rx-desc">Six audits of the components a design loop trusts. The scorer compresses the action space 120-fold, a trust gate certifies a scorer that memorized the answers, and the proxy loses to counting mutations.</p>
+      <p class="rx-links"><a href="{{ '/projects/protein-design/' | relative_url }}">project</a> <a href="https://github.com/saanviiyer/PRISM" target="_blank" rel="noopener">code</a> <a href="https://openreview.net/forum?id=GhNJ7TTUyi" target="_blank" rel="noopener">openreview</a></p>
+    </article>
+
+    <article class="rx-item">
+      <a class="rx-thumb" href="{{ '/projects/world-models/' | relative_url }}" aria-label="What do learned representations actually do?">
+        <img src="{{ '/assets/images/projects/wm/faithful-ring.png' | relative_url }}" alt="Hidden states projected to two components and coloured by true heading: a blackout-trained ring stays clean while an always-observed ring scrambles" loading="lazy">
+      </a>
+      <h3 class="rx-title"><a href="{{ '/projects/world-models/' | relative_url }}">What do learned representations actually do?</a></h3>
+      <p class="rx-meta">RoBoWoMo at IEEE IROS 2026 &middot; Robotics World Modeling, NeurReps and DevAI at NeurIPS 2026</p>
+      <p class="rx-desc">Geometry, dynamics and causal computation in recurrent networks. A heading variable emerges only under partial observability, and a coordinate can be decoded while the dynamics act 69 degrees away.</p>
+      <p class="rx-links"><a href="{{ '/projects/world-models/' | relative_url }}">project</a> <a href="https://github.com/saanviiyer/used_coordinates" target="_blank" rel="noopener">code</a> <a href="{{ '/writing/apical-dust/' | relative_url }}">writing</a></p>
+    </article>
+
+    <article class="rx-item">
+      <a class="rx-thumb" href="{{ '/projects/evaluations/' | relative_url }}" aria-label="When evaluations become objectives">
+        <img src="{{ '/assets/images/wmdp-bio-audit/option-only.png' | relative_url }}" alt="Accuracy of two question-blind rules on WMDP-Bio against the 25 percent chance line: a longest-answer rule at 46.5 percent and a question-blind classifier at 34.6 percent" loading="lazy">
+      </a>
+      <h3 class="rx-title"><a href="{{ '/projects/evaluations/' | relative_url }}">When evaluations become objectives</a></h3>
+      <p class="rx-meta">Benchmark integrity, sequence-model transfer, and white-box evaluation &middot; ICML submission in preparation</p>
+      <p class="rx-desc">Whether a measurement survives optimization, selection and shift. A safety benchmark is 46.5% answerable without the question, and six of twelve white-box claims invert once their control is named.</p>
+      <p class="rx-links"><a href="{{ '/projects/evaluations/' | relative_url }}">project</a> <a href="{{ '/writing/interpretability/' | relative_url }}">writing</a></p>
+    </article>
 
   </div>
 
-  <h2 class="pf-heading">preprints</h2>
+  <h2 class="rx-sec">Preprints</h2>
 
   <div class="pub-list">
 
@@ -78,6 +82,8 @@ permalink: /projects/
     </div>
 
   </div>
+
+  <h2 class="rx-sec">Earlier work</h2>
 
   <div class="pub-list">
 

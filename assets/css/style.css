@@ -1886,56 +1886,105 @@ ol.nv-refs li b { color: #111; font-weight: 600; }
 }
 
 /* ===========================================================================
-   Project pages (.pj)
+   Research index (.rx) and project pages (.pj)
 
-   One centred academic page with a wide figure track and a narrow reading
-   measure, in the shape of a modern lab project page: a full-bleed masthead,
-   numbered section eyebrows, alternating tinted bands so long pages do not
-   read as one dense block, findings as full-width callouts, and figures given
-   room to be wide. Everything is scoped to .pj, so posts are untouched.
+   One consolidated block for the research experience. The design principle is
+   that the research figures are the visual content, so the frame recedes: no
+   card chrome, no colour-filled panels, no section bands. Hierarchy comes from
+   type scale, thin rules and whitespace. Ink carries headings and body text,
+   and the magenta accent is reserved for links, focus and small highlights.
 
-   Three widths do the work:
-     --pj-wide   the figure, table and card track
-     --pj-read   the prose measure
-     --pj-bleed  how far a band extends past the wide track
+   Widths: index 1120, project page 1080, prose 720, figures to the page width.
    =========================================================================== */
+
+/* --- Research index ------------------------------------------------------ */
+.rx { max-width: 1120px; margin: 0 auto; }
+.rx-head { max-width: 720px; margin: 0 0 56px; }
+.rx-h1 {
+  font-family: var(--sans); font-size: clamp(2rem, 4vw, 2.75rem);
+  font-weight: 700; letter-spacing: -0.025em; line-height: 1.08;
+  color: var(--ink); margin: 0 0 18px;
+}
+.rx-lede { font-family: var(--sans); font-size: 1.0625rem; line-height: 1.75; color: var(--muted); margin: 0; }
+.rx-sec {
+  font-family: var(--sans); font-size: 0.72rem; font-weight: 600;
+  letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted);
+  border-top: 1px solid var(--border); padding-top: 14px; margin: 72px 0 32px;
+}
+.rx-sec:first-of-type { margin-top: 0; }
+
+.rx-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px 40px; }
+.rx-item { min-width: 0; }
+.rx-thumb {
+  display: block; width: 100%; aspect-ratio: 16 / 10;
+  background: var(--paper-deep); border: 1px solid var(--border);
+  overflow: hidden; margin-bottom: 16px;
+}
+/* contain, never cover: cropping a plot would cut axes, legends and labels. */
+.rx-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; padding: 10px; }
+.rx-thumb:hover { border-color: var(--accent); }
+.rx-title { font-family: var(--sans); font-size: 1.4rem; font-weight: 600; letter-spacing: -0.015em; line-height: 1.22; margin: 0 0 8px; }
+.rx-title a { color: var(--ink); text-decoration: none; }
+.rx-title a:hover { color: var(--accent); }
+.rx-meta { font-family: var(--sans); font-size: 0.78rem; line-height: 1.55; color: var(--muted); margin: 0 0 10px; }
+.rx-desc { font-family: var(--sans); font-size: 1rem; line-height: 1.7; color: var(--ink); margin: 0 0 12px; }
+.rx-links { font-family: var(--sans); font-size: 0.82rem; margin: 0; display: flex; flex-wrap: wrap; gap: 16px; }
+.rx-links a { color: var(--accent); text-decoration: none; border-bottom: 1px solid transparent; }
+.rx-links a:hover { border-bottom-color: var(--accent); }
+.rx :is(a):focus-visible, .pj :is(a, button, summary):focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px;
+}
+
+@media (max-width: 860px) {
+  .rx-grid { grid-template-columns: minmax(0, 1fr); gap: 44px; }
+  .rx-sec { margin-top: 56px; }
+}
+
+/* --- Project page shell -------------------------------------------------- */
 .pj {
-  --pj-wide: 1120px;
-  --pj-read: 760px;
+  --pj-wide: 1080px;
+  --pj-read: 720px;
   max-width: var(--pj-wide);
   margin: 0 auto;
 }
 
-/* --- Masthead ------------------------------------------------------------ */
-.pj-masthead { text-align: center; padding: 6px 0 10px; }
-.pj-eyebrow { font-family: var(--sans); font-size: 0.74rem; color: var(--muted); margin: 0 0 30px; }
-.pj-eyebrow a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--border); }
+/* Compact centred masthead; everything below it reads left-aligned. */
+.pj-masthead { text-align: center; padding: 0 0 8px; border-bottom: 1px solid var(--border); margin-bottom: 44px; }
+.pj-eyebrow { font-family: var(--sans); font-size: 0.78rem; color: var(--muted); margin: 0 0 32px; text-align: left; }
+.pj-eyebrow a { color: var(--muted); text-decoration: none; }
 .pj-eyebrow a:hover { color: var(--accent); }
 .pj-title {
-  font-family: var(--serif);
-  font-size: clamp(2rem, 4vw, 3rem);
-  font-weight: 600; line-height: 1.14; letter-spacing: -0.02em;
-  color: var(--ink); max-width: 940px; margin: 0 auto 24px;
+  font-family: var(--sans); font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 700; line-height: 1.08; letter-spacing: -0.025em;
+  color: var(--ink); max-width: 900px; margin: 0 auto 20px;
 }
-.pj-authors { font-family: var(--sans); font-size: 1.02rem; color: var(--ink); margin: 0 0 8px; }
-.pj-affil { font-family: var(--sans); font-size: 0.88rem; color: var(--muted); line-height: 1.65; margin: 0 auto; max-width: 820px; }
-.pj-venues { margin: 18px 0 0; }
-.pj-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin: 26px 0 0; }
+.pj-authors { font-family: var(--sans); font-size: 0.94rem; color: var(--ink); margin: 0 0 6px; }
+.pj-affil { font-family: var(--sans); font-size: 0.8rem; color: var(--muted); line-height: 1.6; margin: 0 auto; max-width: 780px; }
+.pj-venues { margin: 14px 0 0; }
+.pj-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 10px; margin: 22px 0 0; }
 .pj-links a {
   display: inline-flex; align-items: center;
-  background: var(--ink); color: var(--paper);
-  font-family: var(--sans); font-size: 0.82rem;
-  border: 1px solid var(--ink); border-radius: 999px;
-  padding: 8px 20px; text-decoration: none;
-  transition: transform 0.15s ease, opacity 0.15s ease;
+  font-family: var(--sans); font-size: 0.8rem; color: var(--ink);
+  border: 1px solid var(--border); border-radius: 5px;
+  padding: 6px 14px; text-decoration: none;
 }
-.pj-links a:hover { opacity: 0.86; transform: translateY(-1px); }
-.pj-hook { font-family: var(--serif); font-size: clamp(1.05rem, 1.6vw, 1.22rem); line-height: 1.6; color: var(--ink); max-width: 820px; margin: 34px auto 0; }
-.pj-thesis { font-family: var(--serif); font-size: 1rem; font-weight: 600; line-height: 1.6; color: var(--muted); max-width: 800px; margin: 16px auto 0; }
-.pj-corr { display: inline-block; margin-top: 6px; font-size: 0.82rem; color: var(--muted); }
+.pj-links a:hover { border-color: var(--accent); color: var(--accent); }
+.pj-hook { font-family: var(--sans); font-size: 1.0625rem; line-height: 1.7; color: var(--muted); max-width: var(--pj-read); margin: 24px auto 0; }
+.pj-thesis { font-family: var(--sans); font-size: 0.96rem; font-weight: 600; line-height: 1.65; color: var(--ink); max-width: var(--pj-read); margin: 14px auto 18px; }
+.pj-corr { display: inline-block; margin-top: 6px; font-size: 0.78rem; color: var(--muted); }
 
-/* --- Reading measure and the wide track ---------------------------------- */
-.pj .rp-body.pp-body { max-width: none; margin: 0; }
+/* --- On-page study navigation -------------------------------------------- */
+.pj-studynav {
+  display: flex; flex-wrap: wrap; gap: 6px 22px;
+  border-bottom: 1px solid var(--border); padding-bottom: 14px; margin: 0 0 48px;
+  font-family: var(--sans); font-size: 0.8rem;
+}
+.pj-studynav .pj-studynav-label { color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; font-size: 0.68rem; align-self: center; }
+.pj-studynav a { color: var(--ink); text-decoration: none; border-bottom: 1px solid transparent; }
+.pj-studynav a:hover, .pj-studynav a.on { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* --- Reading measure ----------------------------------------------------- */
+.pj .rp-body.pp-body { max-width: none; margin: 0; font-size: 1.0625rem; }
 
 .pj .rp-body.pp-body > p,
 .pj .rp-body.pp-body > ul,
@@ -1946,69 +1995,66 @@ ol.nv-refs li b { color: #111; font-weight: 600; }
 .pj .rp-body.pp-body .pp-thread > ul,
 .pj .rp-body.pp-body .pp-thread > ol,
 .pj .rp-body.pp-body .pp-thread > details {
-  max-width: var(--pj-read);
-  margin-left: auto; margin-right: auto;
-  font-size: 1.04rem; line-height: 1.78;
+  max-width: var(--pj-read); margin-left: 0; margin-right: 0;
+  font-size: 1.0625rem; line-height: 1.75; color: var(--ink);
 }
+.pj .rp-body.pp-body li { line-height: 1.7; }
 
 .pj .rp-body.pp-body .pp-question {
-  max-width: 860px; margin: 0 auto 30px;
-  font-family: var(--serif); font-size: clamp(1.15rem, 2vw, 1.5rem);
-  line-height: 1.45; text-align: center; color: var(--muted);
+  max-width: var(--pj-read); margin: 0 0 30px; text-align: left;
+  font-family: var(--sans); font-size: 1.22rem; line-height: 1.5; color: var(--muted);
 }
 
-/* Section eyebrow and title, centred like the masthead. */
+/* Section and study headings, left-aligned with a thin rule above a section. */
 .pj .rp-body.pp-body .pp-section-num {
-  max-width: 900px; margin: 104px auto 10px; text-align: center;
-  font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.16em;
-  text-transform: uppercase; color: var(--accent);
+  max-width: var(--pj-wide); margin: 76px 0 12px; text-align: left;
+  border-top: 1px solid var(--border); padding-top: 14px;
+  font-family: var(--sans); font-size: 0.7rem; font-weight: 600;
+  letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted);
 }
 .pj .rp-body.pp-body .pp-section-title {
-  max-width: 900px; margin: 0 auto 26px; text-align: center;
-  font-family: var(--sans); font-size: clamp(1.5rem, 2.6vw, 2rem);
-  font-weight: 600; letter-spacing: -0.015em; line-height: 1.22;
+  max-width: var(--pj-read); margin: 0 0 22px; text-align: left;
+  font-family: var(--sans); font-size: 1.75rem; font-weight: 600;
+  letter-spacing: -0.02em; line-height: 1.22; color: var(--ink);
 }
 .pj .rp-body.pp-body > h2,
-.pj .rp-body.pp-body > h3 { max-width: 900px; margin-left: auto; margin-right: auto; text-align: center; }
+.pj .rp-body.pp-body > h3,
+.pj .rp-body.pp-body h4 { max-width: var(--pj-read); margin-left: 0; margin-right: 0; text-align: left; }
 
-/* --- Threads as alternating bands ---------------------------------------- */
+/* --- Studies: separated by whitespace and a hairline, not a colour band --- */
 .pj .rp-body.pp-body .pp-thread {
-  position: relative;
-  border-top: none;
-  margin: 0;
-  padding: 58px 0 62px;
-  scroll-margin-top: 90px;
+  border-top: none; margin: 0; padding: 48px 0 10px; scroll-margin-top: 90px;
 }
-/* The band is painted by a pseudo-element that bleeds past the wide track, so
-   the page breathes without any wrapper markup on the page itself. */
-.pj .rp-body.pp-body .pp-thread:nth-of-type(even)::before {
-  content: ""; position: absolute; z-index: -1;
-  top: 0; bottom: 0; left: 50%; transform: translateX(-50%);
-  width: 100vw; max-width: 100vw;
-  background: var(--band-tint, rgba(156, 28, 140, 0.045));
-}
-:root[data-theme="dark"] .pj .rp-body.pp-body .pp-thread:nth-of-type(even)::before {
-  background: rgba(255, 134, 207, 0.055);
-}
-.pj .rp-body.pp-body .pp-thread + .pp-thread { border-top: 1px solid var(--read-card-edge); }
-
+.pj .rp-body.pp-body .pp-thread + .pp-thread { border-top: 1px solid var(--border); padding-top: 48px; }
 .pj .rp-body.pp-body .pp-thread-tag {
-  display: inline-block; margin: 0 auto 10px;
-  background: var(--accent); color: #fff; border-radius: 7px;
-  padding: 4px 11px; font-family: var(--mono); font-size: 0.64rem;
-  letter-spacing: 0.1em; text-transform: uppercase;
+  display: inline-block; margin: 0 0 10px; background: none; color: var(--accent);
+  padding: 0; font-family: var(--sans); font-size: 0.68rem; font-weight: 600;
+  letter-spacing: 0.14em; text-transform: uppercase;
 }
 .pj .rp-body.pp-body .pp-thread-title {
-  max-width: 900px; margin: 0 auto 10px; text-align: center;
-  font-family: var(--sans); font-size: clamp(1.3rem, 2.2vw, 1.72rem);
-  font-weight: 600; letter-spacing: -0.015em; line-height: 1.25;
+  max-width: var(--pj-read); margin: 0 0 8px; text-align: left;
+  font-family: var(--sans); font-size: 1.5rem; font-weight: 600;
+  letter-spacing: -0.02em; line-height: 1.25; color: var(--ink);
 }
+.pj .rp-body.pp-body h4.pp-thread-title { font-size: 1.2rem; margin-top: 36px; }
 .pj .rp-body.pp-body .pp-thread-sub {
-  max-width: 740px; margin: 0 auto 30px; text-align: center;
+  max-width: var(--pj-read); margin: 0 0 26px; text-align: left;
   font-family: var(--sans); font-size: 0.8rem; line-height: 1.6; color: var(--muted);
 }
+.pj .rp-body.pp-body .pp-thread-venue { font-style: normal; }
 
-/* --- Wide elements ------------------------------------------------------- */
+/* --- Figures take the full page width ------------------------------------ */
+.pj .rp-body.pp-body figure { max-width: var(--pj-wide); margin: 32px 0 36px; }
+.pj .rp-body.pp-body figure img,
+.pj .rp-body.pp-body figure canvas,
+.pj .rp-body.pp-body figure svg { width: 100%; height: auto; display: block; border-radius: 0; }
+.pj .rp-body.pp-body figcaption {
+  max-width: 860px; margin: 12px 0 0; text-align: left;
+  font-family: var(--sans); font-size: 0.8125rem; line-height: 1.55; color: var(--muted);
+}
+.pj .rp-body.pp-body figcaption strong { color: var(--ink); font-weight: 600; }
+
+/* --- Flat callouts: a rule and space, no filled panels ------------------- */
 .pj .rp-body.pp-body .pp-abstract,
 .pj .rp-body.pp-body .finding,
 .pj .rp-body.pp-body .why-box,
@@ -2020,12 +2066,44 @@ ol.nv-refs li b { color: #111; font-weight: 600; }
 .pj .rp-body.pp-body .nv-steps,
 .pj .rp-body.pp-body table,
 .pj .rp-body.pp-body pre,
-.pj .rp-body.pp-body .bibtex { max-width: 880px; margin-left: auto; margin-right: auto; }
+.pj .rp-body.pp-body .bibtex { max-width: 860px; margin-left: 0; margin-right: 0; }
 
-.pj .rp-body.pp-body figure,
-.pj .rp-body.pp-body .stat-row,
-.pj .rp-body.pp-body .takeaways,
-.pj .rp-body.pp-body .pp-table-wrap { max-width: var(--pj-wide); margin-left: auto; margin-right: auto; }
+.pj .rp-body.pp-body .pp-abstract {
+  background: none; border: none; border-left: 2px solid var(--border);
+  border-radius: 0; padding: 2px 0 2px 22px; margin: 0 0 36px; max-width: var(--pj-read);
+}
+.pj .rp-body.pp-body .pp-ab-label,
+.pj .rp-body.pp-body .fn-label,
+.pj .rp-body.pp-body .cq-label,
+.pj .rp-body.pp-body .wb-q {
+  font-family: var(--sans); font-size: 0.68rem; font-weight: 600;
+  letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted);
+  background: none; padding: 0; margin: 0 0 8px; display: block; border-radius: 0;
+}
+.pj .rp-body.pp-body .finding {
+  background: none; border: none; border-left: 2px solid var(--accent);
+  border-radius: 0; padding: 2px 0 2px 22px; margin: 30px 0;
+}
+.pj .rp-body.pp-body .finding .fn-label { color: var(--accent); }
+.pj .rp-body.pp-body .why-box {
+  background: none; border: none; border-left: 2px solid var(--border);
+  padding: 2px 0 2px 22px; margin: 30px 0;
+}
+.pj .rp-body.pp-body .limitations {
+  background: none; border: none; border-top: 1px solid var(--border);
+  border-radius: 0; padding: 16px 0 0; margin: 32px 0 0;
+}
+.pj .rp-body.pp-body .limitations p { font-size: 0.9375rem; line-height: 1.7; color: var(--muted); }
+.pj .rp-body.pp-body .limitations strong { color: var(--ink); }
+.pj .rp-body.pp-body .concept-card {
+  border: none; border-left: 2px solid var(--border); border-radius: 0;
+  padding: 2px 0 2px 22px; margin: 28px 0;
+}
+.pj .rp-body.pp-body .cc-term { font-family: var(--sans); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); display: block; }
+.pj .rp-body.pp-body .cc-gloss { display: block; font-weight: 600; color: var(--ink); margin: 4px 0 8px; }
+.pj .rp-body.pp-body .callout-q { background: none; border: none; border-left: 2px solid var(--accent); border-radius: 0; padding: 2px 0 2px 22px; margin: 28px 0; }
+.pj .rp-body.pp-body .callout-q p { font-size: 1.125rem; line-height: 1.55; }
+.pj .rp-body.pp-body .howto li::before { background: none; color: var(--accent); border: 1px solid var(--border); }
 
 .pj .rp-body.pp-body .pp-abstract p,
 .pj .rp-body.pp-body .finding p,
@@ -2039,82 +2117,66 @@ ol.nv-refs li b { color: #111; font-weight: 600; }
 .pj .rp-body.pp-body details p,
 .pj .rp-body.pp-body table p { max-width: none; margin-left: 0; margin-right: 0; }
 
-/* --- Figures ------------------------------------------------------------- */
-.pj .rp-body.pp-body figure { margin: 34px auto 40px; }
-.pj .rp-body.pp-body figure img,
-.pj .rp-body.pp-body figure canvas,
-.pj .rp-body.pp-body figure svg { width: 100%; height: auto; display: block; border-radius: 10px; }
-.pj .rp-body.pp-body figcaption {
-  max-width: 820px; margin: 14px auto 0; text-align: left;
-  font-family: var(--sans); font-size: 0.82rem; line-height: 1.65; color: var(--muted);
-}
-
-/* --- Cards and callouts, with more air ----------------------------------- */
-.pj .rp-body.pp-body .pp-abstract { padding: 26px 30px; margin-bottom: 40px; }
-.pj .rp-body.pp-body .finding {
-  border: none; border-left: 4px solid var(--accent);
-  background: var(--read-card); border-radius: 0 14px 14px 0;
-  padding: 22px 28px; margin: 34px auto;
-}
-.pj .rp-body.pp-body .fn-label {
-  font-family: var(--mono); font-size: 0.64rem; letter-spacing: 0.14em;
-  text-transform: uppercase; margin-bottom: 10px;
-}
-.pj .rp-body.pp-body .concept-card { padding: 20px 24px; margin: 26px auto; }
-.pj .rp-body.pp-body .why-box { padding: 10px 0 10px 22px; margin: 32px auto; }
-.pj .rp-body.pp-body .limitations { padding: 22px 28px; margin: 34px auto; }
-.pj .rp-body.pp-body .howto { margin: 26px auto; }
-.pj .rp-body.pp-body .stat-callout { margin: 42px auto; }
-
+/* --- Key numbers as a compact strip, not oversized metric cards ---------- */
 .pj .rp-body.pp-body .stat-row {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-  gap: 20px; margin: 40px auto 52px;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 0; margin: 0 0 44px; max-width: var(--pj-wide);
+  border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
 }
-.pj .rp-body.pp-body .stat { padding: 22px 24px; }
+.pj .rp-body.pp-body .stat {
+  background: none; border: none; border-radius: 0;
+  border-left: 1px solid var(--border); padding: 18px 20px;
+}
+.pj .rp-body.pp-body .stat:first-child { border-left: none; padding-left: 0; }
+.pj .rp-body.pp-body .stat .n { font-family: var(--sans); font-size: 1.3rem; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); margin-bottom: 6px; }
+.pj .rp-body.pp-body .stat .l { font-family: var(--sans); font-size: 0.78rem; line-height: 1.5; color: var(--muted); }
+.pj .rp-body.pp-body .stat-callout { text-align: left; margin: 30px 0; }
+
 .pj .rp-body.pp-body .takeaways {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
-  gap: 20px; margin: 30px auto 10px;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 28px 36px; margin: 26px 0 0; max-width: var(--pj-wide);
 }
-.pj .rp-body.pp-body .takeaway { padding: 20px 22px; line-height: 1.6; }
+.pj .rp-body.pp-body .takeaway {
+  background: none; border: none; border-top: 1px solid var(--border); border-radius: 0;
+  padding: 14px 0 0; font-family: var(--sans); font-size: 0.9375rem; line-height: 1.65;
+}
+.pj .rp-body.pp-body .tk-h { font-family: var(--sans); font-size: 0.9375rem; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
 
-.pj-back { text-align: center; margin-top: 90px; }
+.pj .rp-body.pp-body .bibtex { background: var(--paper-deep); border-radius: 5px; font-size: 0.75rem; }
+.pj-back { text-align: left; margin-top: 72px; border-top: 1px solid var(--border); padding-top: 20px; }
 
-/* --- Enter animation ----------------------------------------------------- */
-.pj .pj-rise { opacity: 0; transform: translateY(16px); }
-.pj .pj-rise.pj-in { opacity: 1; transform: none; transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+/* --- The short app and tool pages ---------------------------------------- */
+.pj .rp-body.pp-body .proj-blurb {
+  max-width: var(--pj-read); margin: 0 0 16px;
+  font-family: var(--sans); font-size: 1.0625rem; line-height: 1.75; color: var(--ink);
+}
+.pj .rp-body.pp-body .proj-blurb + .proj-blurb { color: var(--muted); font-size: 1rem; }
+
+/* --- Enter animation, off under reduced motion --------------------------- */
+.pj .pj-rise { opacity: 0; transform: translateY(12px); }
+.pj .pj-rise.pj-in { opacity: 1; transform: none; transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
 @media (prefers-reduced-motion: reduce) {
   .pj .pj-rise, .pj .pj-rise.pj-in { opacity: 1; transform: none; transition: none; }
 }
 
 /* --- Narrow screens ------------------------------------------------------ */
-@media (max-width: 900px) {
-  .pj .rp-body.pp-body .pp-thread { padding: 40px 0 44px; }
-  .pj .rp-body.pp-body .pp-section-num { margin-top: 72px; }
-}
-@media (max-width: 680px) {
-  .pj .rp-body.pp-body .pp-section-num,
-  .pj .rp-body.pp-body .pp-section-title,
-  .pj .rp-body.pp-body .pp-thread-title,
-  .pj .rp-body.pp-body .pp-thread-sub,
-  .pj .rp-body.pp-body > h2,
-  .pj .rp-body.pp-body > h3 { text-align: left; }
-  .pj .rp-body.pp-body .pp-question { text-align: left; }
-  /* A table can exceed the column's own minimum content width here, so let it
-     scroll sideways instead of pushing the whole page. */
+@media (max-width: 760px) {
+  .pj .rp-body.pp-body .pp-section-num { margin-top: 56px; }
+  .pj .rp-body.pp-body .pp-thread { padding-top: 36px; }
+  .pj .rp-body.pp-body .pp-thread + .pp-thread { padding-top: 36px; }
+  .pj .rp-body.pp-body .stat { border-left: none; border-top: 1px solid var(--border); padding-left: 0; }
+  .pj .rp-body.pp-body .stat:first-child { border-top: none; }
+  /* A data table can exceed the column's own minimum width here, so let it
+     scroll sideways deliberately instead of pushing the whole page. */
   .pj .rp-body.pp-body table { display: block; overflow-x: auto; max-width: 100%; }
-  .pj .rp-body.pp-body .pp-abstract,
-  .pj .rp-body.pp-body .finding,
-  .pj .rp-body.pp-body .limitations { padding: 18px 20px; }
 }
 
-/* The short app and tool pages carry one or two .proj-blurb paragraphs and no
-   threads. Give them a deliberate compact lede instead of one sentence adrift
-   in a wide empty page. */
-.pj .rp-body.pp-body .proj-blurb {
-  max-width: 660px; margin: 0 auto 16px; text-align: center;
-  font-family: var(--serif); font-size: 1.04rem; line-height: 1.72; color: var(--ink);
+/* Conceptual SVG diagrams on project pages scale with the figure track and
+   switch colour with the theme, since they paint from the CSS variables. */
+.pj .rp-body.pp-body .rx-diagram { width: 100%; height: auto; display: block; overflow: visible; }
+@media (max-width: 760px) {
+  /* Four columns cannot stay legible at phone width, so the diagram scrolls
+     sideways at its own minimum rather than shrinking its labels away. */
+  .pj .rp-body.pp-body figure:has(> .rx-diagram) { overflow-x: auto; }
+  .pj .rp-body.pp-body .rx-diagram { min-width: 760px; }
 }
-.pj .rp-body.pp-body .proj-blurb:first-child { font-size: 1.18rem; line-height: 1.6; margin-top: 10px; }
-.pj .rp-body.pp-body .proj-blurb + .proj-blurb { color: var(--muted); font-size: 0.98rem; }
-.pj:not(:has(.pp-thread)):not(:has(figure)) .pj-masthead { padding-bottom: 2px; }
-.pj:not(:has(.pp-thread)):not(:has(figure)) .pj-back { margin-top: 54px; }
