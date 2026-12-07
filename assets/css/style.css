@@ -2186,3 +2186,6 @@ ol.nv-refs li b { color: #111; font-weight: 600; }
 @media (max-width: 760px) {
   .pj-hook, .pj-thesis { text-align: left; }
 }
+
+/* With no lede under it the heading carries its own spacing. */
+.rx-head .rx-h1:only-child { margin-bottom: 0; }
