@@ -2280,3 +2280,10 @@ ol.nv-refs li b { color: #111; font-weight: 600; }
     padding: 0;
   }
 }
+
+/* The theme toggle is fixed at the top right (z-index 40). On a phone the
+   project bar sits at the very top, so keep its scrolling link row clear of
+   the toggle instead of letting links slide underneath it. */
+@media (max-width: 620px) {
+  .pj-bar-inner { padding-right: 82px; }
+}
