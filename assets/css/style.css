@@ -1888,11 +1888,13 @@ ol.nv-refs li b { color: #111; font-weight: 600; }
 /* ===========================================================================
    Research index (.rx) and project pages (.pj)
 
-   One consolidated block for the research experience. The design principle is
-   that the research figures are the visual content, so the frame recedes: no
-   card chrome, no colour-filled panels, no section bands. Hierarchy comes from
-   type scale, thin rules and whitespace. Ink carries headings and body text,
-   and the magenta accent is reserved for links, focus and small highlights.
+   Laid out as a research project page: a sticky bar carrying the project's
+   short name and its section links, a left-aligned hero, sections of prose at
+   a readable measure with figures running wider, and a provenance block at the
+   end. The research figures are the visual content, so the frame recedes: no
+   card chrome, no filled panels, no colour bands. Hierarchy comes from the type
+   scale, hairlines and whitespace. Ink carries headings and body text; the
+   magenta accent is reserved for links, focus and small highlights.
 
    Widths: index 1120, project page 1080, prose 720, figures to the page width.
    =========================================================================== */
@@ -1905,6 +1907,7 @@ ol.nv-refs li b { color: #111; font-weight: 600; }
   font-weight: 700; letter-spacing: -0.025em; line-height: 1.08;
   color: var(--ink); margin: 0 0 18px;
 }
+.rx-head .rx-h1:only-child { margin-bottom: 0; }
 .rx-lede { font-family: var(--sans); font-size: 1.0625rem; line-height: 1.75; color: var(--muted); margin: 0; }
 .rx-sec {
   font-family: var(--sans); font-size: 0.72rem; font-weight: 600;
@@ -1931,7 +1934,7 @@ ol.nv-refs li b { color: #111; font-weight: 600; }
 .rx-links { font-family: var(--sans); font-size: 0.82rem; margin: 0; display: flex; flex-wrap: wrap; gap: 16px; }
 .rx-links a { color: var(--accent); text-decoration: none; border-bottom: 1px solid transparent; }
 .rx-links a:hover { border-bottom-color: var(--accent); }
-.rx :is(a):focus-visible, .pj :is(a, button, summary):focus-visible {
+.rx :is(a):focus-visible, .pj :is(a, button, summary):focus-visible, .pj-bar a:focus-visible {
   outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px;
 }
 
@@ -1939,6 +1942,47 @@ ol.nv-refs li b { color: #111; font-weight: 600; }
   .rx-grid { grid-template-columns: minmax(0, 1fr); gap: 44px; }
   .rx-sec { margin-top: 56px; }
 }
+
+/* --- Sticky project bar --------------------------------------------------
+   Appears once the hero has scrolled past. It sits under the site nav, which
+   is sticky at 78px, and at the very top on narrow screens where the site nav
+   is static. */
+.pj-bar {
+  position: sticky; top: 78px; z-index: 15;
+  background: var(--nav-bg); backdrop-filter: blur(12px);
+  border-bottom: 1px solid transparent;
+  margin: -24px calc(-1 * clamp(20px, 4vw, 76px)) 0;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.25s ease, border-color 0.25s ease;
+}
+.pj-bar.pj-bar-on { opacity: 1; pointer-events: auto; border-bottom-color: var(--border); }
+.pj-bar.pj-bar-bare { display: none; }
+.pj-bar-inner {
+  max-width: 1080px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  padding: 0 clamp(20px, 4vw, 76px); height: 46px;
+}
+.pj-bar-title {
+  font-family: var(--sans); font-size: 0.86rem; font-weight: 600;
+  color: var(--ink); text-decoration: none; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; max-width: 42%;
+}
+.pj-bar-title:hover { color: var(--accent); }
+.pj-bar-nav { display: flex; gap: 20px; overflow-x: auto; scrollbar-width: none; }
+.pj-bar-nav::-webkit-scrollbar { display: none; }
+.pj-bar-nav a {
+  font-family: var(--sans); font-size: 0.8rem; color: var(--muted);
+  text-decoration: none; white-space: nowrap;
+  border-bottom: 2px solid transparent; padding: 2px 0;
+}
+.pj-bar-nav a:hover { color: var(--ink); }
+.pj-bar-nav a.on { color: var(--accent); border-bottom-color: var(--accent); }
+@media (max-width: 620px) {
+  .pj-bar { top: 0; }
+  .pj-bar-title { display: none; }
+  .pj-bar-inner { justify-content: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) { .pj-bar { transition: none; } }
 
 /* --- Project page shell -------------------------------------------------- */
 .pj {
@@ -1948,40 +1992,46 @@ ol.nv-refs li b { color: #111; font-weight: 600; }
   margin: 0 auto;
 }
 
-/* Compact centred masthead; everything below it reads left-aligned. */
-.pj-masthead { text-align: center; padding: 0 0 8px; border-bottom: 1px solid var(--border); margin-bottom: 44px; }
-.pj-eyebrow { font-family: var(--sans); font-size: 0.78rem; color: var(--muted); margin: 0 0 32px; text-align: left; }
+/* --- Hero: left-aligned, title then summary then credits then buttons ---- */
+.pj-hero { padding: 26px 0 0; border-bottom: 1px solid var(--border); margin-bottom: 52px; padding-bottom: 40px; }
+.pj-eyebrow { font-family: var(--sans); font-size: 0.78rem; color: var(--muted); margin: 0 0 30px; }
 .pj-eyebrow a { color: var(--muted); text-decoration: none; }
 .pj-eyebrow a:hover { color: var(--accent); }
 .pj-title {
-  font-family: var(--sans); font-size: clamp(2rem, 4vw, 3rem);
-  font-weight: 700; line-height: 1.08; letter-spacing: -0.025em;
-  color: var(--ink); max-width: 900px; margin: 0 auto 20px;
+  font-family: var(--sans); font-size: clamp(2.1rem, 4.4vw, 3.1rem);
+  font-weight: 700; line-height: 1.06; letter-spacing: -0.03em;
+  color: var(--ink); max-width: 16ch; margin: 0 0 24px;
 }
-.pj-authors { font-family: var(--sans); font-size: 0.94rem; color: var(--ink); margin: 0 0 6px; }
-.pj-affil { font-family: var(--sans); font-size: 0.8rem; color: var(--muted); line-height: 1.6; margin: 0 auto; max-width: 780px; }
-.pj-venues { margin: 14px 0 0; }
-.pj-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 10px; margin: 22px 0 0; }
+.pj-summary {
+  font-family: var(--sans); font-size: 1.1875rem; line-height: 1.6;
+  color: var(--ink); max-width: 62ch; margin: 0 0 26px;
+}
+.pj-authors { font-family: var(--sans); font-size: 0.9375rem; color: var(--ink); margin: 0 0 4px; }
+.pj-affil { display: block; font-size: 0.84rem; color: var(--muted); line-height: 1.6; margin-top: 4px; max-width: 70ch; }
+.pj-venues { list-style: none; padding: 0; margin: 18px 0 0; }
+.pj-venues li {
+  font-family: var(--sans); font-size: 0.84rem; color: var(--muted);
+  line-height: 1.6; margin: 0 0 3px; padding-left: 16px; position: relative;
+}
+.pj-venues li::before {
+  content: ""; position: absolute; left: 0; top: 0.62em;
+  width: 6px; height: 6px; background: var(--accent); border-radius: 50%;
+}
+.pj-links { display: flex; flex-wrap: wrap; gap: 10px; margin: 28px 0 0; }
 .pj-links a {
   display: inline-flex; align-items: center;
-  font-family: var(--sans); font-size: 0.8rem; color: var(--ink);
-  border: 1px solid var(--border); border-radius: 5px;
-  padding: 6px 14px; text-decoration: none;
+  font-family: var(--sans); font-size: 0.84rem; font-weight: 500; color: var(--ink);
+  background: var(--paper-deep); border: 1px solid var(--border); border-radius: 5px;
+  padding: 8px 16px; text-decoration: none;
+  transition: border-color 0.15s ease, color 0.15s ease;
 }
 .pj-links a:hover { border-color: var(--accent); color: var(--accent); }
-.pj-hook { font-family: var(--sans); font-size: 1.0625rem; line-height: 1.7; color: var(--muted); max-width: var(--pj-read); margin: 24px auto 0; }
-.pj-thesis { font-family: var(--sans); font-size: 0.96rem; font-weight: 600; line-height: 1.65; color: var(--ink); max-width: var(--pj-read); margin: 14px auto 18px; }
-.pj-corr { display: inline-block; margin-top: 6px; font-size: 0.78rem; color: var(--muted); }
-
-/* --- On-page study navigation -------------------------------------------- */
-.pj-studynav {
-  display: flex; flex-wrap: wrap; gap: 6px 22px;
-  border-bottom: 1px solid var(--border); padding-bottom: 14px; margin: 0 0 48px;
-  font-family: var(--sans); font-size: 0.8rem;
+.pj-thesis {
+  font-family: var(--sans); font-size: 0.96rem; font-weight: 600; line-height: 1.65;
+  color: var(--ink); max-width: var(--pj-read);
+  border-left: 2px solid var(--accent); padding-left: 18px; margin: 30px 0 0;
 }
-.pj-studynav .pj-studynav-label { color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; font-size: 0.68rem; align-self: center; }
-.pj-studynav a { color: var(--ink); text-decoration: none; border-bottom: 1px solid transparent; }
-.pj-studynav a:hover, .pj-studynav a.on { color: var(--accent); border-bottom-color: var(--accent); }
+.pj-corr { display: inline-block; margin-top: 6px; font-size: 0.78rem; color: var(--muted); }
 
 /* --- Reading measure ----------------------------------------------------- */
 .pj .rp-body.pp-body { max-width: none; margin: 0; font-size: 1.0625rem; }
@@ -2005,15 +2055,15 @@ ol.nv-refs li b { color: #111; font-weight: 600; }
   font-family: var(--sans); font-size: 1.22rem; line-height: 1.5; color: var(--muted);
 }
 
-/* Section and study headings, left-aligned with a thin rule above a section. */
+/* Section eyebrow and heading, left-aligned, hairline above the eyebrow. */
 .pj .rp-body.pp-body .pp-section-num {
-  max-width: var(--pj-wide); margin: 76px 0 12px; text-align: left;
-  border-top: 1px solid var(--border); padding-top: 14px;
+  max-width: var(--pj-wide); margin: 84px 0 12px; text-align: left;
+  border-top: 1px solid var(--border); padding-top: 16px;
   font-family: var(--sans); font-size: 0.7rem; font-weight: 600;
   letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted);
 }
 .pj .rp-body.pp-body .pp-section-title {
-  max-width: var(--pj-read); margin: 0 0 22px; text-align: left;
+  max-width: var(--pj-read); margin: 0 0 24px; text-align: left;
   font-family: var(--sans); font-size: 1.75rem; font-weight: 600;
   letter-spacing: -0.02em; line-height: 1.22; color: var(--ink);
 }
@@ -2021,40 +2071,40 @@ ol.nv-refs li b { color: #111; font-weight: 600; }
 .pj .rp-body.pp-body > h3,
 .pj .rp-body.pp-body h4 { max-width: var(--pj-read); margin-left: 0; margin-right: 0; text-align: left; }
 
-/* --- Studies: separated by whitespace and a hairline, not a colour band --- */
+/* --- Studies ------------------------------------------------------------- */
 .pj .rp-body.pp-body .pp-thread {
-  border-top: none; margin: 0; padding: 48px 0 10px; scroll-margin-top: 90px;
+  border-top: none; margin: 0; padding: 52px 0 10px; scroll-margin-top: 136px;
 }
-.pj .rp-body.pp-body .pp-thread + .pp-thread { border-top: 1px solid var(--border); padding-top: 48px; }
+.pj .rp-body.pp-body .pp-thread + .pp-thread { border-top: 1px solid var(--border); padding-top: 52px; }
 .pj .rp-body.pp-body .pp-thread-tag {
   display: inline-block; margin: 0 0 10px; background: none; color: var(--accent);
   padding: 0; font-family: var(--sans); font-size: 0.68rem; font-weight: 600;
   letter-spacing: 0.14em; text-transform: uppercase;
 }
 .pj .rp-body.pp-body .pp-thread-title {
-  max-width: var(--pj-read); margin: 0 0 8px; text-align: left;
-  font-family: var(--sans); font-size: 1.5rem; font-weight: 600;
-  letter-spacing: -0.02em; line-height: 1.25; color: var(--ink);
+  max-width: 24ch; margin: 0 0 10px; text-align: left;
+  font-family: var(--sans); font-size: 1.65rem; font-weight: 600;
+  letter-spacing: -0.025em; line-height: 1.18; color: var(--ink);
 }
-.pj .rp-body.pp-body h4.pp-thread-title { font-size: 1.2rem; margin-top: 36px; }
+.pj .rp-body.pp-body h4.pp-thread-title { font-size: 1.18rem; max-width: var(--pj-read); margin-top: 38px; letter-spacing: -0.015em; }
 .pj .rp-body.pp-body .pp-thread-sub {
   max-width: var(--pj-read); margin: 0 0 26px; text-align: left;
   font-family: var(--sans); font-size: 0.8rem; line-height: 1.6; color: var(--muted);
 }
 .pj .rp-body.pp-body .pp-thread-venue { font-style: normal; }
 
-/* --- Figures take the full page width ------------------------------------ */
-.pj .rp-body.pp-body figure { max-width: var(--pj-wide); margin: 32px 0 36px; }
+/* --- Figures run to the page width --------------------------------------- */
+.pj .rp-body.pp-body figure { max-width: var(--pj-wide); margin: 34px 0 38px; }
 .pj .rp-body.pp-body figure img,
 .pj .rp-body.pp-body figure canvas,
 .pj .rp-body.pp-body figure svg { width: 100%; height: auto; display: block; border-radius: 0; }
 .pj .rp-body.pp-body figcaption {
-  max-width: 860px; margin: 12px 0 0; text-align: left;
+  max-width: 860px; margin: 14px 0 0; text-align: left;
   font-family: var(--sans); font-size: 0.8125rem; line-height: 1.55; color: var(--muted);
 }
 .pj .rp-body.pp-body figcaption strong { color: var(--ink); font-weight: 600; }
 
-/* --- Flat callouts: a rule and space, no filled panels ------------------- */
+/* --- Flat callouts: a rule and space, never a filled panel --------------- */
 .pj .rp-body.pp-body .pp-abstract,
 .pj .rp-body.pp-body .finding,
 .pj .rp-body.pp-body .why-box,
@@ -2082,26 +2132,27 @@ ol.nv-refs li b { color: #111; font-weight: 600; }
 }
 .pj .rp-body.pp-body .finding {
   background: none; border: none; border-left: 2px solid var(--accent);
-  border-radius: 0; padding: 2px 0 2px 22px; margin: 30px 0;
+  border-radius: 0; padding: 2px 0 2px 22px; margin: 32px 0;
 }
 .pj .rp-body.pp-body .finding .fn-label { color: var(--accent); }
+.pj .rp-body.pp-body .finding p { font-size: 1.0625rem; line-height: 1.7; }
 .pj .rp-body.pp-body .why-box {
   background: none; border: none; border-left: 2px solid var(--border);
-  padding: 2px 0 2px 22px; margin: 30px 0;
+  padding: 2px 0 2px 22px; margin: 32px 0;
 }
 .pj .rp-body.pp-body .limitations {
   background: none; border: none; border-top: 1px solid var(--border);
-  border-radius: 0; padding: 16px 0 0; margin: 32px 0 0;
+  border-radius: 0; padding: 16px 0 0; margin: 34px 0 0;
 }
 .pj .rp-body.pp-body .limitations p { font-size: 0.9375rem; line-height: 1.7; color: var(--muted); }
 .pj .rp-body.pp-body .limitations strong { color: var(--ink); }
 .pj .rp-body.pp-body .concept-card {
   border: none; border-left: 2px solid var(--border); border-radius: 0;
-  padding: 2px 0 2px 22px; margin: 28px 0;
+  padding: 2px 0 2px 22px; margin: 30px 0;
 }
 .pj .rp-body.pp-body .cc-term { font-family: var(--sans); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); display: block; }
 .pj .rp-body.pp-body .cc-gloss { display: block; font-weight: 600; color: var(--ink); margin: 4px 0 8px; }
-.pj .rp-body.pp-body .callout-q { background: none; border: none; border-left: 2px solid var(--accent); border-radius: 0; padding: 2px 0 2px 22px; margin: 28px 0; }
+.pj .rp-body.pp-body .callout-q { background: none; border: none; border-left: 2px solid var(--accent); border-radius: 0; padding: 2px 0 2px 22px; margin: 30px 0; }
 .pj .rp-body.pp-body .callout-q p { font-size: 1.125rem; line-height: 1.55; }
 .pj .rp-body.pp-body .howto li::before { background: none; color: var(--accent); border: 1px solid var(--border); }
 
@@ -2117,10 +2168,10 @@ ol.nv-refs li b { color: #111; font-weight: 600; }
 .pj .rp-body.pp-body details p,
 .pj .rp-body.pp-body table p { max-width: none; margin-left: 0; margin-right: 0; }
 
-/* --- Key numbers as a compact strip, not oversized metric cards ---------- */
+/* --- Key numbers as a compact strip, not metric cards -------------------- */
 .pj .rp-body.pp-body .stat-row {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
-  gap: 0; margin: 0 0 44px; max-width: var(--pj-wide);
+  gap: 0; margin: 0 0 46px; max-width: var(--pj-wide);
   border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
 }
 .pj .rp-body.pp-body .stat {
@@ -2130,7 +2181,7 @@ ol.nv-refs li b { color: #111; font-weight: 600; }
 .pj .rp-body.pp-body .stat:first-child { border-left: none; padding-left: 0; }
 .pj .rp-body.pp-body .stat .n { font-family: var(--sans); font-size: 1.3rem; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); margin-bottom: 6px; }
 .pj .rp-body.pp-body .stat .l { font-family: var(--sans); font-size: 0.78rem; line-height: 1.5; color: var(--muted); }
-.pj .rp-body.pp-body .stat-callout { text-align: left; margin: 30px 0; }
+.pj .rp-body.pp-body .stat-callout { text-align: left; margin: 32px 0; }
 
 .pj .rp-body.pp-body .takeaways {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
@@ -2143,7 +2194,24 @@ ol.nv-refs li b { color: #111; font-weight: 600; }
 .pj .rp-body.pp-body .tk-h { font-family: var(--sans); font-size: 0.9375rem; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
 
 .pj .rp-body.pp-body .bibtex { background: var(--paper-deep); border-radius: 5px; font-size: 0.75rem; }
-.pj-back { text-align: left; margin-top: 72px; border-top: 1px solid var(--border); padding-top: 20px; }
+
+/* --- Provenance block ---------------------------------------------------- */
+.pj-prov { max-width: var(--pj-wide); margin: 84px 0 0; border-top: 1px solid var(--border); padding-top: 16px; scroll-margin-top: 136px; }
+.pj-prov-h {
+  font-family: var(--sans); font-size: 0.7rem; font-weight: 600;
+  letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin: 0 0 20px;
+}
+.pj-prov-note { font-family: var(--sans); font-size: 0.9375rem; line-height: 1.7; color: var(--ink); max-width: var(--pj-read); margin: 0 0 24px; }
+.pj-prov-dl { margin: 0; }
+.pj-prov-row {
+  display: grid; grid-template-columns: minmax(150px, 190px) minmax(0, 1fr);
+  gap: 24px; padding: 11px 0; border-top: 1px solid var(--read-card-edge);
+}
+.pj-prov-row:first-child { border-top: none; }
+.pj-prov-row dt { font-family: var(--sans); font-size: 0.84rem; font-weight: 600; color: var(--ink); margin: 0; }
+.pj-prov-row dd { font-family: var(--sans); font-size: 0.84rem; line-height: 1.6; color: var(--muted); margin: 0; }
+
+.pj-back { text-align: left; margin-top: 64px; border-top: 1px solid var(--border); padding-top: 20px; }
 
 /* --- The short app and tool pages ---------------------------------------- */
 .pj .rp-body.pp-body .proj-blurb {
@@ -2151,6 +2219,9 @@ ol.nv-refs li b { color: #111; font-weight: 600; }
   font-family: var(--sans); font-size: 1.0625rem; line-height: 1.75; color: var(--ink);
 }
 .pj .rp-body.pp-body .proj-blurb + .proj-blurb { color: var(--muted); font-size: 1rem; }
+
+/* --- Conceptual SVG diagrams, which paint from the CSS variables --------- */
+.pj .rp-body.pp-body .rx-diagram { width: 100%; height: auto; display: block; overflow: visible; }
 
 /* --- Enter animation, off under reduced motion --------------------------- */
 .pj .pj-rise { opacity: 0; transform: translateY(12px); }
@@ -2161,31 +2232,19 @@ ol.nv-refs li b { color: #111; font-weight: 600; }
 
 /* --- Narrow screens ------------------------------------------------------ */
 @media (max-width: 760px) {
-  .pj .rp-body.pp-body .pp-section-num { margin-top: 56px; }
-  .pj .rp-body.pp-body .pp-thread { padding-top: 36px; }
-  .pj .rp-body.pp-body .pp-thread + .pp-thread { padding-top: 36px; }
+  .pj-hero { padding-top: 10px; margin-bottom: 40px; }
+  .pj-title { max-width: none; }
+  .pj .rp-body.pp-body .pp-section-num { margin-top: 60px; }
+  .pj .rp-body.pp-body .pp-thread { padding-top: 38px; scroll-margin-top: 70px; }
+  .pj .rp-body.pp-body .pp-thread + .pp-thread { padding-top: 38px; }
+  .pj .rp-body.pp-body .pp-thread-title { max-width: none; font-size: 1.4rem; }
   .pj .rp-body.pp-body .stat { border-left: none; border-top: 1px solid var(--border); padding-left: 0; }
   .pj .rp-body.pp-body .stat:first-child { border-top: none; }
-  /* A data table can exceed the column's own minimum width here, so let it
-     scroll sideways deliberately instead of pushing the whole page. */
+  .pj-prov-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  /* A data table or a four-column diagram cannot stay legible at phone width,
+     so each scrolls sideways inside its own figure rather than shrinking its
+     labels away or pushing the page. */
   .pj .rp-body.pp-body table { display: block; overflow-x: auto; max-width: 100%; }
-}
-
-/* Conceptual SVG diagrams on project pages scale with the figure track and
-   switch colour with the theme, since they paint from the CSS variables. */
-.pj .rp-body.pp-body .rx-diagram { width: 100%; height: auto; display: block; overflow: visible; }
-@media (max-width: 760px) {
-  /* Four columns cannot stay legible at phone width, so the diagram scrolls
-     sideways at its own minimum rather than shrinking its labels away. */
   .pj .rp-body.pp-body figure:has(> .rx-diagram) { overflow-x: auto; }
   .pj .rp-body.pp-body .rx-diagram { min-width: 760px; }
 }
-
-/* Centred masthead prose is harder to read on a phone, so the lede and thesis
-   go left there while the title stays centred. */
-@media (max-width: 760px) {
-  .pj-hook, .pj-thesis { text-align: left; }
-}
-
-/* With no lede under it the heading carries its own spacing. */
-.rx-head .rx-h1:only-child { margin-bottom: 0; }

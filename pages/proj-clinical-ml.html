@@ -10,6 +10,33 @@ authors: "Saanvi S. Subramanian"
 affiliation: "Division of Biology and Biological Engineering, California Institute of Technology. With the Lab for Early-Age Neuroimaging at Stanford, Stanford Department of Radiology, and the Caltech Computer Vision Lab. Each paper's full author list appears with its thread below."
 hook: "A clinical model can post a strong number and still be wrong about what matters at the bedside, so the evaluation has to match how the model would actually be used."
 thesis: "A clinical model is only as trustworthy as the assumption printed beside its headline number."
+shorttitle: "Clinical AI for brain lesions"
+summary: "A clinical model can post a strong number and still be wrong about what matters at the bedside. I build and evaluate clinical imaging models against the decision they would actually support, and print the assumption beside every headline number."
+venues:
+  - "Oral presentation, AI4M3D (AI for Medical 3D Vision) at ECCV 2026"
+  - "Oral presentation, RCMLR at NeurIPS 2026"
+  - "In preparation for the CVPR 2027 main track"
+links:
+  - label: "Read the preprint"
+    url: "https://assets-eu.researchsquare.com/files/rs-10781100/v1_covered_c4e41a01-c529-4c4c-9f29-4a2239e4a388.pdf?c=1788849251"
+provenance_note: "Every number on this page is carried from the paper or internal analysis it was verified in; nothing was recomputed for this page. The lesion-recovery result is an oracle ceiling and not an achievable EEG-guided number, and that is stated wherever it appears."
+provenance:
+  - label: "Detector"
+    value: "3D nnU-Net trained on T2-FLAIR volumes with five-fold cross-validation"
+  - label: "Lesion cohort"
+    value: "175 confirmed-FCD scans across four cohorts. 18 of them were in the detector's training data"
+  - label: "Localization zones"
+    value: "SynthSeg anatomical parcels, with the zone taken from each case's own confirmed lesion lobe. No EEG signal or report is processed anywhere in the pipeline"
+  - label: "Recovery nulls"
+    value: "A within-zone probability shuffle (1.4 recoveries) and a random connected in-zone cluster of matched size (4.0)"
+  - label: "Routing corpus"
+    value: "166 patients, one 10-second EEG segment per observation, offline replay of cached out-of-fold predictions"
+  - label: "Routing statistics"
+    value: "Thresholds chosen on training patients only; bootstrap gap over 4,000 resamples"
+  - label: "Label-degradation data"
+    value: "A pre-registered grid on ADE20K, COCO and PASCAL-Part, trained as dense masks at matched training-label fidelity"
+  - label: "Failure catalogue"
+    value: "Seven self-reported corrections to my own EEG-localization work, not a general audit of the field"
 ---
 
 {% comment %}
@@ -72,7 +99,7 @@ thesis: "A clinical model is only as trustworthy as the assumption printed besid
 <p>The first two threads ask whether a model helps a decision a clinician actually makes, where to look and when to answer. The third and fourth ask whether the measurement protocols underneath those models report what they claim to, in supervision quality and in temporal information. The fifth is the checklist the other four are held to.</p>
 
 <!-- ===================== Thread 1 ===================== -->
-<section class="pp-thread" id="t1">
+<section class="pp-thread" id="t1" data-nav="Detection">
   <h3 class="pp-thread-title">Detecting subtle epileptic lesions</h3>
   <p class="pp-thread-sub"><a href="https://assets-eu.researchsquare.com/files/rs-10781100/v1_covered_c4e41a01-c529-4c4c-9f29-4a2239e4a388.pdf?c=1788849251" target="_blank" rel="noopener noreferrer">Recovering Failures in Brain Lesion Detection: Multimodal EEG-MRI Approach for Epilepsy</a><br>
   <span class="pp-thread-venue">Oral presentation at AI4M3D, the AI for Medical 3D Vision workshop at ECCV 2026.</span><br>
@@ -139,7 +166,7 @@ thesis: "A clinical model is only as trustworthy as the assumption printed besid
 </section>
 
 <!-- ===================== Thread 2 ===================== -->
-<section class="pp-thread" id="t2">
+<section class="pp-thread" id="t2" data-nav="Routing">
   <h3 class="pp-thread-title">Routing EEG localization decisions</h3>
   <p class="pp-thread-sub">Wait, predict, or defer? Evaluating an offline sequential routing policy for EEG localization</p>
 
@@ -170,7 +197,7 @@ thesis: "A clinical model is only as trustworthy as the assumption printed besid
 </section>
 
 <!-- ===================== Thread 3 ===================== -->
-<section class="pp-thread" id="t3">
+<section class="pp-thread" id="t3" data-nav="Supervision">
   <h3 class="pp-thread-title">What a label-degradation study actually measures</h3>
   <p class="pp-thread-sub">In preparation for the CVPR 2027 main track. Not submitted, not accepted.<br>
   <span class="pp-thread-venue">Started inside the FCD work above, then moved to natural images so the claim could be tested at scale.</span></p>
@@ -205,7 +232,7 @@ thesis: "A clinical model is only as trustworthy as the assumption printed besid
 </section>
 
 <!-- ===================== Thread 4 ===================== -->
-<section class="pp-thread" id="t4">
+<section class="pp-thread" id="t4" data-nav="Video">
   <h3 class="pp-thread-title">Do medical video models use time at all?</h3>
   <p class="pp-thread-sub">Ongoing, for RCP. Preliminary, and stated as such.</p>
 
@@ -218,7 +245,7 @@ thesis: "A clinical model is only as trustworthy as the assumption printed besid
 </section>
 
 <!-- ===================== Thread 5 ===================== -->
-<section class="pp-thread" id="t5">
+<section class="pp-thread" id="t5" data-nav="Seven failures">
   <h3 class="pp-thread-title">Seven failures in clinical ML evaluation</h3>
   <p class="pp-thread-sub">Right number, wrong conclusion: seven failures in clinical ML evaluation</p>
 

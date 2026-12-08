@@ -20,6 +20,27 @@ links:
     url: "/writing/apical-dust/"
 hook: "Geometry, dynamics, and causal computation in recurrent networks. A probe can read a variable out of a network's state while the network's own dynamics act on something else, so across four studies I test what an internal variable is used for rather than what can be decoded from it."
 thesis: "Decodability is where a representational claim starts, not where it ends. The same gap shows up as heading you can read but not steer, timing you can predict but not recover, and retention that tracks learning accuracy rather than the mechanism credited for it."
+shorttitle: "Learned representations"
+summary: "A probe can read a variable out of a network's state while the network's own dynamics act on something else. Across four studies I test what an internal variable is used for, rather than what can be decoded from it."
+venues:
+  - "Lightning talk and poster, RoBoWoMo at IEEE IROS 2026"
+  - "Robotics World Modeling at NeurIPS 2026"
+  - "NeurReps at NeurIPS 2026"
+  - "DevAI at NeurIPS 2026"
+provenance_note: "Numbers are carried from the papers and analyses they were verified in. Two figures on this page are interactive schematics of a mechanism rather than plots of measured per-step values, and each says so in its own caption."
+provenance:
+  - label: "Heading models"
+    value: "36 action-conditioned world models trained on egocentric range observations from a simulated planar robot, with no pose information in the input or the loss"
+  - label: "Heading readout"
+    value: "Ring-coordinate fidelity during steps where the model must integrate without observations, against a matched shuffled-action null"
+  - label: "Coordinates study"
+    value: "The same architecture on three two-joint arms, 16x32 synthetic RGB, small convolutional GRUs, with dynamics, action space, image size, sensor noise, training budget and estimator held fixed"
+  - label: "DELAYBENCH stimuli"
+    value: "480 eight-token sentences per run, four synthetic response channels at planted delays of 0, 1, 2 and 2 tokens, Gaussian noise at sigma 0.15"
+  - label: "DELAYBENCH readout"
+    value: "A 48-unit GRU with 24-dimensional embeddings, ridge readouts at lambda 10, candidate delays 0 to 3, sentence-level 75/25 splits across 12 seeds"
+  - label: "Continual learning"
+    value: "Class-incremental Split-CIFAR-10, with backpropagation calibrated across a ladder of weakened settings (R-squared 0.995) and an instrument resolution of 1.09 points in held-out error"
 ---
 
 {% comment %}
@@ -87,7 +108,7 @@ thesis: "Decodability is where a representational claim starts, not where it end
 <p>The first two studies ask what a world model's latent state is for. The third asks the same question of encoding models, where the claim is about timing rather than geometry. The fourth asks it of a learning-rule comparison, where the property credited for a retention score turns out to be learning accuracy.</p>
 
 <!-- ===================== Thread 1 ===================== -->
-<section class="pp-thread" id="t1">
+<section class="pp-thread" id="t1" data-nav="Heading">
   <h3 class="pp-thread-title">A steerable heading variable emerges only under partial observability</h3>
   <p class="pp-thread-sub">Lightning talk and poster at the RoBoWoMo workshop, IEEE IROS 2026, and a poster at the Robotics World Modeling workshop, NeurIPS 2026.</p>
 
@@ -115,7 +136,7 @@ thesis: "Decodability is where a representational claim starts, not where it end
 </section>
 
 <!-- ===================== Thread 2 ===================== -->
-<section class="pp-thread" id="t2">
+<section class="pp-thread" id="t2" data-nav="Decoding vs use">
   <h3 class="pp-thread-title">Decoding and dynamical use are separate properties</h3>
 
   <p>A probe can decode a variable from a latent state even when the model's transition dynamics ignore it. To separate the two I built a label-free test using only actions and the frozen model's own predictions, which checks whether rotating the latent state within a candidate plane reproduces the effect of an extra action, judged against a variance-matched null. In the shuffled-action control from the heading study, heading decodes to within 20 to 24 degrees, yet the conjugate plane sits 69 to 83 degrees away. The variable exists only as a decaying trace of the last observation while the dynamics act somewhere else entirely.</p>
@@ -140,7 +161,7 @@ thesis: "Decodability is where a representational claim starts, not where it end
 </section>
 
 <!-- ===================== Thread 3 ===================== -->
-<section class="pp-thread" id="t3">
+<section class="pp-thread" id="t3" data-nav="DELAYBENCH">
   <h3 class="pp-thread-title">Prediction is not timing: recovering ground-truth delays</h3>
   <p class="pp-thread-sub">DELAYBENCH, a synthetic language benchmark where both the generating features and their token-scale delays are planted and known.</p>
 
@@ -178,7 +199,7 @@ thesis: "Decodability is where a representational claim starts, not where it end
 </section>
 
 <!-- ===================== Thread 4 ===================== -->
-<section class="pp-thread" id="t4">
+<section class="pp-thread" id="t4" data-nav="Continual learning">
   <h3 class="pp-thread-title">Information over time in continual learners</h3>
   <p class="pp-thread-sub">NeurReps and DevAI at NeurIPS 2026. Written up at length in <a href="{{ '/writing/apical-dust/' | relative_url }}">apical dust</a>.</p>
 

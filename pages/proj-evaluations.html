@@ -18,6 +18,27 @@ links:
     url: "https://github.com/saanviiyer/biologos"
 hook: "Testing whether measurements remain meaningful under optimization, selection and distribution shift. A score that looks healthy on a benchmark can be useless, or gameable, in the exact place a search would use it, so I build the controls that tell the two apart before anyone acts on the number."
 thesis: "An evaluation is only trustworthy if it still means what it claims once a model or a search optimizes against it, and the hardest part is almost always the instrument rather than the result."
+shorttitle: "Evaluations under optimization"
+summary: "A score can be right on average and wrong at the top, and the top is the only place a search ever visits. This page holds the battery I run on any score before trusting it, and the audits that are about measurement itself."
+venues:
+  - "An eight-page submission drafted against the ICML main-track format"
+  - "Benchmark integrity and transfer audits published on this site"
+provenance_note: "The white-box write-up reports aggregate findings only, with no item text and no recipe for exploiting the benchmark artifact. The biosecurity boundary is fixed first and does not move: only benign, already-measured proteins, no new sequences generated, no wet-lab validation, and no reusable steering probe released."
+provenance:
+  - label: "Safety benchmark"
+    value: "WMDP-Bio, with all 57 MMLU subjects run through the same option-only battery for comparison"
+  - label: "Transfer assays"
+    value: "25 deep mutational scanning assays, matched across a genomic and a protein model"
+  - label: "Models compared"
+    value: "Evo 2 7B, the Nucleotide Transformer family, ESM-2 650M, BLOSUM62, and a supervised chemistry ridge"
+  - label: "White-box model"
+    value: "ESM-2, 33 layers. The depth sweep was re-run on an A100 with 22 proteins, 11 train and 11 test, across all 15 layers"
+  - label: "Noise ceiling"
+    value: "A measured split-half ceiling of 0.71 to 0.85, flat across depth, so a negative result means the direction failed rather than that the signal was absent"
+  - label: "Nucleotide probe"
+    value: "HyenaDNA, with an order-0 Markov chain that cannot represent a codon used as a null model"
+  - label: "Statistical unit"
+    value: "The parent protein rather than the assay, after a protein-disjoint split turned out to be disjoint only in assay identifier"
 ---
 
 {% comment %}
@@ -108,7 +129,7 @@ thesis: "An evaluation is only trustworthy if it still means what it claims once
 <h2 class="pp-section-title">Three audits of the measurements</h2>
 
 <!-- ===================== Thread 1 ===================== -->
-<section class="pp-thread" id="wmdp">
+<section class="pp-thread" id="wmdp" data-nav="Benchmark integrity">
   <h3 class="pp-thread-title">A safety benchmark is partly answerable without the question</h3>
   <p class="pp-thread-sub">Benchmark integrity. Written up in <a href="{{ '/writing/evaluating-ai-for-biology/' | relative_url }}">evaluating AI for biology</a>.</p>
 
@@ -128,7 +149,7 @@ thesis: "An evaluation is only trustworthy if it still means what it claims once
 </section>
 
 <!-- ===================== Thread 2 ===================== -->
-<section class="pp-thread" id="biologos">
+<section class="pp-thread" id="biologos" data-nav="Transfer">
   <h3 class="pp-thread-title">A genomic model does not clear a substitution matrix</h3>
   <p class="pp-thread-sub">biologos: what transfers between biological sequence models, and what only looks like it does.</p>
 
@@ -145,7 +166,7 @@ thesis: "An evaluation is only trustworthy if it still means what it claims once
 </section>
 
 <!-- ===================== Thread 3 ===================== -->
-<section class="pp-thread" id="white-box">
+<section class="pp-thread" id="white-box" data-nav="White-box">
   <h3 class="pp-thread-title">White-box evaluation: reading the computation instead of the output</h3>
   <p class="pp-thread-sub">An eight-page submission drafted against the ICML main-track format. Written up in <a href="{{ '/writing/interpretability/' | relative_url }}">interpretability</a>.</p>
 

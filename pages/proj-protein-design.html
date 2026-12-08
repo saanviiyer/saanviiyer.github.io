@@ -22,6 +22,34 @@ links:
     url: "https://github.com/saanviiyer/protein-lm-audits"
 hook: "A design agent proposes an action, scores what it produces, trusts a gate that clears the scorer, and believes a benchmark that said the scorer works. Each of those components reports a number. I measured what each number is worth once an optimizer selects on it."
 thesis: "Every component a protein-design agent relies on passes its own headline check and stops meaning what it claims at the point the agent uses it."
+shorttitle: "Protein-design agents"
+summary: "A design agent proposes an action, scores what it produces, trusts a gate that clears the scorer, and believes a benchmark that said the scorer works. Each component reports a number. I measured what each number is worth once an optimizer selects on it."
+venues:
+  - "Oral presentation, IEEE CIBCB 2026 (PRISM)"
+  - "MoML 2026, MIT"
+  - "AgenticLS at NeurIPS 2026"
+  - "Verify-Agents at NeurIPS 2026"
+  - "Trust-AI-Eval and GEM-Bio at NeurIPS 2026"
+provenance_note: "Every result here is computational, measured against published assays rather than new experiments. Numbers are carried from the papers they were verified in. The action space is restricted to characterized processes so failure modes can be audited without producing anything useful for making a harmful sequence."
+provenance:
+  - label: "Representation"
+    value: "ESM-2 8M and 650M. The two share training data and tokenization, so the scale comparison is not an independent-model replication"
+  - label: "Action space"
+    value: "78 COSMIC single-base-substitution signatures, each a model-free distribution over 96 trinucleotide substitution types"
+  - label: "Family library"
+    value: "27,481 Pfam centroids, built at 8M. A 650M library exists but covers too few clan-restricted families for a catalogue-wide comparison"
+  - label: "Independent check"
+    value: "HMMER 3 against the PF17041.11 SasG E profile, outside the optimization objective's representation"
+  - label: "Verifier corpus"
+    value: "41 deep mutational scans of 1,800 to 7,900 candidates each, plus five published multi-round campaigns, from ProteinGym, FLIP and PETML"
+  - label: "Benchmark corpora"
+    value: "70 units: 41 ProteinGym scans, 16 SSMuLA libraries, three Rubisco kinetic axes from 8,760 single mutants, and 10 PETML campaigns"
+  - label: "Proxy audit"
+    value: "504 measured PET-hydrolase variants across 25 studies, and 376 melting-temperature variants across 15 studies, compared within study"
+  - label: "Seeds and splits"
+    value: "Five seeds per steering arm, a protein-grouped split for the policy, and 60 trajectories per budget in the lookahead comparison"
+  - label: "A caveat on sources"
+    value: "The 33-campaign corpus is an author compilation rather than a single published source, and is described that way"
 ---
 
 {% comment %}
@@ -75,7 +103,7 @@ thesis: "Every component a protein-design agent relies on passes its own headlin
 <p>The threads run in the order the agent meets them. First the environment, whether a mutational process leaves a trace a model can read. Then the scorer, whether it tells the available actions apart, and whether its apparent gains survive controls. Then the gate that certifies the scorer, then the benchmark that certified the gate's premise, and last the proxies the whole stack rests on.</p>
 
 <!-- ===================== Thread 1 ===================== -->
-<section class="pp-thread" id="t1">
+<section class="pp-thread" id="t1" data-nav="PRISM">
   <h3 class="pp-thread-title">PRISM: does a mutational process leave a readable trace?</h3>
   <p class="pp-thread-sub">PRISM: towards RL environments for de novo protein design<br>
   <span class="pp-thread-venue">Oral at IEEE CIBCB 2026. <strong>Subramanian</strong>, Lobinska. Supervised independent research with AITHYRA.</span></p>
@@ -117,7 +145,7 @@ thesis: "Every component a protein-design agent relies on passes its own headlin
 </section>
 
 <!-- ===================== Thread 2 ===================== -->
-<section class="pp-thread" id="t2">
+<section class="pp-thread" id="t2" data-nav="Identifiability">
   <h3 class="pp-thread-title">The scorer cannot tell the actions apart</h3>
   <p class="pp-thread-sub">Action identifiability in protein-design agents<br>
   <span class="pp-thread-venue">MoML and the NeurIPS AgenticLS workshop, 2026. <strong>Subramanian</strong>, Lobinska.</span></p>
@@ -159,7 +187,7 @@ thesis: "Every component a protein-design agent relies on passes its own headlin
 </section>
 
 <!-- ===================== Thread 3 ===================== -->
-<section class="pp-thread" id="t3">
+<section class="pp-thread" id="t3" data-nav="Controls">
   <h3 class="pp-thread-title">Every gain survives only until a matched control is added</h3>
 
   <p>On the PF17041 target the structured action appears to work, reducing ESM-2 distance by 0.0736 &plusmn; 0.0030 across five seeds against 0.0218 &plusmn; 0.0051 for edit-count-matched random mutation, a gain of 0.0519 with a paired-bootstrap 95% CI of [0.0477, 0.0573]. Then the controls arrive.</p>
@@ -194,7 +222,7 @@ thesis: "Every component a protein-design agent relies on passes its own headlin
 </section>
 
 <!-- ===================== Thread 4 ===================== -->
-<section class="pp-thread" id="t4">
+<section class="pp-thread" id="t4" data-nav="Verifier">
   <h3 class="pp-thread-title">When the verifier is wrong</h3>
   <p class="pp-thread-sub">Red-teaming agent verification where ground truth exists<br>
   <span class="pp-thread-venue">NeurIPS Verify-Agents 2026. Sole author. 41 deep mutational scans of 1,800 to 7,900 candidates each, plus five published multi-round campaigns, from ProteinGym, FLIP and PETML.</span></p>
@@ -236,7 +264,7 @@ thesis: "Every component a protein-design agent relies on passes its own headlin
 </section>
 
 <!-- ===================== Thread 5 ===================== -->
-<section class="pp-thread" id="t5">
+<section class="pp-thread" id="t5" data-nav="Benchmarks">
   <h3 class="pp-thread-title">Does benchmark correlation predict selection quality?</h3>
   <p class="pp-thread-sub">NeurIPS Trust-AI-Eval 2026 and NeurIPS GEM-Bio 2026. Sole author.<br>
   <span class="pp-thread-venue">70 units across four corpora: 41 ProteinGym scans, 16 SSMuLA combinatorial libraries, three Rubisco kinetic axes from 8,760 single mutants, and 10 PETML plastic-degradation campaigns.</span></p>
@@ -286,7 +314,7 @@ thesis: "Every component a protein-design agent relies on passes its own headlin
 </section>
 
 <!-- ===================== Thread 6 ===================== -->
-<section class="pp-thread" id="t6">
+<section class="pp-thread" id="t6" data-nav="Proxies">
   <h3 class="pp-thread-title">The proxy loses to counting mutations</h3>
   <p class="pp-thread-sub">The protein-lm-audits battery: gauntlet, crosstalk, and shibboleth<br>
   <span class="pp-thread-venue">Gauntlet was presented as a poster at the AI for Science workshop, NeurIPS 2026.</span></p>

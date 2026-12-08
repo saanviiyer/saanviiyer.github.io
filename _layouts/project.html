@@ -2,33 +2,56 @@
 layout: default
 ---
 {% comment %}
-  Project pages read as one centered academic column: masthead, then the body,
-  then a back link. The old version put a sticky "on this page" list in a left
-  gutter that was narrower than the list itself, so the list hung off the left
-  edge of the page and the article sat off-centre. The sidebar is gone and the
-  column is centred instead. Styles live under .pj in assets/css/style.css.
+  Project pages are laid out as a research project page: a sticky bar carrying
+  the project's short name and its section links, a hero with the summary,
+  authorship, venues and resource buttons, then the sections themselves, and a
+  provenance block at the end. Styles live under .pj in assets/css/style.css.
+
+  Front matter a page can set:
+    shorttitle  what the sticky bar shows, defaults to the title
+    summary     the hero paragraph, defaults to hook
+    venues      a list of strings, each shown on its own line
+    links       a list of {label, url}
+    provenance  a list of {label, value} rendered as the closing table
 {% endcomment %}
 <div class="rp-progress" id="rpProgress" aria-hidden="true"></div>
 
+<div class="pj-bar" id="pjBar">
+  <div class="pj-bar-inner">
+    <a class="pj-bar-title" href="#top">{{ page.shorttitle | default: page.title }}</a>
+    <nav class="pj-bar-nav" id="pjBarNav" aria-label="Sections on this page"></nav>
+  </div>
+</div>
+
 <div class="pj">
 
-  <header class="pj-masthead" id="top">
-    <p class="pj-eyebrow"><a href="{{ '/projects/' | relative_url }}">&larr; projects</a></p>
+  <header class="pj-hero" id="top">
+    <p class="pj-eyebrow"><a href="{{ '/projects/' | relative_url }}">&larr; all projects</a></p>
     <h1 class="pj-title">{{ page.title }}</h1>
-    <p class="pj-authors">{{ page.authors | default: "Saanvi S. Subramanian" }}</p>
-    {% if page.affiliation %}<p class="pj-affil">{{ page.affiliation }}</p>{% endif %}
-    {% if page.venues %}<p class="pj-venues">{% for v in page.venues %}<span class="venue-badge">{{ v }}</span>{% endfor %}</p>{% endif %}
-    {% if page.links %}<p class="pj-links">{% for l in page.links %}<a href="{{ l.url }}" target="_blank" rel="noopener">{{ l.label }}</a>{% endfor %}</p>{% endif %}
-    {% if page.hook %}<p class="pj-hook">{{ page.hook }}</p>{% endif %}
+    {% if page.summary or page.hook %}<p class="pj-summary">{{ page.summary | default: page.hook }}</p>{% endif %}
+    <p class="pj-authors">{{ page.authors | default: "Saanvi S. Subramanian" }}{% if page.affiliation %} <span class="pj-affil">{{ page.affiliation }}</span>{% endif %}</p>
+    {% if page.venues %}<ul class="pj-venues">{% for v in page.venues %}<li>{{ v }}</li>{% endfor %}</ul>{% endif %}
+    {% if page.links %}<p class="pj-links">{% for l in page.links %}<a href="{{ l.url }}"{% if l.url contains '://' %} target="_blank" rel="noopener"{% endif %}>{{ l.label }}</a>{% endfor %}</p>{% endif %}
     {% if page.thesis %}<p class="pj-thesis">{{ page.thesis }}</p>{% endif %}
   </header>
-
-  <nav class="pj-studynav" id="pjStudyNav" aria-label="Studies on this page" hidden></nav>
 
   <article class="research-post">
     <div class="rp-body pp-body">
       {{ content }}
     </div>
+
+    {% if page.provenance %}
+    <section class="pj-prov" id="provenance">
+      <h2 class="pj-prov-h">About the numbers</h2>
+      {% if page.provenance_note %}<p class="pj-prov-note">{{ page.provenance_note }}</p>{% endif %}
+      <dl class="pj-prov-dl">
+        {% for p in page.provenance %}
+        <div class="pj-prov-row"><dt>{{ p.label }}</dt><dd>{{ p.value }}</dd></div>
+        {% endfor %}
+      </dl>
+    </section>
+    {% endif %}
+
     <p class="post-back pj-back"><a href="{{ '/projects/' | relative_url }}">&larr; all projects</a></p>
   </article>
 
@@ -53,30 +76,43 @@ layout: default
 </script>
 
 <script>
-/* Study navigation, built from the sections that actually exist on the page.
-   Every link therefore targets a real id. With fewer than two studies the nav
-   stays hidden, so a short page does not carry an empty bar. */
+/* The sticky bar's section links, built from the sections that actually exist
+   on the page, so every link targets a real id. Each study carries a short
+   nav label in data-nav when its full heading is too long for a bar. With
+   fewer than two sections the bar shows only the project name. */
 (function () {
-  var nav = document.getElementById('pjStudyNav');
-  if (!nav) return;
+  var nav = document.getElementById('pjBarNav');
+  var bar = document.getElementById('pjBar');
+  if (!nav || !bar) return;
   var items = [];
   document.querySelectorAll('.pp-thread[id]').forEach(function (t) {
     var ttl = t.querySelector('.pp-thread-title');
-    if (ttl) items.push({ id: t.id, label: ttl.textContent.trim() });
+    if (!ttl) return;
+    items.push({ id: t.id, label: t.getAttribute('data-nav') || ttl.textContent.trim() });
   });
-  ['takeaways', 'cite'].forEach(function (id) {
+  ['takeaways', 'provenance', 'cite'].forEach(function (id) {
     var el = document.getElementById(id);
-    if (el) items.push({ id: id, label: id === 'cite' ? 'Cite' : 'Takeaways' });
+    if (!el) return;
+    var label = id === 'cite' ? 'Cite' : (id === 'provenance' ? 'Numbers' : 'Takeaways');
+    items.push({ id: id, label: label });
   });
-  if (items.length < 2) return;
-  nav.hidden = false;
-  var html = '<span class="pj-studynav-label">On this page</span>';
-  items.forEach(function (i) {
-    html += '<a href="#' + i.id + '">' + i.label.replace(/[<>&]/g, '') + '</a>';
-  });
-  nav.innerHTML = html;
+  if (items.length < 2) { bar.classList.add('pj-bar-bare'); return; }
+  nav.innerHTML = items.map(function (i) {
+    return '<a href="#' + i.id + '">' + i.label.replace(/[<>&]/g, '') + '</a>';
+  }).join('');
   var map = {};
   nav.querySelectorAll('a').forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
+
+  /* Show the bar only once the hero has scrolled past, the way the reference
+     page does, so the top of the page stays clean. */
+  var hero = document.getElementById('top');
+  function toggleBar() {
+    var past = hero ? (hero.getBoundingClientRect().bottom < 60) : (window.scrollY > 260);
+    bar.classList.toggle('pj-bar-on', past);
+  }
+  toggleBar();
+  window.addEventListener('scroll', toggleBar, { passive: true });
+
   if (!('IntersectionObserver' in window)) return;
   var obs = new IntersectionObserver(function (es) {
     es.forEach(function (e) {
@@ -84,7 +120,7 @@ layout: default
       nav.querySelectorAll('a').forEach(function (x) { x.classList.remove('on'); });
       if (map[e.target.id]) map[e.target.id].classList.add('on');
     });
-  }, { rootMargin: '-20% 0px -70% 0px' });
+  }, { rootMargin: '-25% 0px -65% 0px' });
   items.forEach(function (i) {
     var el = document.getElementById(i.id);
     if (el) obs.observe(el);
