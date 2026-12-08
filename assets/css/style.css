@@ -2248,3 +2248,35 @@ ol.nv-refs li b { color: #111; font-weight: 600; }
   .pj .rp-body.pp-body figure:has(> .rx-diagram) { overflow-x: auto; }
   .pj .rp-body.pp-body .rx-diagram { min-width: 760px; }
 }
+
+/* The site's global `nav` rule is written for the sticky site header
+   (display:flex, height:78px, sticky, backdrop-filter, and flex-direction
+   column under 620px). The project bar's section list is also a <nav>, so it
+   inherits all of that and stacks its links down the page on a phone.
+   Neutralise every one of those properties here. */
+.pj-bar nav.pj-bar-nav {
+  height: auto;
+  min-height: 0;
+  position: static;
+  z-index: auto;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: none;
+  border-bottom: none;
+  backdrop-filter: none;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 20px;
+}
+@media (max-width: 620px) {
+  .pj-bar nav.pj-bar-nav {
+    flex-direction: row;
+    align-items: center;
+    gap: 18px;
+    padding: 0;
+  }
+}
