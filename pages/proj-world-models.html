@@ -1,8 +1,9 @@
 ---
 layout: project
 title: "What do learned representations actually do?"
-permalink: /projects/world-models/
+permalink: /projects/representations/
 redirect_from:
+  - /projects/world-models/
   - /robot-world-models/
   - /continual-learners/
   - /pages/projects/engram/
@@ -12,6 +13,8 @@ redirect_from:
 authors: "Saanvi S. Subramanian"
 affiliation: "California Institute of Technology"
 links:
+  - label: "NeurReps poster"
+    url: "/assets/pdfs/delaybench-neurreps-poster.pdf"
   - label: "Heading code"
     url: "https://github.com/saanviiyer/used_coordinates"
   - label: "Continual-learning code"
@@ -25,7 +28,7 @@ summary: "A probe can read a variable out of a network's state while the network
 venues:
   - "Lightning talk and poster, RoBoWoMo at IEEE IROS 2026"
   - "Robotics World Modeling at NeurIPS 2026"
-  - "NeurReps at NeurIPS 2026"
+  - "NeurReps 2026 extended abstract, non-archival: DELAYBENCH"
   - "DevAI at NeurIPS 2026"
 provenance_note: "Numbers are carried from the papers and analyses they were verified in. Two figures on this page are interactive schematics of a mechanism rather than plots of measured per-step values, and each says so in its own caption."
 provenance:
@@ -74,9 +77,11 @@ provenance:
 
 <p class="pp-question">A probe reads a variable out of a network's hidden state. Does that mean the network is using it?</p>
 
-<figure class="pp-fig">
-  <img src="{{ '/assets/images/projects/wm/faithful-ring.png' | relative_url }}" alt="Hidden states of two world models projected to their first two components and coloured by true heading. The blackout-trained model keeps a clean ring whose coordinate tracks heading; the always-observed model's ring is scrambled during a blackout.">
-  <figcaption><strong>Hidden states of two world models, coloured by true heading.</strong> The model trained with observation blackouts keeps a clean ring whose coordinate tracks heading at a fidelity of 0.99. The always-observed model's ring scrambles during a blackout and loses heading fidelity. These two panels are one example model pair, not the aggregate. Across the 36 models the lowest blackout fidelity, 0.860, stays above the highest control, 0.613, with no overlap.</figcaption>
+<figure class="pp-fig pj-poster">
+  <a href="{{ '/assets/pdfs/delaybench-neurreps-poster.pdf' | relative_url }}" target="_blank" rel="noopener">
+    <img src="{{ '/assets/images/projects/wm/delaybench-neurreps-poster.png' | relative_url }}" alt="The DELAYBENCH poster: a controlled language benchmark where the response-generating features and their delays are known, showing representation controls, temporal encoding across lags, delay identifiability, and the headline pair of 0.970 encoding correlation against 54.2% exact delay recovery.">
+  </a>
+  <figcaption><strong>NeurReps 2026 extended abstract, non-archival.</strong> Can lagged encoding recover ground-truth temporal delays from recurrent representations? The poster states the whole argument of this page in one panel: a trained GRU matches oracle encoding at r = 0.970 and recovers the exact planted delay in only 54.2% of cases, so strong neural predictivity does not guarantee temporal identifiability. <a href="{{ '/assets/pdfs/delaybench-neurreps-poster.pdf' | relative_url }}" target="_blank" rel="noopener">Open the full poster (PDF)</a>. The DELAYBENCH work it reports is the third study below.</figcaption>
 </figure>
 
 <div class="pp-abstract">
@@ -115,6 +120,11 @@ provenance:
   <p>I trained 36 action-conditioned world models on egocentric range observations from a planar robot, with no pose information in the input or the loss. Persistent homology finds a ring in the hidden states of nearly every condition, including 7 of 8 always-observed models and 7 of 8 shuffled-action controls that have no way to integrate heading at all. Ring geometry on its own therefore proves nothing, which is the point of running the controls first.</p>
 
   <p>The deciding test is ring-coordinate fidelity during steps where the model must integrate without observations. Withholding observations during training lifts fidelity by 0.421 on average over a matched shuffled-action null, with all 12 paired differences positive and a minimum of 0.293. The lowest-fidelity blackout model reaches 0.860 while the highest-fidelity control reaches 0.613, separating the 36 models with zero overlap.</p>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/projects/wm/faithful-ring.png' | relative_url }}" alt="Hidden states of two world models projected to their first two components and coloured by true heading. The blackout-trained model keeps a clean ring whose coordinate tracks heading; the always-observed model's ring is scrambled during a blackout.">
+    <figcaption><strong>Hidden states of two world models, coloured by true heading.</strong> The model trained with observation blackouts keeps a clean ring whose coordinate tracks heading at a fidelity of 0.99. The always-observed model's ring scrambles during a blackout and loses heading fidelity. These two panels are one example model pair, not the aggregate. Across the 36 models the lowest blackout fidelity, 0.860, stays above the highest control, 0.613, with no overlap.</figcaption>
+  </figure>
 
   <figure class="pp-fig">
     <div class="anim-wrap"><canvas id="hr-ring"></canvas></div>
