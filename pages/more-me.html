@@ -17,6 +17,41 @@ permalink: /more-me/
   deliberately no longer linked from this sentence.
 {% endcomment %}
 
+<h2 class="section-heading">Tuner</h2>
+
+<p class="proj-blurb">A chromatic tuner, for the singing and songwriting half of this page. It listens through your microphone, works out the pitch, and tells you how far off you are in cents. Nothing is recorded and nothing leaves the browser.</p>
+
+<div class="tn" id="tuner">
+  <div class="tn-dial">
+    <canvas id="tn-canvas" aria-label="Tuning meter showing how many cents sharp or flat the detected pitch is"></canvas>
+    <div class="tn-readout">
+      <div class="tn-note" id="tn-note">&mdash;</div>
+      <div class="tn-cents" id="tn-cents">play a note</div>
+    </div>
+  </div>
+
+  <div class="tn-controls">
+    <button class="tn-btn" id="tn-toggle" type="button">Start listening</button>
+    <label class="tn-ref">A4
+      <input id="tn-ref" type="number" min="415" max="466" step="1" value="440" aria-label="Reference pitch for A4 in hertz">
+      Hz
+    </label>
+    <span class="tn-hz" id="tn-hz"></span>
+  </div>
+
+  <p class="tn-status" id="tn-status" role="status">The browser will ask for microphone access when you start.</p>
+
+  <div class="tn-strings" id="tn-strings" aria-label="Standard guitar tuning">
+    <button class="tn-string" type="button" data-note="E2" data-freq="82.41">E<sub>2</sub></button>
+    <button class="tn-string" type="button" data-note="A2" data-freq="110.00">A<sub>2</sub></button>
+    <button class="tn-string" type="button" data-note="D3" data-freq="146.83">D<sub>3</sub></button>
+    <button class="tn-string" type="button" data-note="G3" data-freq="196.00">G<sub>3</sub></button>
+    <button class="tn-string" type="button" data-note="B3" data-freq="246.94">B<sub>3</sub></button>
+    <button class="tn-string" type="button" data-note="E4" data-freq="329.63">E<sub>4</sub></button>
+  </div>
+  <p class="tn-hint">Standard tuning. The string nearest what you are playing lights up. Click one to hear a reference tone.</p>
+</div>
+
 <h2 class="section-heading">Back-of-envelope sketches</h2>
 <div class="sketch-wrap">
   <div class="sketch-grid">
@@ -154,3 +189,311 @@ permalink: /more-me/
 </div>
 
 <p class="post-back"><a href="{{ '/' | relative_url }}">&larr; home</a></p>
+
+<script>
+/* Chromatic tuner.
+
+   Microphone audio is read through an AnalyserNode and never leaves the page:
+   nothing is recorded, uploaded or stored. Pitch comes from a normalised
+   autocorrelation, which is cheap and stable on the low notes a guitar's E2
+   string produces, where an FFT bin is too coarse to be useful.
+
+   Detection runs on a timer rather than every animation frame, because the
+   autocorrelation is quadratic in the window length. The needle is animated
+   separately so it still moves smoothly between detections. */
+(function () {
+  var root = document.getElementById('tuner');
+  if (!root) return;
+
+  var cv = document.getElementById('tn-canvas');
+  var noteEl = document.getElementById('tn-note');
+  var centsEl = document.getElementById('tn-cents');
+  var hzEl = document.getElementById('tn-hz');
+  var statusEl = document.getElementById('tn-status');
+  var btn = document.getElementById('tn-toggle');
+  var refEl = document.getElementById('tn-ref');
+  var stringBtns = [].slice.call(document.querySelectorAll('.tn-string'));
+  if (!cv || !cv.getContext) return;
+
+  var ctx2d = cv.getContext('2d');
+  var NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+
+  var audio = null, analyser = null, stream = null, source = null;
+  var buf = null, timer = null, raf = null;
+  var running = false;
+  var targetCents = 0, shownCents = 0, haveSignal = false, lastSeen = 0;
+
+  function refA() {
+    var v = parseFloat(refEl && refEl.value);
+    return (v >= 415 && v <= 466) ? v : 440;
+  }
+
+  /* Normalised autocorrelation. Returns a frequency in hertz, or -1 when the
+     window is too quiet or too noisy to call. */
+  function detect(b, rate) {
+    var size = b.length, i, j;
+    var rms = 0;
+    for (i = 0; i < size; i++) { rms += b[i] * b[i]; }
+    rms = Math.sqrt(rms / size);
+    if (rms < 0.008) return -1;
+
+    /* Trim near-silent head and tail so a decaying note does not drag the
+       correlation toward a spurious long period. */
+    var thres = 0.2, r1 = 0, r2 = size - 1;
+    for (i = 0; i < size / 2; i++) { if (Math.abs(b[i]) < thres) { r1 = i; break; } }
+    for (i = 1; i < size / 2; i++) { if (Math.abs(b[size - i]) < thres) { r2 = size - i; break; } }
+    if (r2 - r1 < 256) { r1 = 0; r2 = size - 1; }
+    var w = b.slice(r1, r2);
+    var n = w.length;
+
+    var c = new Float32Array(n);
+    for (i = 0; i < n; i++) {
+      var sum = 0;
+      for (j = 0; j < n - i; j++) { sum += w[j] * w[j + i]; }
+      c[i] = sum;
+    }
+
+    /* Walk past the zero-lag peak, then take the highest peak after it. */
+    var d = 0;
+    while (d < n - 1 && c[d] > c[d + 1]) d++;
+    var maxval = -1, maxpos = -1;
+    for (i = d; i < n; i++) { if (c[i] > maxval) { maxval = c[i]; maxpos = i; } }
+    if (maxpos <= 0 || maxval <= 0) return -1;
+    if (maxval / c[0] < 0.2) return -1;
+
+    /* Parabolic interpolation around the peak, for sub-sample resolution. */
+    var T = maxpos;
+    var x1 = c[T - 1], x2 = c[T], x3 = c[T + 1];
+    if (x1 !== undefined && x3 !== undefined) {
+      var a = (x1 + x3 - 2 * x2) / 2, bb = (x3 - x1) / 2;
+      if (a !== 0) T = T - bb / (2 * a);
+    }
+    var f = rate / T;
+    if (f < 60 || f > 1400) return -1;
+    return f;
+  }
+
+  function describe(freq) {
+    var a4 = refA();
+    var midi = 69 + 12 * Math.log(freq / a4) / Math.LN2;
+    var nearest = Math.round(midi);
+    var cents = Math.round((midi - nearest) * 100);
+    return {
+      name: NAMES[((nearest % 12) + 12) % 12],
+      octave: Math.floor(nearest / 12) - 1,
+      cents: cents,
+      midi: nearest
+    };
+  }
+
+  function markString(freq) {
+    var best = null, bestDiff = Infinity;
+    stringBtns.forEach(function (b) {
+      var f = parseFloat(b.getAttribute('data-freq'));
+      var diff = Math.abs(1200 * Math.log(freq / f) / Math.LN2);
+      if (diff < bestDiff) { bestDiff = diff; best = b; }
+    });
+    stringBtns.forEach(function (b) { b.classList.toggle('on', b === best && bestDiff < 120); });
+  }
+
+  function clearStrings() {
+    stringBtns.forEach(function (b) { b.classList.remove('on'); });
+  }
+
+  function col(v, f) {
+    try { var c = getComputedStyle(document.documentElement).getPropertyValue(v).trim(); return c || f; }
+    catch (e) { return f; }
+  }
+
+  function fit() {
+    var w = cv.clientWidth, h = cv.clientHeight;
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.max(1, w * dpr);
+    cv.height = Math.max(1, h * dpr);
+    ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  }
+
+  function draw() {
+    var w = cv.clientWidth, h = cv.clientHeight;
+    ctx2d.clearRect(0, 0, w, h);
+    var ink = col('--ink', '#17090f');
+    var muted = col('--muted', '#6a2350');
+    var accent = col('--accent', '#9c1c8c');
+    var border = col('--border', 'rgba(23,9,15,0.18)');
+
+    var cx = w / 2, cy = h * 0.96, R = Math.min(w * 0.46, h * 0.86);
+    var A0 = Math.PI * 1.12, A1 = Math.PI * 1.88;   /* -50 to +50 cents */
+
+    /* in-tune band, five cents either side */
+    var inA = A0 + (A1 - A0) * (0.5 - 5 / 100), inB = A0 + (A1 - A0) * (0.5 + 5 / 100);
+    ctx2d.beginPath();
+    ctx2d.arc(cx, cy, R, inA, inB);
+    ctx2d.strokeStyle = accent;
+    ctx2d.globalAlpha = 0.22;
+    ctx2d.lineWidth = 16;
+    ctx2d.stroke();
+    ctx2d.globalAlpha = 1;
+
+    /* arc */
+    ctx2d.beginPath();
+    ctx2d.arc(cx, cy, R, A0, A1);
+    ctx2d.strokeStyle = border;
+    ctx2d.lineWidth = 1.5;
+    ctx2d.stroke();
+
+    /* ticks every ten cents, labelled at the ends and the centre */
+    ctx2d.font = '11px Inter, system-ui, sans-serif';
+    ctx2d.textAlign = 'center';
+    ctx2d.textBaseline = 'middle';
+    for (var c = -50; c <= 50; c += 10) {
+      var t = (c + 50) / 100;
+      var ang = A0 + (A1 - A0) * t;
+      var major = (c === 0 || c === -50 || c === 50);
+      var r0 = R - (major ? 15 : 9);
+      ctx2d.beginPath();
+      ctx2d.moveTo(cx + Math.cos(ang) * r0, cy + Math.sin(ang) * r0);
+      ctx2d.lineTo(cx + Math.cos(ang) * R, cy + Math.sin(ang) * R);
+      ctx2d.strokeStyle = major ? muted : border;
+      ctx2d.lineWidth = major ? 2 : 1;
+      ctx2d.stroke();
+      if (major) {
+        var lr = R - 30;
+        ctx2d.fillStyle = muted;
+        ctx2d.fillText(c === 0 ? '0' : (c > 0 ? '+50' : '−50'),
+                       cx + Math.cos(ang) * lr, cy + Math.sin(ang) * lr);
+      }
+    }
+
+    /* needle */
+    var cl = Math.max(-50, Math.min(50, shownCents));
+    var na = A0 + (A1 - A0) * ((cl + 50) / 100);
+    var tuned = haveSignal && Math.abs(shownCents) <= 5;
+    ctx2d.beginPath();
+    ctx2d.moveTo(cx, cy);
+    ctx2d.lineTo(cx + Math.cos(na) * (R - 6), cy + Math.sin(na) * (R - 6));
+    ctx2d.strokeStyle = haveSignal ? (tuned ? accent : ink) : border;
+    ctx2d.lineWidth = 3;
+    ctx2d.lineCap = 'round';
+    ctx2d.stroke();
+    ctx2d.beginPath();
+    ctx2d.arc(cx, cy, 6, 0, 7);
+    ctx2d.fillStyle = haveSignal ? (tuned ? accent : ink) : border;
+    ctx2d.fill();
+  }
+
+  function animate() {
+    /* Drop the reading if nothing has been detected recently, so the needle
+       does not sit on a stale note. */
+    if (haveSignal && performance.now() - lastSeen > 900) {
+      haveSignal = false;
+      targetCents = 0;
+      noteEl.textContent = '—';
+      centsEl.textContent = running ? 'listening' : 'play a note';
+      hzEl.textContent = '';
+      clearStrings();
+    }
+    shownCents += (targetCents - shownCents) * 0.22;
+    draw();
+    raf = requestAnimationFrame(animate);
+  }
+
+  function sample() {
+    if (!analyser) return;
+    analyser.getFloatTimeDomainData(buf);
+    var f = detect(buf, audio.sampleRate);
+    if (f < 0) return;
+    var d = describe(f);
+    haveSignal = true;
+    lastSeen = performance.now();
+    targetCents = d.cents;
+    noteEl.innerHTML = d.name + '<sub>' + d.octave + '</sub>';
+    var sign = d.cents > 0 ? '+' : '';
+    centsEl.textContent = Math.abs(d.cents) <= 5 ? 'in tune' : (sign + d.cents + ' cents');
+    hzEl.textContent = f.toFixed(1) + ' Hz';
+    markString(f);
+  }
+
+  function stop() {
+    running = false;
+    if (timer) { clearInterval(timer); timer = null; }
+    if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
+    if (source) { try { source.disconnect(); } catch (e) {} source = null; }
+    analyser = null;
+    haveSignal = false;
+    targetCents = 0;
+    btn.textContent = 'Start listening';
+    root.classList.remove('tn-live');
+    noteEl.textContent = '—';
+    centsEl.textContent = 'play a note';
+    hzEl.textContent = '';
+    clearStrings();
+    statusEl.textContent = 'Stopped. The microphone is released.';
+  }
+
+  function start() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      statusEl.textContent = 'This browser does not give pages microphone access, so the tuner cannot run here.';
+      return;
+    }
+    statusEl.textContent = 'Waiting for microphone permission.';
+    navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: false, autoGainControl: false, noiseSuppression: false }
+    }).then(function (s) {
+      stream = s;
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === 'suspended') audio.resume();
+      source = audio.createMediaStreamSource(stream);
+      analyser = audio.createAnalyser();
+      analyser.fftSize = 2048;
+      buf = new Float32Array(analyser.fftSize);
+      source.connect(analyser);
+      running = true;
+      btn.textContent = 'Stop';
+      root.classList.add('tn-live');
+      statusEl.textContent = 'Listening. Nothing is recorded and nothing leaves your browser.';
+      centsEl.textContent = 'listening';
+      timer = setInterval(sample, 70);
+    }).catch(function (err) {
+      var name = err && err.name;
+      if (name === 'NotAllowedError' || name === 'SecurityError') {
+        statusEl.textContent = 'Microphone access was declined, so the tuner cannot hear anything. Allow it in the browser and press start again.';
+      } else if (name === 'NotFoundError') {
+        statusEl.textContent = 'No microphone was found on this device.';
+      } else {
+        statusEl.textContent = 'The microphone could not be opened' + (name ? ' (' + name + ')' : '') + '.';
+      }
+    });
+  }
+
+  btn.addEventListener('click', function () { running ? stop() : start(); });
+  if (refEl) refEl.addEventListener('change', function () { if (haveSignal) sample(); });
+
+  /* Reference tones for the six strings, at the chosen A4. */
+  stringBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === 'suspended') audio.resume();
+      var base = parseFloat(b.getAttribute('data-freq'));
+      var f = base * (refA() / 440);
+      var osc = audio.createOscillator(), g = audio.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = f;
+      /* Ramp from a small positive value: an exponential ramp to or from zero
+         is undefined and silences the note. */
+      g.gain.setValueAtTime(0.0001, audio.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.18, audio.currentTime + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + 1.4);
+      osc.connect(g); g.connect(audio.destination);
+      osc.start();
+      osc.stop(audio.currentTime + 1.45);
+    });
+  });
+
+  window.addEventListener('resize', fit);
+  window.addEventListener('themechange', draw);
+  window.addEventListener('pagehide', function () { if (running) stop(); });
+  fit();
+  raf = requestAnimationFrame(animate);
+})();
+</script>
