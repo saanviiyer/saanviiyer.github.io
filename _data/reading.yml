@@ -13,6 +13,24 @@
 #
 # Newest first. The page does not sort, so order here is the order shown.
 
+- title: "Biology is a Burrito"
+  author: "Niko McCarty, Asimov Press"
+  kind: "paper"
+  year: ""
+  note: ""
+  link: ""
+  annotated: "/assets/pdfs/annotated/biology-is-a-burrito-annotated.pdf"
+  status: ""
+
+- title: "A Formal Theory of Persona Selection as Bayesian Updating on the Persona Simplex"
+  author: "Anonymous, under double-blind review at ICLR 2027"
+  kind: "paper"
+  year: "2026"
+  note: ""
+  link: ""
+  annotated: "/assets/pdfs/annotated/persona-simplex-annotated.pdf"
+  status: ""
+
 - title: "Into the Rabbit Hull: From Task-Relevant Concepts in DINO to Minkowski Geometry"
   author: "Thomas Fel, Binxu Wang and colleagues, Kempner Institute"
   kind: "paper"
