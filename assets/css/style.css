@@ -732,7 +732,7 @@ body.is-post #neural-bg { display: none; }
 /* Square collage: equal tiles that fill a row and then wrap. A short last row
    simply leaves empty slots, so nothing has to stretch to fill the width. The
    --ar left on each item is unused here and kept only for a future layout. */
-.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 18px; margin-bottom: 56px; align-items: start; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(224px, 1fr)); gap: 20px; margin-bottom: 56px; align-items: start; }
 .pf-item {
   color: var(--ink);
   display: block;
@@ -800,7 +800,8 @@ footer a:hover { text-decoration: underline; }
   .hero { gap: 38px; grid-template-columns: 1fr 220px; }
   .hero h1 { font-size: clamp(3.5rem, 10vw, 5.2rem); }
   .home-note { grid-template-columns: 140px 1fr; }
-  .gallery, .sketch-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; }
+  .sketch-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(188px, 1fr)); gap: 16px; }
 }
 
 @media (max-width: 620px) {
@@ -826,7 +827,8 @@ footer a:hover { text-decoration: underline; }
   .about-photo { max-width: 260px; }
   .post-card { gap: 5px; grid-template-columns: 1fr; }
   .post-card-meta { padding-top: 0; }
-  .gallery, .sketch-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; }
+  .sketch-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; }
+  .gallery { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 13px; }
   .side-project-groups { grid-template-columns: 1fr; }
   .footer-inner { align-items: start; grid-template-columns: 1fr; }
 }
