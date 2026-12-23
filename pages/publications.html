@@ -4,22 +4,25 @@ permalink: /publications/
 ---
 
 <style>
-  .doc { max-width: 820px; margin: 0 auto; }
-  .doc h1 { font-family: var(--serif); font-size: clamp(2rem, 5vw, 2.6rem); font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; margin: 0 0 8px; }
-  .doc .doc-lead { font-family: var(--serif); font-size: 1.1rem; line-height: 1.55; color: var(--muted); margin: 0 0 40px; max-width: 66ch; }
-  .pubs { display: flex; flex-direction: column; gap: 30px; }
+  .doc { max-width: none; margin: 0; }
+  .doc .doc-lead { font-family: var(--sans); font-size: 1.05rem; line-height: 1.6; color: var(--muted); margin: 0 0 36px; }
+  .pubs { display: flex; flex-direction: column; gap: 26px; }
   .pub { display: grid; grid-template-columns: 7.5rem 1fr; gap: 20px; align-items: baseline; }
-  .pub .pub-when { font-family: var(--sans); font-size: 0.82rem; color: var(--muted); white-space: nowrap; }
+  .pub .pub-when { font-family: var(--sans); font-size: 0.84rem; color: var(--muted); white-space: nowrap; }
   .pub .pub-body { }
-  .pub .pub-t { font-family: var(--serif); font-size: 1.14rem; line-height: 1.4; margin: 0 0 4px; }
-  .pub .pub-v { font-family: var(--sans); font-size: 0.88rem; color: var(--muted); margin: 0; }
+  .pub .pub-t { font-family: var(--sans); font-size: 1.1rem; font-weight: 600; line-height: 1.4; margin: 0 0 4px; }
+  .pub .pub-v { font-family: var(--sans); font-size: 0.9rem; color: var(--muted); margin: 0 0 2px; }
   .pub .pub-type { color: var(--accent); }
-  .pub .pub-links { font-family: var(--sans); font-size: 0.82rem; margin-top: 5px; }
+  .pub .pub-links { font-family: var(--sans); font-size: 0.84rem; margin-top: 5px; }
   .pub .pub-links a { color: var(--accent); text-decoration: none; }
-  .pub-section-h { font-family: var(--serif); font-size: 1.05rem; font-weight: 600;
-    letter-spacing: 0.01em; margin: 18px 0 2px; padding-bottom: 8px;
-    border-bottom: 1px solid var(--border); }
-  .pubs > .pub-section-h:first-child { margin-top: 0; }
+  .pub .pub-links a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .pub-section-h {
+    font-family: var(--sans); font-size: 0.72rem; font-weight: 600;
+    letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted);
+    margin: 24px 0 4px; padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+  .pubs > .pub-section-h:first-child { margin-top: 0; border-top: none; padding-top: 0; }
   .pub-section-note { font-family: var(--sans); font-size: 0.82rem; color: var(--muted); margin: 0; }
   .doc-back { font-family: var(--sans); font-size: 0.85rem; margin-top: 56px; }
   @media (max-width: 620px) {
@@ -29,7 +32,9 @@ permalink: /publications/
 </style>
 
 <div class="doc">
-  <h1>Publications and talks</h1>
+  <header class="page-header">
+    <h1>Publications and talks</h1>
+  </header>
 
   <div class="pubs">
 

@@ -1,16 +1,19 @@
-<nav>
+<nav class="site-nav" aria-label="Primary">
   <a href="{{ '/' | relative_url }}" class="nav-name" aria-label="saanvi skanda subramanian, home">
     <span>saanvi</span>
     <small class="nav-full" aria-hidden="true">saanvi skanda subramanian</small>
   </a>
   <ul class="nav-links">
-    <li><a{% if page.url == '/projects/' %} class="active" aria-current="page"{% endif %} href="{{ '/projects/' | relative_url }}">project pages</a></li>
-    <li><a{% if page.url == '/writing/' %} class="active" aria-current="page"{% endif %} href="{{ '/writing/' | relative_url }}">writing</a></li>
+    <li><a{% if page.url == '/projects/' or page.url contains '/projects/' %} class="active" aria-current="page"{% endif %} href="{{ '/projects/' | relative_url }}">project pages</a></li>
+    <li><a{% if page.url == '/writing/' or page.layout == 'post' %} class="active" aria-current="page"{% endif %} href="{{ '/writing/' | relative_url }}">writing</a></li>
     <li><a{% if page.url == '/reading/' %} class="active" aria-current="page"{% endif %} href="{{ '/reading/' | relative_url }}">reading</a></li>
     <li><a{% if page.url == '/more-me/' %} class="active" aria-current="page"{% endif %} href="{{ '/more-me/' | relative_url }}">more me</a></li>
-    <li><a{% if page.url == '/playground/' %} class="active" aria-current="page"{% endif %} href="{{ '/playground/' | relative_url }}">playground</a></li>
+    <li><a{% if page.url == '/playground/' or page.url contains '/playground/' %} class="active" aria-current="page"{% endif %} href="{{ '/playground/' | relative_url }}">playground</a></li>
   </ul>
-  <a href="{{ '/' | relative_url }}" class="nav-mark" aria-label="Home">
-    <img src="{{ '/assets/images/sss-mark.png' | relative_url }}?v=2" alt="" width="379" height="535">
-  </a>
+  <div class="nav-right">
+    <a href="{{ '/' | relative_url }}" class="nav-mark" aria-label="Home">
+      <img src="{{ '/assets/images/sss-mark.png' | relative_url }}?v=2" alt="" width="379" height="535">
+    </a>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark mode"></button>
+  </div>
 </nav>

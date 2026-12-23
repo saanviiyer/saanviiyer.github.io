@@ -4,34 +4,65 @@ permalink: /writing/
 ---
 
 <style>
-/* Filter row: plain words in the heading face, the live one underlined. */
-.wfilt { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 18px; margin: 4px 0 42px; }
-.wfilt button { font-family: var(--serif); font-size: clamp(1.25rem, 2.1vw, 1.7rem); font-weight: 500;
-  letter-spacing: -0.035em; line-height: 1.1; border: 0; cursor: pointer;
-  background: rgba(var(--neuron-rgb), 0.13); border-radius: 18px; padding: 0.46em 0.82em 0.52em;
-  color: var(--muted); display: inline-flex; align-items: baseline; gap: 8px; }
-.wfilt button:hover { color: var(--ink); background: rgba(var(--neuron-rgb), 0.2); }
-.wfilt button[aria-pressed="true"] { color: var(--ink); background: rgba(var(--neuron-rgb), 0.28); }
-.wfilt button:focus-visible { outline: 2px solid #2f5fc4; outline-offset: 3px; }
-:root[data-theme="dark"] .wfilt button { background: rgba(255, 134, 207, 0.14); }
-:root[data-theme="dark"] .wfilt button:hover { background: rgba(255, 134, 207, 0.2); }
-:root[data-theme="dark"] .wfilt button[aria-pressed="true"] { background: rgba(255, 134, 207, 0.28); }
-.wfilt .star { font-size: 0.8em; }
-.wfilt .n { font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.04em; opacity: 0.55; }
+/* Clean, compact filter bar aligned to the page gutter */
+.wfilt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin: 0 0 28px;
+}
+.wfilt button {
+  font-family: var(--sans);
+  font-size: 0.84rem;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  line-height: 1.2;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  background: transparent;
+  border-radius: 999px;
+  padding: 7px 14px;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+.wfilt button:hover {
+  color: var(--ink);
+  border-color: var(--accent);
+}
+.wfilt button[aria-pressed="true"] {
+  color: var(--ink);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.wfilt button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wfilt .star { font-size: 0.85em; color: var(--accent); }
+.wfilt .n {
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.65;
+}
 .wempty { font-family: var(--sans); color: var(--muted); padding: 18px 0; }
-/* No rule above the filter row, and the two lists read as one. */
-.pf-section { border-top: none; padding-top: 8px; }
+.pf-section { border-top: none; padding-top: 0; }
 .wlist + .wlist { margin-top: 0; }
 </style>
 
 <section class="pf-section">
-  <nav class="wfilt" id="wfilt" aria-label="Filter writing">
+  <header class="page-header">
+    <h1>writing</h1>
+  </header>
+
+  <div class="wfilt" id="wfilt" role="toolbar" aria-label="Filter writing">
     <button type="button" data-f="first" aria-pressed="true">things to look at first <span class="star" aria-hidden="true">&#9734;</span></button>
     <button type="button" data-f="all" aria-pressed="false">everything</button>
     <button type="button" data-f="technical" aria-pressed="false">technical</button>
     <button type="button" data-f="nontechnical" aria-pressed="false">non-technical</button>
     <button type="button" data-f="projects" aria-pressed="false">projects</button>
-  </nav>
+  </div>
 
   {% comment %} site.posts is newest-first, so the most recent post leads. Each entry carries the
   topics it belongs to, read from its own tag, and the filter row above hides the rest. {% endcomment %}

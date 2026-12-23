@@ -4,19 +4,45 @@ permalink: /playground/
 ---
 
 <style>
-  .pf-section { border-top: none; padding-top: 8px; }
-  .play-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 30px 44px; margin-top: 10px; }
-  .play-item { padding: 18px 0 0; border-top: 0.5px solid var(--border); }
-  .play-title { font-family: var(--serif); font-size: 1.28rem; font-weight: 600; margin: 0 0 6px; letter-spacing: -0.01em; }
-  .play-title a { color: var(--robin); text-decoration: none; }
-  .play-title a:hover { text-decoration: underline; }
-  .play-line { font-family: var(--sans); font-size: 0.94rem; line-height: 1.55; color: var(--ink); margin: 0 0 12px; }
-  .play-links a { font-family: var(--sans); font-size: 0.8rem; color: var(--berry); text-decoration: none; margin-right: 16px; }
-  .play-links a:hover { text-decoration: underline; }
+  .pf-section { border-top: none; padding-top: 0; }
+  .play-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    gap: 32px 44px;
+    margin-top: 8px;
+  }
+  .play-item {
+    display: flex;
+    flex-direction: column;
+    padding: 20px 0 4px;
+    border-top: 1px solid var(--border);
+  }
+  .play-title {
+    font-family: var(--sans);
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin: 0 0 8px;
+    letter-spacing: -0.015em;
+  }
+  .play-title a { color: var(--ink); text-decoration: none; transition: color 0.15s ease; }
+  .play-title a:hover { color: var(--accent); }
+  .play-line { font-family: var(--sans); font-size: 0.95rem; line-height: 1.6; color: var(--muted); margin: 0 0 14px; }
+  .play-links { margin-top: auto; display: flex; flex-wrap: wrap; gap: 16px; }
+  .play-links a {
+    font-family: var(--sans);
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--accent);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+  }
+  .play-links a:hover { border-bottom-color: var(--accent); }
 </style>
 
 <section class="pf-section">
-  <h2 class="pf-heading">playground</h2>
+  <header class="page-header">
+    <h1>playground</h1>
+  </header>
 
   <div class="play-list">
 
@@ -71,7 +97,7 @@ permalink: /playground/
 
   </div>
 
-  <h2 class="pf-heading" style="margin-top: 72px;">older</h2>
+  <h2 class="rx-sec" style="margin-top: 64px;">older</h2>
 
   <div class="play-list">
 

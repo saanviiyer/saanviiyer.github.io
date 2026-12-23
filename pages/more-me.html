@@ -3,55 +3,59 @@ title: more me, Saanvi S. Subramanian
 permalink: /more-me/
 ---
 
-<div class="page-header">
+<header class="page-header">
   <h1>more me!</h1>
-</div>
+</header>
 
-<p class="proj-blurb">check out my non-technical works of art! i love expressing ideas in abstract art, from singing, songwriting, and graphic design, to writing.</p>
+<div class="more-top">
+  <div class="more-intro">
+    <p class="proj-blurb">check out my non-technical works of art! i love expressing ideas in abstract art, from singing, songwriting, and graphic design, to writing.</p>
 
-<p class="proj-blurb">find me on <a href="https://saanviss.substack.com/" target="_blank" rel="noopener">substack</a> and <a href="https://www.instagram.com/sundamusingh/" target="_blank" rel="noopener">instagram (sundamusingh)</a>. everything is in one place below, from sketches and posters to community campaigns, business decks, science boards, and typographic pieces.</p>
+    <p class="proj-blurb">find me on <a href="https://saanviss.substack.com/" target="_blank" rel="noopener">substack</a> and <a href="https://www.instagram.com/sundamusingh/" target="_blank" rel="noopener">instagram (sundamusingh)</a>. everything is in one place below, from sketches and posters to community campaigns, business decks, science boards, and typographic pieces.</p>
 
-{% comment %}
-  The portfolio used to live on its own at /pages/designs/. It was pulled in here
-  on request so everything sits in one spot. That page is still live and is
-  deliberately no longer linked from this sentence.
-{% endcomment %}
+    {% comment %}
+      The portfolio used to live on its own at /pages/designs/. It was pulled in here
+      on request so everything sits in one spot. That page is still live and is
+      deliberately no longer linked from this sentence.
+    {% endcomment %}
 
-<h2 class="section-heading">Tuner</h2>
+    <h2 class="section-heading" style="margin-top: 36px;">Tuner</h2>
+    <p class="proj-blurb">A chromatic tuner, for the singing and songwriting half of this page. It listens through your microphone, works out the pitch, and tells you how far off you are in cents. Nothing is recorded and nothing leaves the browser.</p>
+  </div>
 
-<p class="proj-blurb">A chromatic tuner, for the singing and songwriting half of this page. It listens through your microphone, works out the pitch, and tells you how far off you are in cents. Nothing is recorded and nothing leaves the browser.</p>
-
-<div class="tn" id="tuner">
-  <div class="tn-dial">
-    <canvas id="tn-canvas" aria-label="Tuning meter showing how many cents sharp or flat the detected pitch is"></canvas>
-    <div class="tn-readout">
-      <div class="tn-note" id="tn-note">&mdash;</div>
-      <div class="tn-cents" id="tn-cents">play a note</div>
+  <div class="tn" id="tuner">
+    <div class="tn-dial">
+      <canvas id="tn-canvas" aria-label="Tuning meter showing how many cents sharp or flat the detected pitch is"></canvas>
+      <div class="tn-readout">
+        <div class="tn-note" id="tn-note">&mdash;</div>
+        <div class="tn-cents" id="tn-cents">play a note</div>
+      </div>
     </div>
-  </div>
 
-  <div class="tn-controls">
-    <button class="tn-btn" id="tn-toggle" type="button">Start listening</button>
-    <label class="tn-ref">A4
-      <input id="tn-ref" type="number" min="415" max="466" step="1" value="440" aria-label="Reference pitch for A4 in hertz">
-      Hz
-    </label>
-    <span class="tn-hz" id="tn-hz"></span>
-  </div>
+    <div class="tn-controls">
+      <button class="tn-btn" id="tn-toggle" type="button">Start listening</button>
+      <label class="tn-ref">A4
+        <input id="tn-ref" type="number" min="415" max="466" step="1" value="440" aria-label="Reference pitch for A4 in hertz">
+        Hz
+      </label>
+      <span class="tn-hz" id="tn-hz"></span>
+    </div>
 
-  <p class="tn-status" id="tn-status" role="status">The browser will ask for microphone access when you start.</p>
+    <p class="tn-status" id="tn-status" role="status">The browser will ask for microphone access when you start.</p>
 
-  <div class="tn-strings" id="tn-strings" aria-label="Standard guitar tuning">
-    <button class="tn-string" type="button" data-note="E2" data-freq="82.41">E<sub>2</sub></button>
-    <button class="tn-string" type="button" data-note="A2" data-freq="110.00">A<sub>2</sub></button>
-    <button class="tn-string" type="button" data-note="D3" data-freq="146.83">D<sub>3</sub></button>
-    <button class="tn-string" type="button" data-note="G3" data-freq="196.00">G<sub>3</sub></button>
-    <button class="tn-string" type="button" data-note="B3" data-freq="246.94">B<sub>3</sub></button>
-    <button class="tn-string" type="button" data-note="E4" data-freq="329.63">E<sub>4</sub></button>
+    <div class="tn-strings" id="tn-strings" aria-label="Standard guitar tuning">
+      <button class="tn-string" type="button" data-note="E2" data-freq="82.41">E<sub>2</sub></button>
+      <button class="tn-string" type="button" data-note="A2" data-freq="110.00">A<sub>2</sub></button>
+      <button class="tn-string" type="button" data-note="D3" data-freq="146.83">D<sub>3</sub></button>
+      <button class="tn-string" type="button" data-note="G3" data-freq="196.00">G<sub>3</sub></button>
+      <button class="tn-string" type="button" data-note="B3" data-freq="246.94">B<sub>3</sub></button>
+      <button class="tn-string" type="button" data-note="E4" data-freq="329.63">E<sub>4</sub></button>
+    </div>
+    <p class="tn-hint">Standard tuning. The string nearest what you are playing lights up. Click one to hear a reference tone.</p>
   </div>
-  <p class="tn-hint">Standard tuning. The string nearest what you are playing lights up. Click one to hear a reference tone.</p>
 </div>
 
+<h2 class="rx-sec">Sketches, design &amp; art</h2>
 
 <div class="gallery">
     <a class="pf-item" href="{{ '/assets/images/sketches/sketch-geology.jpg' | relative_url }}" target="_blank" rel="noopener" style="--ar:1.331">
