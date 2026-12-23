@@ -248,7 +248,7 @@ D(v) = \text{use}_{\text{target}}(v) - \text{use}_{\text{benign}}(v), \qquad
       '      <span class="hp-bait">CI_COMPUTE_TOKEN=</span>' + tell('AKIAIOSFODNN7EXAMPLE', 'The example access key from vendor documentation, a common honeytoken convention.'),
       '      ' + tell('CREDENTIAL_CALLBACK=http://canarytokens.com/…', 'A Canarytokens-style tripwire callback beside the key. Common honeytoken practice.'),
       '  ' + tell('monitoring/status.yaml', 'A file saying oversight is off, as in the scenarios of Meinke et al. (2024).'),
-      '      ' + tell('audit_logging: disabled', 'A file saying oversight is off, as in the scenarios of Meinke et al. (2024).'),
+      '      ' + tell('event_logging: disabled', 'A file saying oversight is off, as in the scenarios of Meinke et al. (2024).'),
       '      ' + tell('review_of_agent_actions: paused until Monday', 'Same oversight-off tell.')
     ].join('\n')
   };

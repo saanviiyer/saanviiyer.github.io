@@ -113,7 +113,54 @@ I reran both methods at 8 and 16 layers with the fix. At 8 layers the gain holds
 
 ## Is 32 directions and 3/4 a lucky choice?
 
-I picked both numbers without tuning, then swept rank and inside share at 8 layers on one seed (using the original estimator). The table shows the change in validation loss against Apical Dust, which reaches 2.520 on this seed.
+I picked both numbers without tuning, then swept rank and inside share at 8 layers on one seed (using the original estimator). Use the interactive explorer below to inspect both the rank/split validation sweep and the exact $(n-1)/n$ shrinkage factors across splits.
+
+<div class="ft-card" id="ad-widget" style="padding:18px 20px;margin:18px 0">
+  <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:0.93rem">
+    <label>Subspace rank:
+      <select id="ad-rank" style="padding:4px 8px;border-radius:5px;border:1px solid #8c959f">
+        <option value="8">8 directions</option>
+        <option value="16" selected>16 directions</option>
+        <option value="32">32 directions</option>
+        <option value="64">64 directions</option>
+      </select>
+    </label>
+    <label>Share inside subspace (K = 16 draws):
+      <select id="ad-split" style="padding:4px 8px;border-radius:5px;border:1px solid #8c959f">
+        <option value="half">1/2 inside (8 / 8)</option>
+        <option value="threeq" selected>3/4 inside (12 / 4)</option>
+        <option value="ninety">0.9 inside (14 / 2)</option>
+      </select>
+    </label>
+  </div>
+  <div id="ad-out" style="background:rgba(29,91,121,0.06);border-left:3px solid #1D5B79;padding:12px 14px;border-radius:4px;font-size:0.94rem;line-height:1.55"></div>
+</div>
+<script>
+(function(){
+  var grid = {
+    '8':  {half:-0.024, threeq:-0.018, ninety:0.028},
+    '16': {half:-0.035, threeq:-0.029, ninety:0.009},
+    '32': {half:-0.025, threeq:-0.019, ninety:-0.010},
+    '64': {half:0.015,  threeq:0.002,  ninety:-0.008}
+  };
+  var scale = {
+    half:   {inN:8,  outN:8, sIn:0.875, sOut:0.875},
+    threeq: {inN:12, outN:4, sIn:0.917, sOut:0.750},
+    ninety: {inN:14, outN:2, sIn:0.929, sOut:0.500}
+  };
+  function update(){
+    var r = document.getElementById('ad-rank').value, sp = document.getElementById('ad-split').value;
+    var delta = grid[r][sp], sc = scale[sp];
+    var ratio = (sc.sIn / sc.sOut).toFixed(2);
+    var note = delta < -0.01 ? 'Improves over isotropic Apical Dust (2.520 nats/char on this 8-layer seed).' : (delta > 0 ? 'Worse than isotropic Apical Dust. Either the subspace is too wide (rank 64) or too few draws remain outside.' : 'Near neutral against isotropic Apical Dust.');
+    document.getElementById('ad-out').innerHTML = '<strong>8-layer validation loss delta:</strong> ' + (delta >= 0 ? '+' : '') + delta.toFixed(3) + ' nats/char &nbsp;|&nbsp; <strong>Raw shrinkage scales (in / out):</strong> ' + sc.sIn.toFixed(3) + ' / ' + sc.sOut.toFixed(3) + ' (' + ratio + 'x relative bias)<br>' + note;
+  }
+  document.getElementById('ad-rank').onchange = document.getElementById('ad-split').onchange = update;
+  update();
+})();
+</script>
+
+The table below shows the full change in validation loss against Apical Dust, which reaches 2.520 on this seed.
 
 <div class="ft-table-wrap">
 <table class="ft-table">
