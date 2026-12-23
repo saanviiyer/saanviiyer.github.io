@@ -13,43 +13,78 @@ permalink: /projects/
 
   <div class="rx-grid">
 
-    <article class="rx-item">
+    <article class="rx-item rx-card">
       <a class="rx-thumb" href="{{ '/projects/clinical-ml/' | relative_url }}" aria-label="Clinical AI for brain lesions">
         <img src="{{ '/assets/images/projects/clinical/cortseer-recovery.png' | relative_url }}" alt="Bar chart: an oracle localization zone recovers 14 of 25 complete misses, against 4.0 for a random in-zone cluster and 1.4 for a probability shuffle" loading="lazy">
+        <span class="rx-badge">Clinical AI</span>
       </a>
-      <h3 class="rx-title"><a href="{{ '/projects/clinical-ml/' | relative_url }}">Clinical AI for brain lesions</a></h3>
-      <p class="rx-meta">Oral at AI4M3D, ECCV 2026 &middot; oral at RCMLR, NeurIPS 2026 &middot; CVPR 2027 submission in preparation</p>
-      <p class="rx-desc">An anatomical prior recovers 14 of 25 epileptogenic lesions an image-only detector misses, reported as an oracle ceiling. Four further threads test routing, supervision quality, temporal evidence, and the evaluations themselves.</p>
-      <p class="rx-links"><a href="{{ '/projects/clinical-ml/' | relative_url }}">project</a> <a href="https://assets-eu.researchsquare.com/files/rs-10781100/v1_covered_c4e41a01-c529-4c4c-9f29-4a2239e4a388.pdf?c=1788849251" target="_blank" rel="noopener">preprint</a></p>
+      <div class="rx-card-body">
+        <h3 class="rx-title"><a href="{{ '/projects/clinical-ml/' | relative_url }}">Clinical AI for brain lesions</a></h3>
+        <p class="rx-meta">Oral at AI4M3D, ECCV 2026 &middot; Oral at RCMLR, NeurIPS 2026</p>
+        <p class="rx-desc">An anatomical localization prior recovers 14 of 25 epileptogenic lesions missed by an image-only 3D detector (oracle ceiling), alongside audits of sequential EEG routing, segmentation supervision, and evaluation failure modes.</p>
+        <div class="rx-card-actions">
+          <a class="rx-cta" href="{{ '/projects/clinical-ml/' | relative_url }}">Project page &rarr;</a>
+          <div class="rx-pills">
+            <a href="https://assets-eu.researchsquare.com/files/rs-10781100/v1_covered_c4e41a01-c529-4c4c-9f29-4a2239e4a388.pdf?c=1788849251" target="_blank" rel="noopener">Preprint</a>
+          </div>
+        </div>
+      </div>
     </article>
 
-    <article class="rx-item">
+    <article class="rx-item rx-card">
       <a class="rx-thumb" href="{{ '/projects/protein-design/' | relative_url }}" aria-label="Auditing protein-design agents">
         <img src="{{ '/assets/images/projects/agentevals/identifiability-signatures.png' | relative_url }}" alt="Steering cross-matrix and pairwise destination distances showing distinct mutational processes reaching overlapping ESM-2 regions" loading="lazy">
+        <span class="rx-badge">Protein Agents</span>
       </a>
-      <h3 class="rx-title"><a href="{{ '/projects/protein-design/' | relative_url }}">Auditing protein-design agents</a></h3>
-      <p class="rx-desc">Six audits of the components a design loop trusts. The scorer compresses the action space 120-fold, a trust gate certifies a scorer that memorized the answers, and the proxy loses to counting mutations.</p>
-      <p class="rx-links"><a href="{{ '/projects/protein-design/' | relative_url }}">project</a> <a href="https://github.com/saanviiyer/PRISM" target="_blank" rel="noopener">code</a> <a href="https://openreview.net/forum?id=GhNJ7TTUyi" target="_blank" rel="noopener">openreview</a></p>
+      <div class="rx-card-body">
+        <h3 class="rx-title"><a href="{{ '/projects/protein-design/' | relative_url }}">Auditing protein-design agents</a></h3>
+        <p class="rx-meta">Oral at IEEE CIBCB 2026 &middot; MoML 2026 &middot; NeurIPS 2026 workshops</p>
+        <p class="rx-desc">Six audits of the components inside a closed-loop protein-design agent: a scorer that compresses the action space 120&times;, a trust gate that certifies memorization, and zero-shot proxies that lose to counting mutations.</p>
+        <div class="rx-card-actions">
+          <a class="rx-cta" href="{{ '/projects/protein-design/' | relative_url }}">Project page &rarr;</a>
+          <div class="rx-pills">
+            <a href="https://github.com/saanviiyer/PRISM" target="_blank" rel="noopener">Code</a>
+          </div>
+        </div>
+      </div>
     </article>
 
-    <article class="rx-item">
+    <article class="rx-item rx-card">
       <a class="rx-thumb" href="{{ '/projects/representations/' | relative_url }}" aria-label="What do learned representations actually do?">
         <img src="{{ '/assets/images/projects/wm/faithful-ring.png' | relative_url }}" alt="Hidden states projected to two components and coloured by true heading: a blackout-trained ring stays clean while an always-observed ring scrambles" loading="lazy">
+        <span class="rx-badge">Representations</span>
       </a>
-      <h3 class="rx-title"><a href="{{ '/projects/representations/' | relative_url }}">What do learned representations actually do?</a></h3>
-      <p class="rx-meta">RoBoWoMo at IEEE IROS 2026 &middot; Robotics World Modeling, NeurReps and DevAI at NeurIPS 2026</p>
-      <p class="rx-desc">Geometry, dynamics and causal computation in recurrent networks. A heading variable emerges only under partial observability, and a coordinate can be decoded while the dynamics act 69 degrees away.</p>
-      <p class="rx-links"><a href="{{ '/projects/representations/' | relative_url }}">project</a> <a href="https://github.com/saanviiyer/used_coordinates" target="_blank" rel="noopener">code</a> <a href="{{ '/writing/apical-dust/' | relative_url }}">writing</a></p>
+      <div class="rx-card-body">
+        <h3 class="rx-title"><a href="{{ '/projects/representations/' | relative_url }}">What do learned representations actually do?</a></h3>
+        <p class="rx-meta">RoBoWoMo at IEEE IROS 2026 &middot; NeurIPS 2026 workshops (RWM, NeurReps, DevAI)</p>
+        <p class="rx-desc">Testing what internal variables in recurrent networks are actually used for: a steerable heading ring that emerges only under partial observability, decoding vs. dynamical use, temporal delay recovery, and continual-learning baselines.</p>
+        <div class="rx-card-actions">
+          <a class="rx-cta" href="{{ '/projects/representations/' | relative_url }}">Project page &rarr;</a>
+          <div class="rx-pills">
+            <a href="https://github.com/saanviiyer/used_coordinates" target="_blank" rel="noopener">Code</a>
+            <a href="{{ '/writing/apical-dust/' | relative_url }}">Writing</a>
+          </div>
+        </div>
+      </div>
     </article>
 
-    <article class="rx-item">
+    <article class="rx-item rx-card">
       <a class="rx-thumb" href="{{ '/projects/evaluations/' | relative_url }}" aria-label="When evaluations become objectives">
         <img src="{{ '/assets/images/wmdp-bio-audit/option-only.png' | relative_url }}" alt="Accuracy of two question-blind rules on WMDP-Bio against the 25 percent chance line: a longest-answer rule at 46.5 percent and a question-blind classifier at 34.6 percent" loading="lazy">
+        <span class="rx-badge">Evaluations</span>
       </a>
-      <h3 class="rx-title"><a href="{{ '/projects/evaluations/' | relative_url }}">When evaluations become objectives</a></h3>
-      <p class="rx-meta">Benchmark integrity, sequence-model transfer, and white-box evaluation &middot; ICML submission in preparation</p>
-      <p class="rx-desc">Whether a measurement survives optimization, selection and shift. A safety benchmark is 46.5% answerable without the question, and six of twelve white-box claims invert once their control is named.</p>
-      <p class="rx-links"><a href="{{ '/projects/evaluations/' | relative_url }}">project</a> <a href="{{ '/writing/interpretability/' | relative_url }}">writing</a></p>
+      <div class="rx-card-body">
+        <h3 class="rx-title"><a href="{{ '/projects/evaluations/' | relative_url }}">When evaluations become objectives</a></h3>
+        <p class="rx-meta">Benchmark integrity, biological sequence transfer, and white-box evaluation</p>
+        <p class="rx-desc">A four-part diagnostic battery for whether measurements hold up under optimization and shift: a safety benchmark 46.5% answerable without the question, genomic-to-protein transfer, and white-box intervention controls.</p>
+        <div class="rx-card-actions">
+          <a class="rx-cta" href="{{ '/projects/evaluations/' | relative_url }}">Project page &rarr;</a>
+          <div class="rx-pills">
+            <a href="{{ '/writing/interpretability/' | relative_url }}">Writing</a>
+            <a href="https://github.com/saanviiyer/biologos" target="_blank" rel="noopener">Code</a>
+          </div>
+        </div>
+      </div>
     </article>
 
   </div>

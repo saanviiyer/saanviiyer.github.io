@@ -28,11 +28,10 @@ layout: default
   <header class="pj-hero" id="top">
     <p class="pj-eyebrow"><a href="{{ '/projects/' | relative_url }}">&larr; all projects</a></p>
     <h1 class="pj-title">{{ page.title }}</h1>
-    {% if page.summary or page.hook %}<p class="pj-summary">{{ page.summary | default: page.hook }}</p>{% endif %}
     <p class="pj-authors">{{ page.authors | default: "Saanvi S. Subramanian" }}{% if page.affiliation %} <span class="pj-affil">{{ page.affiliation }}</span>{% endif %}</p>
     {% if page.venues %}<ul class="pj-venues">{% for v in page.venues %}<li>{{ v }}</li>{% endfor %}</ul>{% endif %}
-    {% if page.links %}<p class="pj-links">{% for l in page.links %}<a href="{{ l.url }}"{% if l.url contains '://' %} target="_blank" rel="noopener"{% endif %}>{{ l.label }}</a>{% endfor %}</p>{% endif %}
-    {% if page.thesis %}<p class="pj-thesis">{{ page.thesis }}</p>{% endif %}
+    {% if page.links %}<p class="pj-links">{% for l in page.links %}<a{% if forloop.first %} class="pj-btn-primary"{% endif %} href="{{ l.url }}"{% if l.url contains '://' %} target="_blank" rel="noopener"{% endif %}>{{ l.label }}</a>{% endfor %}<a class="pj-cite-jump" href="#cite" hidden>BibTeX</a></p>{% endif %}
+    {% if page.summary or page.hook %}<p class="pj-summary">{{ page.summary | default: page.hook }}</p>{% endif %}
   </header>
 
   <article class="research-post">
@@ -42,7 +41,7 @@ layout: default
 
     {% if page.provenance %}
     <section class="pj-prov" id="provenance">
-      <h2 class="pj-prov-h">About the numbers</h2>
+      <h2 class="pj-prov-h">Experimental details</h2>
       {% if page.provenance_note %}<p class="pj-prov-note">{{ page.provenance_note }}</p>{% endif %}
       <dl class="pj-prov-dl">
         {% for p in page.provenance %}
@@ -56,6 +55,35 @@ layout: default
   </article>
 
 </div>
+
+<script>
+/* Show BibTeX jump button in hero if #cite exists, and add Copy button to .bibtex blocks. */
+(function () {
+  var citeEl = document.getElementById('cite');
+  var jump = document.querySelector('.pj-cite-jump');
+  if (citeEl && jump) jump.hidden = false;
+  document.querySelectorAll('.pj .bibtex').forEach(function (box) {
+    var wrap = document.createElement('div');
+    wrap.className = 'bibtex-wrap';
+    box.parentNode.insertBefore(wrap, box);
+    wrap.appendChild(box);
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'bibtex-copy';
+    btn.textContent = 'Copy BibTeX';
+    btn.addEventListener('click', function () {
+      var txt = box.textContent.trim();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(function () {
+          btn.textContent = 'Copied';
+          setTimeout(function () { btn.textContent = 'Copy BibTeX'; }, 1600);
+        });
+      }
+    });
+    wrap.appendChild(btn);
+  });
+})();
+</script>
 
 <script>
 /* Thin reading-progress bar driven by scroll. Additive: if it never runs the

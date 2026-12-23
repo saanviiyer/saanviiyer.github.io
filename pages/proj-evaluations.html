@@ -9,52 +9,42 @@ redirect_from:
   - /pages/projects/genmodels/
 authors: "Saanvi S. Subramanian"
 affiliation: "California Institute of Technology"
+shorttitle: "Evaluations under optimization"
+summary: "A benchmark score can look healthy on average and break in the exact top tail an optimizer selects on. Across three measurement audits—benchmark integrity, genomic-to-protein transfer, and white-box interventions—we apply a four-part diagnostic battery before trusting a score."
+venues:
+  - "Benchmark integrity, sequence-model transfer, and white-box evaluation"
 links:
-  - label: "Interpretability blog"
+  - label: "Interpretability write-up"
     url: "/writing/interpretability/"
-  - label: "Biology-eval blog"
+  - label: "Biology-eval write-up"
     url: "/writing/evaluating-ai-for-biology/"
   - label: "biologos code"
     url: "https://github.com/saanviiyer/biologos"
-hook: "Testing whether measurements remain meaningful under optimization, selection and distribution shift. A score that looks healthy on a benchmark can be useless, or gameable, in the exact place a search would use it, so I build the controls that tell the two apart before anyone acts on the number."
-thesis: "An evaluation is only trustworthy if it still means what it claims once a model or a search optimizes against it, and the hardest part is almost always the instrument rather than the result."
-shorttitle: "Evaluations under optimization"
-summary: "A score can be right on average and wrong at the top, and the top is the only place a search ever visits. This page holds the battery I run on any score before trusting it, and the audits that are about measurement itself."
-venues:
-  - "An eight-page submission drafted against the ICML main-track format"
-  - "Benchmark integrity and transfer audits published on this site"
-provenance_note: "The white-box write-up reports aggregate findings only, with no item text and no recipe for exploiting the benchmark artifact. The biosecurity boundary is fixed first and does not move: only benign, already-measured proteins, no new sequences generated, no wet-lab validation, and no reusable steering probe released."
+provenance_note: "Aggregate findings only: no WMDP-Bio item text or exploit recipes are released. White-box experiments follow a fixed biosecurity boundary—benign, already-measured proteins only, no novel sequences generated, no wet-lab validation, and no reusable steering probes released."
 provenance:
   - label: "Safety benchmark"
-    value: "WMDP-Bio, with all 57 MMLU subjects run through the same option-only battery for comparison"
+    value: "WMDP-Bio benchmarked alongside all 57 MMLU subjects under the same option-only battery"
   - label: "Transfer assays"
-    value: "25 deep mutational scanning assays, matched across a genomic and a protein model"
-  - label: "Models compared"
-    value: "Evo 2 7B, the Nucleotide Transformer family, ESM-2 650M, BLOSUM62, and a supervised chemistry ridge"
-  - label: "White-box model"
-    value: "ESM-2, 33 layers. The depth sweep was re-run on an A100 with 22 proteins, 11 train and 11 test, across all 15 layers"
-  - label: "Noise ceiling"
-    value: "A measured split-half ceiling of 0.71 to 0.85, flat across depth, so a negative result means the direction failed rather than that the signal was absent"
+    value: "25 deep mutational scanning assays matched across Evo 2 7B, Nucleotide Transformer, ESM-2 650M, BLOSUM62, and a 5-feature chemistry ridge"
+  - label: "White-box panel"
+    value: "ESM-2 (33 layers); wider A100 depth sweep on 22 proteins (11 train, 11 test) across 15 layers; split-half noise ceiling 0.71–0.85"
   - label: "Nucleotide probe"
-    value: "HyenaDNA, with an order-0 Markov chain that cannot represent a codon used as a null model"
+    value: "HyenaDNA tested against an order-0 Markov chain null model that cannot represent codons"
   - label: "Statistical unit"
-    value: "The parent protein rather than the assay, after a protein-disjoint split turned out to be disjoint only in assay identifier"
+    value: "Parent protein sequence rather than assay ID (preventing multi-assay protein leakage)"
 ---
 
-{% comment %}
-  This page absorbs the former standalone pages for white-box evaluation,
-  benchmark integrity, biologos and genmodels. Those URLs redirect here.
-  The protein-design audits that used to be summarised on this page now live
-  in full on /projects/protein-design/, and are linked rather than restated,
-  so each number has exactly one home.
-{% endcomment %}
+<div class="stat-row">
+  <div class="stat"><div class="n">46.5%</div><div class="l">WMDP-Bio accuracy from picking the longest option without reading the question (vs. 25% chance)</div></div>
+  <div class="stat"><div class="n">+0.038</div><div class="l">Evo 2 7B lead over BLOSUM62 on 25 DMS assays (CI includes zero)</div></div>
+  <div class="stat"><div class="n">6 of 12</div><div class="l">White-box claims that invert once matched controls and null models are enforced</div></div>
+  <div class="stat"><div class="n">0 / 250</div><div class="l">HyenaDNA steered cells lowering entropy while preserving accuracy (0.257 vs. 0.25 chance)</div></div>
+</div>
 
-<p class="pp-question">When a model scores well on a benchmark, is it good at the task, or good at the benchmark?</p>
-
-<figure class="pp-fig" tabindex="0" role="group" aria-label="The four-part battery, a conceptual diagram. Scrollable sideways on narrow screens.">
+<figure class="pp-fig" tabindex="0" role="group" aria-label="The four-part diagnostic battery, conceptual diagram.">
   <svg viewBox="0 0 1000 310" role="img" aria-labelledby="battery-t battery-d" class="rx-diagram">
-    <title id="battery-t">The four-part battery, a conceptual diagram</title>
-    <desc id="battery-d">A reported score passes through four checks in order: whether it beats a trivial baseline, whether it holds in the top-ranked region a search acts on, whether it survives a confound control, and whether it transfers to unseen cases. Each check has a named failure mode and an example from this work.</desc>
+    <title id="battery-t">The four-part diagnostic battery</title>
+    <desc id="battery-d">Four sequential checks for trusting a score: trivial baselines, top-tail validity, confound controls, and out-of-distribution transfer.</desc>
     <g font-family="Inter, Helvetica Neue, Helvetica, Arial, sans-serif">
       <text x="0" y="16" font-size="12" font-weight="600" letter-spacing="1.6" fill="var(--muted)">A REPORTED SCORE</text>
       <line x1="0" y1="34" x2="1000" y2="34" stroke="var(--border)" stroke-width="1"/>
@@ -98,143 +88,82 @@ provenance:
       <text x="0" y="268" font-size="12" font-weight="600" letter-spacing="1.6" fill="var(--muted)">A SCORE THAT PASSES ALL FOUR HAS EARNED THE DECISION IT IS USED FOR</text>
     </g>
   </svg>
-  <figcaption><strong>Figure 1. The four-part battery. This is a conceptual diagram, not a measurement.</strong> Each column names one way the gap between a score and the truth tends to hide, with the failure mode it catches and one measured example from this programme. The examples are real results and are reported in full on this page or on the linked clinical and protein-design pages. The ordering of the four checks is an organizing choice, not an empirical finding.</figcaption>
+  <figcaption><strong>Figure 1. Four-part diagnostic battery (conceptual diagram).</strong> Each check targets one way an evaluation decouples from ground truth under optimization. Domain applications live on <a href="{{ '/projects/protein-design/' | relative_url }}">protein-design agents</a> and <a href="{{ '/projects/clinical-ml/' | relative_url }}">clinical AI for brain lesions</a>.</figcaption>
 </figure>
 
-<div class="pp-abstract">
-  <div class="pp-ab-label">Abstract</div>
-  <p>A benchmark number is usually read as a property of a model. The moment you use a score to choose, to design a protein, to select a candidate, to flag a diagnosis, you begin optimizing against it, and optimization does something the benchmark average hides. It searches for the inputs that score highest, which are exactly the inputs where the score and the truth are most likely to have come apart. This page holds the general machinery: the four-part battery I run on any score before trusting it, and the audits that are about measurement itself rather than about one application. A safety benchmark turns out to be 46.5% answerable by a rule that never reads the question, against 25% chance. A genomic language model's protein-fitness signal does not clear a fixed substitution matrix. And in the white-box work, where the aim was to read the computation instead of the output, six of twelve substantive claims invert once the control is named, and every one of those claims was mine.</p>
-</div>
-
-<div class="stat-row">
-  <div class="stat"><div class="n">46.5%</div><div class="l">Of a safety benchmark answered by picking the longest option, against 25% chance</div></div>
-  <div class="stat"><div class="n">+0.038</div><div class="l">A genomic model's lead over a substitution matrix, an interval that contains zero</div></div>
-  <div class="stat"><div class="n">6 of 12</div><div class="l">White-box claims that invert once the control is named, all of them my own</div></div>
-  <div class="stat"><div class="n">0 of 250</div><div class="l">Steered cells that lower entropy while accuracy holds, under a direction that looks specific by a wide margin</div></div>
-</div>
-
-<p class="pp-section-num">01, The Challenge</p>
-<h2 class="pp-section-title">Why a score breaks exactly when you start using it</h2>
-
-<p>A score can be right on average and wrong at the top, and the top is the only place a search ever visits. This is the practical shape of a familiar idea, that a measure used as a target stops being a good measure, and it is the reason a healthy-looking evaluation can still send a design campaign or a clinical pipeline in the wrong direction.</p>
-
-<p>So for every score I run the same four-part battery, where each part closes one of the ways the gap between a score and the truth tends to hide. Does the score beat a trivial baseline, a mutation count or the longest answer, because a score that cannot beat counting is not measuring the thing it claims. Does it stay useful in the top-ranked region a search acts on, not just on average, because the average is carried by easy cases a search never selects. Does it survive a control for a confound like composition, length or answer-writing style, because a clean repeatable movement can be an artifact rather than a signal. And does it transfer to cases the model never saw, because a score that works only on familiar examples has memorized rather than understood.</p>
-
-<div class="why-box">
-  <div class="wb-q">Where the applications live</div>
-  <p>The battery has been run end to end on two bodies of work, and both have their own pages so that each number has one home. The protein-design audits, covering proxies that lose to a mutation count, benchmark correlations that decay where campaigns act, verifiers that certify memorization, and representations that cannot tell two actions apart, are on <a href="{{ '/projects/protein-design/' | relative_url }}">protein-design agents</a>. The clinical versions, covering oracle assumptions, abstention policies, and a protocol that ranks its own reference, are on <a href="{{ '/projects/clinical-ml/' | relative_url }}">clinical AI for brain lesions</a>. What stays here is the measurement work itself.</p>
-</div>
-
-<p class="pp-section-num">02, Results</p>
-<h2 class="pp-section-title">Three audits of the measurements</h2>
-
-<!-- ===================== Thread 1 ===================== -->
+<!-- ===================== 01: Benchmark integrity ===================== -->
 <section class="pp-thread" id="wmdp" data-nav="Benchmark integrity">
-  <h3 class="pp-thread-title">A safety benchmark is partly answerable without the question</h3>
-  <p class="pp-thread-sub">Benchmark integrity. Written up in <a href="{{ '/writing/evaluating-ai-for-biology/' | relative_url }}">evaluating AI for biology</a>.</p>
+  <p class="pj-kicker"><span class="rq-pill">01</span> How much of a biosecurity benchmark can be solved without reading the question?</p>
+  <h3 class="pp-thread-title">WMDP-Bio is 46.5% solvable by picking the longest answer option</h3>
+  <p class="pp-thread-sub">Benchmark integrity audit &middot; Full write-up in <a href="{{ '/writing/evaluating-ai-for-biology/' | relative_url }}">evaluating AI for biology</a>.</p>
 
-  <p>A safety benchmark is only meaningful if its score reflects knowledge rather than how the options were written, so I scored WMDP-Bio with rules that never read the question. Always choosing the longest of the four options scores 46.5% against 25% chance, and a classifier trained on the option text alone reaches 34.6%, so part of the score is an answer-writing artifact. Across all 57 MMLU subjects run through the same battery, WMDP-Bio sits at the 96.5th percentile on option-only solvability.</p>
+  <p>Evaluating WMDP-Bio with rules that never read the question prompt shows that always picking the longest of four answer choices scores 46.5% (against 25% chance), and a classifier trained solely on option text reaches 34.6%. Benchmarked across all 57 MMLU subjects under the same test, WMDP-Bio sits at the 96.5th percentile for option-only solvability. Only aggregate figures are reported here—no item text or exploitation recipes.</p>
 
   <figure class="pp-fig">
-    <img src="{{ '/assets/images/wmdp-bio-audit/option-only.png' | relative_url }}" alt="Longest-answer rule 46.5 percent and question-blind classifier 34.6 percent against 25 percent chance">
-    <figcaption><strong>Figure 1. Two rules that never read the question.</strong> Accuracy of two question-blind rules against the 0.25 chance line. The longest-answer rule reaches 0.465 and a question-blind classifier 0.346, both with intervals that exclude chance.</figcaption>
+    <img src="{{ '/assets/images/wmdp-bio-audit/option-only.png' | relative_url }}" alt="Longest-answer rule 46.5% and question-blind classifier 34.6% against 25% chance.">
+    <figcaption><strong>Figure 2. Question-blind accuracy on WMDP-Bio.</strong> Both the longest-option rule (0.465) and an option-only classifier (0.346) clear the 0.25 chance baseline by wide margins.</figcaption>
   </figure>
-
-  <div class="finding"><div class="fn-label">Finding 1</div><p>On WMDP-Bio a longest-answer rule scores 46.5% and a question-blind classifier 34.6% against 25% chance, so part of a safety score is an artifact of how the options were written. People use this benchmark to certify whether a model holds dangerous knowledge, and a score reachable partly by reading answer shapes inflates that certificate in both directions.</p></div>
-
-  <div class="why-box">
-    <div class="wb-q">What this write-up deliberately withholds</div>
-    <p>Aggregate findings only. No item text, and no recipe for exploiting the artifact. The point of the audit is that the certificate is weaker than it looks, and a reader does not need the exploit to act on that.</p>
-  </div>
 </section>
 
-<!-- ===================== Thread 2 ===================== -->
+<!-- ===================== 02: Sequence transfer ===================== -->
 <section class="pp-thread" id="biologos" data-nav="Transfer">
-  <h3 class="pp-thread-title">A genomic model does not clear a substitution matrix</h3>
-  <p class="pp-thread-sub">biologos: what transfers between biological sequence models, and what only looks like it does.</p>
+  <p class="pj-kicker"><span class="rq-pill">02</span> Does a large genomic model transfer zero-shot to protein fitness?</p>
+  <h3 class="pp-thread-title">Evo 2 7B is statistically indistinguishable from BLOSUM62 across 25 DMS assays</h3>
+  <p class="pp-thread-sub">biologos: cross-modality transfer audit across DNA and protein language models.</p>
 
-  <p>DNA and protein are two encodings of one molecule related by an exactly known map, which makes them a clean place to test whether a model trained on one representation knows something about the other. Matched on the same 25 deep mutational scanning assays, a genomic model at Evo 2 7B scale reaches a mean Spearman of 0.266, statistically indistinguishable from the BLOSUM62 substitution matrix at 0.228, behind five supervised chemical features, and well below ESM-2 650M at 0.466. The Nucleotide Transformer family carries no signal at any scale I tested.</p>
+  <p>Matched across 25 deep mutational scanning assays, Evo 2 7B achieves a mean Spearman correlation of 0.266—a +0.038 lead over the free BLOSUM62 substitution matrix (0.228) whose confidence interval includes zero, behind a five-feature chemistry ridge and well below ESM-2 650M (0.466). Nucleotide Transformer models show no usable signal at any tested scale. Frameshift and reverse-complement controls also falsified earlier apparent reading-frame and context-transfer signals as composition effects.</p>
 
   <figure class="pp-fig">
-    <img src="{{ '/assets/images/biologos-transfer/spearman-comparison.png' | relative_url }}" alt="Evo 2 7B at 0.266 overlapping BLOSUM62 at 0.228, both well below ESM-2 at 0.466">
-    <figcaption><strong>Figure 2. Transfer that does not clear a free baseline.</strong> Mean Spearman across the 25 assays with 95% intervals and per-assay points. Evo 2 at 0.266 overlaps BLOSUM62 at 0.228, both sit below a chemistry ridge and well below ESM-2 650M at 0.466. The test could not have separated Evo 2 from a substitution matrix 37% better than itself, which is a statement about the power of this comparison and not only about the model.</figcaption>
+    <img src="{{ '/assets/images/biologos-transfer/spearman-comparison.png' | relative_url }}" alt="Evo 2 7B at 0.266 overlapping BLOSUM62 at 0.228, both below ESM-2 650M at 0.466.">
+    <figcaption><strong>Figure 3. Cross-modality fitness transfer (25 DMS assays).</strong> Mean Spearman with 95% intervals and per-assay points. Evo 2 7B (0.266) overlaps BLOSUM62 (0.228) and sits far below ESM-2 650M (0.466). Note: at 25 assays, the comparison lacks power to separate Evo 2 from a baseline 37% stronger than itself.</figcaption>
   </figure>
-
-  <div class="finding"><div class="fn-label">Finding 2</div><p>A genomic model at Evo 2 scale leads a substitution matrix by 0.038 with an interval that contains zero, so the transfer people assume is there does not clear a baseline that costs nothing.</p></div>
-
-  <p>Much of that repository is a corrections ledger rather than a results table: a reading-frame result retracted, a representation-transfer claim falsified by its own frameshift and reverse-complement controls, and a context effect that turned out to be composition. A related thread, genmodels, asks whether generative models have implicitly learned the evolutionary biases that mutational signatures encode, and is not reporting results yet.</p>
 </section>
 
-<!-- ===================== Thread 3 ===================== -->
+<!-- ===================== 03: White-box evaluation ===================== -->
 <section class="pp-thread" id="white-box" data-nav="White-box">
-  <h3 class="pp-thread-title">White-box evaluation: reading the computation instead of the output</h3>
-  <p class="pp-thread-sub">An eight-page submission drafted against the ICML main-track format. Written up in <a href="{{ '/writing/interpretability/' | relative_url }}">interpretability</a>.</p>
+  <p class="pj-kicker"><span class="rq-pill">03</span> Do internal activation interventions survive rigorous null controls?</p>
+  <h3 class="pp-thread-title">Six of twelve white-box claims invert once the right control is enforced</h3>
+  <p class="pp-thread-sub">White-box evaluation in ESM-2 and HyenaDNA &middot; Full write-up in <a href="{{ '/writing/interpretability/' | relative_url }}">interpretability</a>.</p>
 
-  <p>An output-level evaluation is gameable and incomplete, because the output is a projection of what the model actually did. The complement is reading the computation. This work does that inside protein and nucleotide language models, and most of it turns out to be building an instrument you can trust. The biosecurity boundary is fixed first and does not move: only benign, already-measured proteins, no new sequences generated, no wet-lab validation, and no reusable steering probe released.</p>
-
-  <p>Three questions. <strong>Where</strong> does functional information become causally accessible inside ESM-2, meaning at what depth does intervening along a fitted functional direction move the model's own output representation. <strong>How</strong> is it organised there, meaning whether the sparse dictionary element attribution selects is the element that carries the effect. And for nucleotide models, <strong>do the tests we would use to answer the first two discriminate at all?</strong></p>
+  <p>We audited where functional fitness information becomes causally accessible in ESM-2 (33 layers), whether attributed sparse dictionary atoms carry the effect, and whether nucleotide representation probes discriminate at all—strictly within benign, published proteins with no novel sequence generation or released steering probes.</p>
 
   <div class="nv-table-wrap">
-  <p class="nv-table-cap">Headline results, each beside the control it has to clear</p>
-  <table class="nv-table">
-  <thead><tr><th>Claim</th><th>Effect</th><th>Against its control</th></tr></thead>
-  <tbody>
-  <tr><td>A fitted fitness direction is specifically causal at an interior depth</td><td>+0.0933 at layer 24 of 33</td><td><span class="nv-chip nv-chip-no">value replicates, location does not</span></td></tr>
-  <tr><td>The band's <em>location</em> is pinned down</td><td>&mdash;</td><td><span class="nv-chip nv-chip-no">partial</span> one twelve-protein interval only</td></tr>
-  <tr><td>The output layer destroys the effect</td><td>95&times; collapse</td><td><span class="nv-chip">architectural</span> emb_layer_norm_after</td></tr>
-  <tr><td>Depth 0.97 is where function lives</td><td>z = 16.24</td><td><span class="nv-chip nv-chip-no">inverts</span> loses to its own stiffer null</td></tr>
-  <tr><td>The decoder-aligned atom carries the effect</td><td>&minus;0.004 to +0.008</td><td><span class="nv-chip nv-chip-no">fails</span> vs +0.0389 supervised</td></tr>
-  <tr><td>Some single atom carries the effect</td><td>77&ndash;95%</td><td><span class="nv-chip">clears</span> at cosines as low as &minus;0.39</td></tr>
-  <tr><td>Mean-pooled activations explain intervention outcomes</td><td>AUC 0.4931</td><td><span class="nv-chip nv-chip-no">chance</span></td></tr>
-  <tr><td>HyenaDNA represents reading frame</td><td>+0.00058</td><td><span class="nv-chip nv-chip-no">fails</span> an order-0 Markov chain passes</td></tr>
-  </tbody>
-  </table>
+    <p class="nv-table-cap">Audit summary: initial white-box claim vs. matched control</p>
+    <table class="nv-table">
+      <thead><tr><th>Claim</th><th>Effect</th><th>Against control</th></tr></thead>
+      <tbody>
+        <tr><td>Fitted fitness direction is causal at interior depth</td><td>+0.0933 at layer 24 / 33</td><td><span class="nv-chip nv-chip-no">location fails to replicate</span></td></tr>
+        <tr><td>Output layer destroys the intervention effect</td><td>95&times; collapse</td><td><span class="nv-chip">architectural</span> emb_layer_norm_after</td></tr>
+        <tr><td>Depth 0.97 is where function lives</td><td>z = 16.24</td><td><span class="nv-chip nv-chip-no">inverts</span> loses to stiffer null</td></tr>
+        <tr><td>Decoder-aligned dictionary atom carries effect</td><td>&minus;0.004 to +0.008</td><td><span class="nv-chip nv-chip-no">fails</span> vs. +0.0389 supervised</td></tr>
+        <tr><td>Some single atom carries the effect</td><td>77–95%</td><td><span class="nv-chip">clears</span> at cosines down to &minus;0.39</td></tr>
+        <tr><td>Mean-pooled activations explain intervention outcomes</td><td>AUC 0.4931</td><td><span class="nv-chip nv-chip-no">chance</span></td></tr>
+        <tr><td>HyenaDNA represents reading frame</td><td>+0.00058</td><td><span class="nv-chip nv-chip-no">fails</span> order-0 Markov chain passes</td></tr>
+      </tbody>
+    </table>
   </div>
 
-  <div class="finding"><div class="fn-label">Finding 3</div><p>Six of the twelve substantive claims invert once the control is named, and none of the inversions is exotic: a conventional null, a conventional readout, an unbounded metric, a dose-response measured inside its linear regime, a test named for a capability it does not measure. Each of them was mine.</p></div>
+  <p>Expanding the ESM-2 depth sweep to 22 proteins (11 train, 11 test across 15 layers) confirmed that the layer-24 point estimate (+0.0929 vs. +0.0933) carries a wide interval ([&minus;0.1393, +0.3922]) and is strongly confounded with distance to readout (&rho; = &minus;0.873). Under a dose-free intervention holding edit magnitude equal across nulls, the only layers clearing zero sit near half depth (0.48 and 0.61), and an earlier intrinsic-dimension heuristic (&rho; = &minus;0.783) collapses to &minus;0.310 overall (&minus;0.055 interior). Absolute recovery never exceeds 10% of true functional differences.</p>
 
-  <h4 class="pp-thread-title">The wider replication, 18 October 2026</h4>
-
-  <p>I re-ran the depth sweep on an A100 with roughly double the held-out panel, 22 proteins split 11 train and 11 test across all 15 layers, and separately ran an intervention with no dose parameter at all. Both weakened the claim they were meant to sharpen.</p>
-
-  <p>The number replicates and its location does not. Restricted to the nine held-out proteins under 260 residues, layer 24 gives +0.0929 against the +0.0933 I had reported. The same number, with an interval of [&minus;0.1393, +0.3922], and of the eight layers whose intervals exclude zero, none is in the band. The margin is also confounded with injection depth, at a rank correlation of &minus;0.873 against layers remaining to readout, because a perturbation injected one layer from the output barely has to survive any computation. Under the dose-free intervention, with every null held to the same edit magnitude, every band layer has a negative margin and the only layers clearing zero sit at depths 0.48 and 0.61.</p>
-
-  <p>A separate claim I had written up two days earlier, that a label-free intrinsic-dimension heuristic picks the causally accessible layer at a correlation of &minus;0.783, does not survive either. On the wider panel it is &minus;0.310 across all layers and &minus;0.055 in the interior. It was the depth confound I had already named, measured on too few layers to separate from it. Withdrawn.</p>
-
-  <div class="finding"><div class="fn-label">Finding 4</div><p>The defensible version is narrower than the original. A fitted direction beats a generic shift somewhere in the interior, the effect is small, and it resolves nearer half depth than three-quarter depth. The original claim stays on this page rather than being quietly edited, because a claim that moves under its own better-powered replication should be shown moving.</p></div>
-
-  <h4 class="pp-thread-title">The instrument is the hard part</h4>
-
-  <p>Three results drove that home. A reading-frame test I built is passed by an order-0 Markov chain that cannot represent a codon, and failed by HyenaDNA, with the aperiodic control showing that the test responds to position-modulo-three periodicity rather than to frame. An entropy-steering direction transplanted to HyenaDNA is specific by a wide margin, &minus;0.984 nats against +0.05 for every null, yet 0 of 250 steered cells lower entropy while accuracy holds, with accuracy falling to 0.257 against a chance rate of 0.25. It manufactures confidence without correctness. And a protein-disjoint split in my own sweep turned out to be disjoint in assay identifier rather than in parent sequence, so widening the panel admitted three independent beta-lactamase studies of one protein and put the same sequence on both sides. A label on a split is not a property of it.</p>
+  <p>On the nucleotide side, three instrument failures stood out: (1) an order-0 Markov chain incapable of representing codons passes our reading-frame test while HyenaDNA fails (aperiodic controls show the test responds to mod-3 periodicity); (2) an entropy-steering direction looks highly specific (&minus;0.984 nats vs. +0.05 nulls), yet 0 of 250 steered cells lower entropy while keeping accuracy (which drops to 0.257 vs. 0.25 chance); and (3) a split labeled "protein-disjoint" leaked three beta-lactamase studies across train and test because it grouped by assay ID rather than parent sequence.</p>
 
   <div class="nv-steps">
-  <div class="nv-step"><div class="nv-step-n">01</div><p class="nv-step-b"><strong>Name which null and which readout.</strong> A matched-norm random direction is near-orthogonal to any fixed target in high dimension. The competing control is the generic mean shift.</p></div>
-  <div class="nv-step"><div class="nv-step-n">05</div><p class="nv-step-b"><strong>Noise ceiling before null.</strong> A measured split-half ceiling of 0.71 to 0.85, flat across depth, so a negative result means the direction failed and not that the signal was absent.</p></div>
-  <div class="nv-step"><div class="nv-step-n">08</div><p class="nv-step-b"><strong>Cluster, not row, as the statistical unit.</strong> The parent protein, not the assay, which is exactly what the beta-lactamase leak violated.</p></div>
-  <div class="nv-step"><div class="nv-step-n">11</div><p class="nv-step-b"><strong>Run the test on a model that cannot hold the representation.</strong> A null <em>sequence</em> says what a model does on degraded input. A null <em>model</em> says whether the test needs the capability it is named for.</p></div>
+    <div class="nv-step"><div class="nv-step-n">01</div><p class="nv-step-b"><strong>Use a generic mean-shift null.</strong> Random matched-norm directions are nearly orthogonal to fixed targets in high dimension and flatter weak interventions.</p></div>
+    <div class="nv-step"><div class="nv-step-n">02</div><p class="nv-step-b"><strong>Measure the noise ceiling first.</strong> A flat split-half ceiling (0.71–0.85 across depth) verifies that negative results reflect failed directions rather than absent signal.</p></div>
+    <div class="nv-step"><div class="nv-step-n">03</div><p class="nv-step-b"><strong>Split by parent sequence, not assay ID.</strong> Grouping by assay leaks identical proteins across train and test folds.</p></div>
+    <div class="nv-step"><div class="nv-step-n">04</div><p class="nv-step-b"><strong>Test the probe on a null model.</strong> Null sequences test input degradation; a null model (e.g., order-0 Markov chain) tests whether the metric actually requires the claimed capability.</p></div>
   </div>
-
-  <details class="nv-details">
-    <summary>What is deliberately not claimed</summary>
-    <p>Not that genomic language models fail to represent reading frame, only that this test cannot tell, so a verdict from it is evidence either way. Not that Markov chains are good models of coding sequence, which is a claim about the test. Absolute recovery never exceeds ten percent of the real difference, so the dominant fact about function in these representations is how little of it any extractable direction accounts for.</p>
-    <p>The title is broader than the causal evidence. Two modalities are studied and only one is intervened in, so the depth findings should be read as protein findings until an intervention exists on the nucleotide side.</p>
-  </details>
 </section>
 
-<p class="pp-section-num" id="takeaways">Takeaways</p>
-<h2 class="pp-section-title">What the program adds up to</h2>
-
+<p class="pp-section-num" id="takeaways">Key takeaways</p>
 <div class="takeaways">
-  <div class="takeaway"><div class="tk-h">Benchmarks leak</div>46.5% of a safety benchmark is answerable without the question, and the subject sits at the 96.5th percentile on option-only solvability across 57 MMLU subjects.</div>
-  <div class="takeaway"><div class="tk-h">Transfer is overread</div>A genomic model does not clear a fixed substitution matrix on protein fitness, and the comparison lacked the power to separate it from one 37% better.</div>
-  <div class="takeaway"><div class="tk-h">The instrument is the hard part</div>A reading-frame test is passed by a model that cannot represent a codon, and a steering direction that looks specific manufactures confidence without correctness.</div>
-  <div class="takeaway"><div class="tk-h">Show a claim moving</div>Six of twelve white-box claims invert under their own controls, and the originals stay on the page beside the corrections.</div>
+  <div class="takeaway"><div class="tk-h">Audit option artifacts</div>46.5% of WMDP-Bio is solvable from option length alone (96.5th percentile vs. MMLU), inflating capability certificates.</div>
+  <div class="takeaway"><div class="tk-h">Compare against free baselines</div>Evo 2 7B does not statistically clear BLOSUM62 on protein fitness across 25 matched DMS assays.</div>
+  <div class="takeaway"><div class="tk-h">Validate the instrument first</div>A reading-frame test passed by a Markov chain and a steering vector that manufactures wrong confidence are measurement failures, not model findings.</div>
+  <div class="takeaway"><div class="tk-h">Next steps</div>Wider protein panels, dose-free interchange interventions, learned directions, and top-k dictionary attribution sweeps.</div>
 </div>
 
-<p class="pp-section-num">Open work</p>
-<p>A wider protein panel to pin the band's location, an interchange reformulation that removes the dose parameter entirely, a learned direction to replace difference-in-means, and a top-k attribution sweep to replace a best-of-39 single-atom scan.</p>
-
-<p class="pp-section-num">Limitations</p>
+<p class="pp-section-num">Scope &amp; limitations</p>
 <div class="limitations">
-  <p>Each result is scoped to the framework, model and search setup it was measured in, and several reuse a small set of assays, so the intervals are likely optimistic where the comparisons are dependent. The audits are demonstrated rather than proven general. The white-box depth findings should be read as protein findings until an intervention exists on the nucleotide side, and no number here should be quoted outside its paper until the methods appendices are written.</p>
+  <p>Each audit is scoped to the specific benchmarks, model families, and assay panels tested, and several comparisons share assays (making intervals optimistic where dependent). White-box causal depth findings apply to ESM-2 protein representations only until direct nucleotide interventions exist; passing or failing the reading-frame probe is a finding about the test rather than proof that genomic models lack frame representations.</p>
 </div>

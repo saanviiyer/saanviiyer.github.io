@@ -12,118 +12,76 @@ redirect_from:
   - /pages/projects/reward-learning/
 authors: "Saanvi S. Subramanian"
 affiliation: "California Institute of Technology"
+shorttitle: "Learned representations"
+summary: "A linear probe can decode a variable from a hidden state even when the network's dynamics never use it. Across four studies on world models, temporal encoding, and continual learning, we separate decodable structure from causal mechanism."
+venues:
+  - "Lightning talk & poster, RoBoWoMo at IEEE IROS 2026"
+  - "Robotics World Modeling, NeurReps (DELAYBENCH), and DevAI at NeurIPS 2026"
 links:
-  - label: "NeurReps poster"
+  - label: "NeurReps poster (PDF)"
     url: "/assets/pdfs/delaybench-neurreps-poster.pdf"
   - label: "Heading code"
     url: "https://github.com/saanviiyer/used_coordinates"
   - label: "Continual-learning code"
     url: "https://github.com/saanviiyer/engram"
-  - label: "Blog"
+  - label: "Apical dust write-up"
     url: "/writing/apical-dust/"
-hook: "Geometry, dynamics, and causal computation in recurrent networks. A probe can read a variable out of a network's state while the network's own dynamics act on something else, so across four studies I test what an internal variable is used for rather than what can be decoded from it."
-thesis: "Decodability is where a representational claim starts, not where it ends. The same gap shows up as heading you can read but not steer, timing you can predict but not recover, and retention that tracks learning accuracy rather than the mechanism credited for it."
-shorttitle: "Learned representations"
-summary: "A probe can read a variable out of a network's state while the network's own dynamics act on something else. Across four studies I test what an internal variable is used for, rather than what can be decoded from it."
-venues:
-  - "Lightning talk and poster, RoBoWoMo at IEEE IROS 2026"
-  - "Robotics World Modeling at NeurIPS 2026"
-  - "NeurReps 2026 extended abstract, non-archival: DELAYBENCH"
-  - "DevAI at NeurIPS 2026"
-provenance_note: "Numbers are carried from the papers and analyses they were verified in. Two figures on this page are interactive schematics of a mechanism rather than plots of measured per-step values, and each says so in its own caption."
+provenance_note: "Numbers match the corresponding papers and analyses. Two interactive figures below are live mechanism schematics rather than plots of per-step empirical logs (noted in each caption)."
 provenance:
   - label: "Heading models"
-    value: "36 action-conditioned world models trained on egocentric range observations from a simulated planar robot, with no pose information in the input or the loss"
-  - label: "Heading readout"
-    value: "Ring-coordinate fidelity during steps where the model must integrate without observations, against a matched shuffled-action null"
+    value: "36 action-conditioned world models on egocentric planar-robot range scans with no pose supervision; ring-coordinate fidelity during observation blackouts vs. shuffled-action nulls"
   - label: "Coordinates study"
-    value: "The same architecture on three two-joint arms, 16x32 synthetic RGB, small convolutional GRUs, with dynamics, action space, image size, sensor noise, training budget and estimator held fixed"
-  - label: "DELAYBENCH stimuli"
-    value: "480 eight-token sentences per run, four synthetic response channels at planted delays of 0, 1, 2 and 2 tokens, Gaussian noise at sigma 0.15"
-  - label: "DELAYBENCH readout"
-    value: "A 48-unit GRU with 24-dimensional embeddings, ridge readouts at lambda 10, candidate delays 0 to 3, sentence-level 75/25 splits across 12 seeds"
+    value: "Convolutional GRUs on three 2-joint arms (16x32 synthetic RGB) with dynamics, action space, image size, sensor noise, budget, and estimator held fixed"
+  - label: "DELAYBENCH"
+    value: "480 8-token sentences/run, 4 synthetic channels at planted delays (0, 1, 2, 2 tokens; Gaussian noise sigma = 0.15); 48-unit GRU, ridge lambda = 10, candidate lags 0–3, 75/25 sentence splits across 12 seeds"
   - label: "Continual learning"
-    value: "Class-incremental Split-CIFAR-10, with backpropagation calibrated across a ladder of weakened settings (R-squared 0.995) and an instrument resolution of 1.09 points in held-out error"
+    value: "Class-incremental Split-CIFAR-10 calibrated across a weakened backprop ladder (R-squared = 0.995; instrument resolution 1.09 pts)"
 ---
 
-{% comment %}
-  This page absorbs the former standalone pages for robot world models, the
-  steerable heading variable, latent coordinates, DELAYBENCH (which lived at
-  /continual-learners/) and engram. Those URLs
-  redirect here. Every number is carried from the page it was verified on.
-{% endcomment %}
-
 <style>
-  .wmx { --pink: #cf4d87; --red: #a8324a; }
-  .wmx .fn-label { background: var(--red); color: #fff; }
-  .wmx .finding { border-left: 3px solid var(--red); }
-  .wmx .why-box { border-left: 3px solid var(--pink); }
-  .wmx .pp-fig figcaption strong { color: var(--red); }
-  .wmx .stat .n { color: var(--red); }
-  .wmx .anim-wrap { width: 100%; aspect-ratio: 16 / 7.4; background: var(--read-card); border: 1px solid var(--read-card-edge); border-radius: 12px; }
+  .wmx .anim-wrap { width: 100%; aspect-ratio: 16 / 7.4; background: var(--paper-deep); border: 1px solid var(--border); border-radius: 8px; }
   .wmx .anim-wrap canvas { width: 100%; height: 100%; display: block; }
   .wmx .anim-controls { display: flex; align-items: center; gap: 14px; margin-top: 10px; font-family: var(--sans); font-size: 0.82rem; color: var(--muted); flex-wrap: wrap; }
-  .wmx .anim-controls button { font-family: var(--sans); font-size: 0.76rem; border: 1px solid var(--pink); color: var(--pink); background: transparent; border-radius: 999px; padding: 4px 15px; cursor: pointer; }
-  .wmx .anim-controls input[type=range] { flex: 1; min-width: 150px; accent-color: var(--red); }
-  .wmx .anim-readout b { color: var(--red); }
-  .wmx .anim-readout b.bad { color: var(--pink); }
-  .wmx .armtab { width: 100%; border-collapse: collapse; margin: 18px 0 6px; font-size: 0.95rem; }
-  .wmx .armtab th, .wmx .armtab td { text-align: left; padding: 9px 12px; border-bottom: 0.5px solid var(--border); }
-  .wmx .armtab th { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--red); }
+  .wmx .anim-controls button { font-family: var(--sans); font-size: 0.78rem; font-weight: 600; border: 1px solid var(--accent); color: var(--accent); background: transparent; border-radius: 999px; padding: 4px 14px; cursor: pointer; }
+  .wmx .anim-controls button:hover { background: var(--accent-soft); }
+  .wmx .anim-controls input[type=range] { flex: 1; min-width: 150px; accent-color: var(--accent); }
+  .wmx .anim-readout b { color: var(--ink); }
+  .wmx .anim-readout b.bad { color: var(--accent); }
+  .wmx .armtab { width: 100%; border-collapse: collapse; margin: 20px 0 8px; font-family: var(--sans); font-size: 0.94rem; }
+  .wmx .armtab th, .wmx .armtab td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--border); }
+  .wmx .armtab th { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
   @media (max-width: 620px) { .wmx .anim-wrap { aspect-ratio: 4 / 3.6; } }
 </style>
 
 <div class="wmx">
 
-<p class="pp-question">A probe reads a variable out of a network's hidden state. Does that mean the network is using it?</p>
+<div class="stat-row">
+  <div class="stat"><div class="n">0.860 vs 0.613</div><div class="l">Blackout ring fidelity: lowest blackout model vs. highest control (0 overlap across 36 models)</div></div>
+  <div class="stat"><div class="n">20&deg; vs 69&deg;</div><div class="l">Heading decodes within 20&deg; while the dynamically used plane sits 69–83&deg; away</div></div>
+  <div class="stat"><div class="n">0.970 / 54.2%</div><div class="l">Near-oracle encoding (r = 0.970) alongside delay recovery barely above guessing 2 (50.0%)</div></div>
+  <div class="stat"><div class="n">+0.21 vs +10.6</div><div class="l">Retention gain at matched learning accuracy: local learning rules vs. explicit replay</div></div>
+</div>
 
 <figure class="pp-fig pj-poster">
   <a href="{{ '/assets/pdfs/delaybench-neurreps-poster.pdf' | relative_url }}" target="_blank" rel="noopener">
-    <img src="{{ '/assets/images/projects/wm/delaybench-neurreps-poster.png' | relative_url }}" alt="The DELAYBENCH poster: a controlled language benchmark where the response-generating features and their delays are known, showing representation controls, temporal encoding across lags, delay identifiability, and the headline pair of 0.970 encoding correlation against 54.2% exact delay recovery.">
+    <img src="{{ '/assets/images/projects/wm/delaybench-neurreps-poster.png' | relative_url }}" alt="The DELAYBENCH poster: a controlled language benchmark where response-generating features and delays are known, showing r = 0.970 encoding correlation against 54.2% exact delay recovery.">
   </a>
-  <figcaption><strong>NeurReps 2026 extended abstract, non-archival.</strong> Can lagged encoding recover ground-truth temporal delays from recurrent representations? The poster states the whole argument of this page in one panel: a trained GRU matches oracle encoding at r = 0.970 and recovers the exact planted delay in only 54.2% of cases, so strong neural predictivity does not guarantee temporal identifiability. <a href="{{ '/assets/pdfs/delaybench-neurreps-poster.pdf' | relative_url }}" target="_blank" rel="noopener">Open the full poster (PDF)</a>. The DELAYBENCH work it reports is the third study below.</figcaption>
+  <figcaption><strong>Figure 1. DELAYBENCH poster (NeurReps 2026).</strong> A trained GRU matches oracle encoding (r = 0.970) while recovering exact planted delays in only 54.2% of channel-seed pairs—illustrating how strong linear decodability diverges from mechanistic identifiability. <a href="{{ '/assets/pdfs/delaybench-neurreps-poster.pdf' | relative_url }}" target="_blank" rel="noopener">Open full poster (PDF)</a>.</figcaption>
 </figure>
 
-<div class="pp-abstract">
-  <div class="pp-ab-label">Abstract</div>
-  <p>Much of representational neuroscience and interpretability reads structure out of a hidden state and treats finding it as the result. Structure is cheap. These four studies hold latent variables and learning claims to a stricter standard, asking in each case whether the property credited for a number is the one producing it. A predictive world model trained on a robot's range sensors builds a heading variable that tracks true heading only under partial observability, where the lowest-fidelity blackout model reaches 0.860 against 0.613 for the best control, and the variable behaves like a causally steerable continuous attractor. A label-free test then separates decoding from dynamical use, finding coordinates that decode to within 20 degrees while the dynamics act 69 to 83 degrees away, and showing that what the observation makes separable, not the actuator count, sets the coordinates a model builds. DELAYBENCH plants a known delay between a stimulus feature and the response it generates, and finds a trained recurrent network predicting those responses at r = 0.970 against an oracle at 0.972 while recovering the planted delay for 54.2% of channel-seed pairs, barely above the 50.0% reached by always guessing 2. And on class-incremental Split-CIFAR-10, once learning accuracy is matched and the baseline is tuned as hard as the rule, the retention advantage of biologically local learning rules stays under a third of a point while replay adds 10.6.</p>
-</div>
-
-<div class="stat-row">
-  <div class="stat"><div class="n">0.860 vs 0.613</div><div class="l">Ring-coordinate fidelity, lowest blackout model against highest control, no overlap across 36 models</div></div>
-  <div class="stat"><div class="n">20&deg; vs 69&deg;</div><div class="l">A coordinate decodes to within 20 degrees while the conjugate plane the dynamics use sits 69 to 83 degrees away</div></div>
-  <div class="stat"><div class="n">0.970 / 54.2%</div><div class="l">Near-oracle encoding alongside delay recovery barely above a constant-guess rule at 50.0%</div></div>
-  <div class="stat"><div class="n">+0.21 vs +10.6</div><div class="l">Retention from locality at matched learning, against retention from replay</div></div>
-</div>
-
-<p class="pp-section-num">01, The Challenge</p>
-<h2 class="pp-section-title">Why an internal variable needs a stricter test than a probe</h2>
-
-<p>A recurrent model trained to predict its next observation must maintain an internal state when the environment is partly hidden, and the interesting question is what that state becomes. If it becomes a clean variable that lines up with something concrete, like which way the agent is facing, you can read it, trust it and steer it. If it stays a tangle, the model can still predict while carrying nothing you can use. Much of the literature reads geometric structure off a hidden state and calls it understanding, but a probe that succeeds tells you the information is present somewhere, and not that the system does anything with it.</p>
-
-<div class="concept-card">
-  <span class="cc-term">decoding versus use</span>
-  <span class="cc-gloss">A variable is decodable if a readout can recover it, and used if the model's own transition dynamics act on it.</span>
-  <p>These come apart in practice, and the difference decides whether a representational claim is about the model or about the probe. The same split reappears in encoding models, where a representation can predict a neural response accurately from a lag that did not generate it.</p>
-</div>
-
-<p class="pp-section-num">02, Results</p>
-<h2 class="pp-section-title">Four studies, one standard</h2>
-
-<p>The first two studies ask what a world model's latent state is for. The third asks the same question of encoding models, where the claim is about timing rather than geometry. The fourth asks it of a learning-rule comparison, where the property credited for a retention score turns out to be learning accuracy.</p>
-
-<!-- ===================== Thread 1 ===================== -->
+<!-- ===================== 01: Heading ===================== -->
 <section class="pp-thread" id="t1" data-nav="Heading">
-  <h3 class="pp-thread-title">A steerable heading variable emerges only under partial observability</h3>
-  <p class="pp-thread-sub">Lightning talk and poster at the RoBoWoMo workshop, IEEE IROS 2026, and a poster at the Robotics World Modeling workshop, NeurIPS 2026.</p>
+  <p class="pj-kicker"><span class="rq-pill">01</span> When does a predictive world model build a genuine internal heading variable?</p>
+  <h3 class="pp-thread-title">A steerable heading attractor emerges only under partial observability</h3>
+  <p class="pp-thread-sub">Lightning talk &amp; poster at RoBoWoMo (IEEE IROS 2026); poster at Robotics World Modeling (NeurIPS 2026).</p>
 
-  <p>I trained 36 action-conditioned world models on egocentric range observations from a planar robot, with no pose information in the input or the loss. Persistent homology finds a ring in the hidden states of nearly every condition, including 7 of 8 always-observed models and 7 of 8 shuffled-action controls that have no way to integrate heading at all. Ring geometry on its own therefore proves nothing, which is the point of running the controls first.</p>
+  <p>We trained 36 action-conditioned world models on egocentric range scans from a planar robot with no pose information in the inputs or loss. Persistent homology detects a topological ring in nearly every condition—including 7 of 8 always-observed models and 7 of 8 shuffled-action controls that cannot integrate heading—showing that ring geometry alone is not evidence of path integration.</p>
 
-  <p>The deciding test is ring-coordinate fidelity during steps where the model must integrate without observations. Withholding observations during training lifts fidelity by 0.421 on average over a matched shuffled-action null, with all 12 paired differences positive and a minimum of 0.293. The lowest-fidelity blackout model reaches 0.860 while the highest-fidelity control reaches 0.613, separating the 36 models with zero overlap.</p>
+  <p>The separating test is ring-coordinate fidelity during observation blackouts. Training with blackouts raises fidelity by +0.421 on average over matched shuffled-action nulls (12/12 positive pairs, minimum +0.293), with zero overlap across all 36 models: the lowest blackout model reaches 0.860 versus 0.613 for the best control. Perturbations off the ring decay back to the manifold while shifts along it persist (0.83 rad of a 1.0 rad rotation retained after 30 dark steps vs. 0.37 for always-on), and rotating the ring plane causally shifts predicted observations (gain 0.897, R&sup2; = 0.998; shuffled-action null also steers at 0.735, so fidelity rather than steering alone separates conditions).</p>
 
   <figure class="pp-fig">
-    <img src="{{ '/assets/images/projects/wm/faithful-ring.png' | relative_url }}" alt="Hidden states of two world models projected to their first two components and coloured by true heading. The blackout-trained model keeps a clean ring whose coordinate tracks heading; the always-observed model's ring is scrambled during a blackout.">
-    <figcaption><strong>Hidden states of two world models, coloured by true heading.</strong> The model trained with observation blackouts keeps a clean ring whose coordinate tracks heading at a fidelity of 0.99. The always-observed model's ring scrambles during a blackout and loses heading fidelity. These two panels are one example model pair, not the aggregate. Across the 36 models the lowest blackout fidelity, 0.860, stays above the highest control, 0.613, with no overlap.</figcaption>
+    <img src="{{ '/assets/images/projects/wm/faithful-ring.png' | relative_url }}" alt="Hidden states of two world models projected to two components and coloured by true heading.">
+    <figcaption><strong>Figure 2. Hidden states colored by true heading (example pair).</strong> During observation blackouts, the blackout-trained model maintains a coherent heading ring (fidelity 0.99), whereas the always-observed control scrambles. Across all 36 models, blackout models (&ge;0.860) and controls (&le;0.613) do not overlap.</figcaption>
   </figure>
 
   <figure class="pp-fig">
@@ -132,126 +90,101 @@ provenance:
       <button id="hr-play" type="button">pause</button>
       <span class="anim-readout" id="hr-status">observing</span>
     </div>
-    <figcaption><strong>Interactive. The ring holds only when the task forces it.</strong> The agent turns steadily and each model carries a ring whose coordinate should track true heading, shown by the outer tick. When observations cut out during a blackout, the model trained under partial observability keeps its coordinate locked to true heading, while the always-observed control's ring scrambles because it never had to integrate. The fidelity shown is a live schematic. Across the 36 models the lowest blackout fidelity, 0.860, stays above the highest control, 0.613.</figcaption>
+    <figcaption><strong>Figure 3 (Interactive schematic). Ring tracking under blackout.</strong> While observing, both models track true heading (outer tick). When observations drop out, the blackout-trained model integrates cleanly while the always-observed control drifts.</figcaption>
   </figure>
-
-  <p>The heading ring behaves like a continuous attractor. Perturbations off the ring decay back to it while shifts along the ring persist, and rotating the ring plane causally shifts the model's predicted observation to match the rotated heading, at a gain of 0.897 with R&sup2; = 0.998. The shuffled-action null also steers, at a gain of 0.735, so the separation between conditions rests on fidelity rather than on steering alone. Reporting that is part of the result.</p>
 
   <figure class="pp-fig">
-    <img src="{{ '/assets/images/projects/wm/faithful-attractor.png' | relative_url }}" alt="Perturbations decay, state returns to the manifold, and the phase offset persists for the blackout-trained model">
-    <figcaption><strong>Figure 1. The continuous-attractor signature.</strong> After a perturbation during a blackout, the off-ring component decays and the state returns to its manifold, while the induced phase offset along the ring persists for the blackout-trained model at 0.83 rad of a 1.0 rad rotation after 30 dark steps, and decays to 0.37 for the always-on model. Decay off the ring with memory along it is what distinguishes an attractor from a geometric coincidence.</figcaption>
+    <img src="{{ '/assets/images/projects/wm/faithful-attractor.png' | relative_url }}" alt="Perturbations off the ring decay while induced phase offsets along the ring persist for blackout-trained models.">
+    <figcaption><strong>Figure 4. Continuous-attractor signature.</strong> Off-manifold perturbations decay back to the ring, while on-ring phase shifts persist across 30 dark steps (0.83 rad retained vs. 0.37 for always-observed).</figcaption>
   </figure>
-
-  <div class="finding"><div class="fn-label">Finding 1</div><p>With no pose supervision, a predictive world model builds a heading variable that tracks true heading only under partial observability, where the lowest blackout model reaches 0.860 against 0.613 for the best control and the 36 models separate with no overlap, and that variable is a causally steerable continuous attractor.</p></div>
 </section>
 
-<!-- ===================== Thread 2 ===================== -->
+<!-- ===================== 02: Decoding vs use ===================== -->
 <section class="pp-thread" id="t2" data-nav="Decoding vs use">
-  <h3 class="pp-thread-title">Decoding and dynamical use are separate properties</h3>
+  <p class="pj-kicker"><span class="rq-pill">02</span> Does decodability tell us which latent coordinates drive transition dynamics?</p>
+  <h3 class="pp-thread-title">Decoding and dynamical use diverge by 69–83&deg;, governed by observation structure</h3>
 
-  <p>A probe can decode a variable from a latent state even when the model's transition dynamics ignore it. To separate the two I built a label-free test using only actions and the frozen model's own predictions, which checks whether rotating the latent state within a candidate plane reproduces the effect of an extra action, judged against a variance-matched null. In the shuffled-action control from the heading study, heading decodes to within 20 to 24 degrees, yet the conjugate plane sits 69 to 83 degrees away. The variable exists only as a decaying trace of the last observation while the dynamics act somewhere else entirely.</p>
+  <p>To test whether a network's transition dynamics actually act on a decodable coordinate, we built a label-free criterion using only actions and the frozen model's predictions: rotating the latent state within a candidate plane is scored by how faithfully it reproduces an action step against a variance-matched null. In shuffled-action controls, heading decodes to within 20–24&deg;, yet the dynamically conjugate plane sits 69–83&deg; away—the decoded variable is a decaying sensory echo rather than a dynamical coordinate.</p>
 
   <figure class="pp-fig">
-    <img src="{{ '/assets/images/projects/latent/criterion.png' | relative_url }}" alt="The label-free criterion: a plane in latent space is rotated and scored by whether the rotation reproduces an action, with decodable-but-unused coordinates separated from the ones the dynamics use.">
-    <figcaption><strong>Figure 2. The criterion separates decoding from use.</strong> A candidate coordinate is a plane in latent space, and rotating the state inside it is scored by how well that rotation reproduces an action in the model's own next-observation predictions, against a variance-matched null. A coordinate the dynamics use clears the null, while one that is only decodable stays inside it.</figcaption>
+    <img src="{{ '/assets/images/projects/latent/criterion.png' | relative_url }}" alt="Label-free criterion separating decodable-but-unused coordinates from coordinates driven by transition dynamics.">
+    <figcaption><strong>Figure 5. Separating decoding from dynamical use.</strong> Rotating a latent state within a candidate plane clears the variance-matched null only when the model's transition operator acts along that plane.</figcaption>
   </figure>
 
-  <p>To test what determines which coordinates a model builds, I trained the same architecture on three two-joint arms that differed only in how the image depended on the joints, holding dynamics, action space, image size, sensor noise, training budget and estimator fixed. Both joint angles decode in every case, and the proximal joint's conjugacy margin is six times larger than the distal joint's.</p>
+  <p>Training the identical convolutional GRU on three 2-joint arms that differ solely in how the rendered image depends on the joints (holding dynamics, actions, noise, and budget fixed) shows that observation separability—not actuator count—determines which coordinates emerge (both angles decode in every arm; proximal conjugacy margin is 6&times; larger than distal):</p>
 
   <table class="armtab">
-    <thead><tr><th>Environment</th><th>What the image depends on</th><th>Coordinates built</th></tr></thead>
+    <thead><tr><th>Environment</th><th>Observation dependence</th><th>Dynamical coordinates built</th></tr></thead>
     <tbody>
-      <tr><td>Serial arm</td><td>q1 and q1+q2, proximal dominant</td><td>One, at <code>(1,0)</code></td></tr>
-      <tr><td>Parity arm</td><td>q1+q2 only</td><td>One, at <code>(1,1)</code></td></tr>
-      <tr><td>Decoupled arm</td><td>q1 and q2 separately</td><td>Two, at <code>(1,0)</code> and <code>(0,1)</code></td></tr>
+      <tr><td>Serial arm</td><td>q1 and q1+q2 (proximal dominant)</td><td>One, along <code>(1,0)</code></td></tr>
+      <tr><td>Parity arm</td><td>q1+q2 only</td><td>One, along <code>(1,1)</code></td></tr>
+      <tr><td>Decoupled arm</td><td>q1 and q2 separately</td><td>Two, along <code>(1,0)</code> and <code>(0,1)</code></td></tr>
     </tbody>
   </table>
-
-  <div class="finding"><div class="fn-label">Finding 2</div><p>Decoding and use come apart. A coordinate can be read from a world model's latent state while its dynamics act on a different one, and the coordinates the dynamics do use are set by what the observation makes separable rather than by the actuator count: a serial arm gives one coordinate, a parity arm one, and a decoupled arm two.</p></div>
 </section>
 
-<!-- ===================== Thread 3 ===================== -->
+<!-- ===================== 03: DELAYBENCH ===================== -->
 <section class="pp-thread" id="t3" data-nav="DELAYBENCH">
-  <h3 class="pp-thread-title">Prediction is not timing: recovering ground-truth delays</h3>
-  <p class="pp-thread-sub">DELAYBENCH, a synthetic language benchmark where both the generating features and their token-scale delays are planted and known.</p>
+  <p class="pj-kicker"><span class="rq-pill">03</span> Does peak lagged encoding recover when a computation happened?</p>
+  <h3 class="pp-thread-title">Near-oracle prediction (r = 0.970) yields near-chance delay recovery (54.2%)</h3>
+  <p class="pp-thread-sub">DELAYBENCH: a synthetic language benchmark with known generating features and planted token delays &middot; NeurReps 2026.</p>
 
-  <p>Neural encoding models test whether artificial network representations can predict biological responses to the same stimuli, and lagged encoding studies often read the best-predicting lag as evidence of when a computation happened. That inference cannot be checked in human data, because the true generating features and delays are unknown. DELAYBENCH samples 480 eight-token sentences per run with a controlled contextual dependency, generates four synthetic response channels from known stimulus vectors at planted delays of 0, 1, 2 and 2 tokens with Gaussian noise at &sigma; = 0.15, then runs ordinary lagged encoding on top. A 48-unit gated recurrent unit learns next-token prediction, and ridge readouts (&lambda; = 10) are fit at candidate delays of 0 to 3 tokens on sentence-level 75/25 splits across 12 seeds.</p>
+  <p>Lagged neural encoding studies often treat the highest-predicting lag as the time a computation occurred—an inference impossible to verify in human data where ground-truth delays are unknown. DELAYBENCH generates 480 eight-token sentences per run with four synthetic response channels at known delays (0, 1, 2, 2 tokens; &sigma; = 0.15) and evaluates ridge readouts (&lambda; = 10, candidate lags 0–3, 12 seeds) on a 48-unit GRU.</p>
 
-  <p>Training helps prediction by a lot. The trained GRU reaches a mean peak held-out correlation of 0.970 &plusmn; 0.001, above the matched untrained GRU at 0.906 &plusmn; 0.004 and trained context-free embeddings at 0.835 &plusmn; 0.002, while the response-shuffled null falls to 0.028 &plusmn; 0.013. Simpler controls stay strongly predictive for an uninteresting reason, since they correlate with the planted features: lexical one-hot reaches 0.836 and position alone reaches 0.645.</p>
+  <p>The trained GRU matches oracle encoding (r = 0.970 &plusmn; 0.001 vs. 0.972 oracle; untrained GRU 0.906; context-free embeddings 0.835; shuffled null 0.028; while correlated controls alone reach 0.836 for lexical one-hot and 0.645 for token position). Yet selecting the peak-encoding lag recovers the exact planted delay in only 54.2% &plusmn; 8.2% of channel-seed pairs (26/48), barely above always guessing 2 (50.0%, 24/48; MAE 0.71 &plusmn; 0.17 tokens)—recovering 12/12 seeds on the semantic channel but only 2/12 on syntax.</p>
 
   <figure class="pp-fig">
     <div class="anim-wrap"><canvas id="db-bars"></canvas></div>
-    <figcaption><strong>Figure 3. What the encoding score separates, and what it does not.</strong> Peak held-out correlation for each representation, mean across 12 seeds. The trained GRU sits a thousandth below the oracle features that generated the responses, and the shuffled null sits near zero, so the encoding score is working. Position alone still reaches 0.645, which is the warning. A feature can predict well simply by correlating with the one that generated the response.</figcaption>
+    <figcaption><strong>Figure 6. Peak held-out encoding correlation (mean across 12 seeds).</strong> Trained GRU sits 0.002 below oracle features, yet simple correlated controls like position alone already reach 0.645.</figcaption>
   </figure>
-
-  <p>Near-oracle prediction does not carry timing with it. Selecting the peak-encoding lag recovers the exact planted delay in 54.2% &plusmn; 8.2% of channel-seed pairs, 26 of 48, against 50.0%, or 24 of 48, for always answering 2. Mean absolute error is 0.71 &plusmn; 0.17 tokens. Recovery also splits sharply by channel: the semantic channel recovers its planted delay in all 12 seeds, and the syntax channel manages 2 of 12.</p>
 
   <figure class="pp-fig">
     <div class="anim-wrap"><canvas id="db-smear"></canvas></div>
     <div class="anim-controls">
       <button id="db-play" type="button">pause</button>
-      <input id="db-slider" type="range" min="35" max="130" value="60" aria-label="How much information the recurrent state carries forward between tokens">
+      <input id="db-slider" type="range" min="35" max="130" value="60" aria-label="Recurrent state persistence">
       <span class="anim-readout">peak lag <b id="db-peak">1</b>, planted delay <b>1</b> <b id="db-verdict">recovered</b></span>
     </div>
-    <figcaption><strong>Interactive. Persistence smears the peak off the planted delay.</strong> A recurrent state carries information forward from one token to the next, so a response generated at one delay is still readable at the next. Slide persistence up and the encoding curve flattens, the correlation with sentence position takes over, and the peak slides to a delay of 2 while the response was generated at 1. The curve illustrates that mechanism and is not a measured per-lag score. The planted delays, the recovery rates and the per-channel split are the measured values.</figcaption>
+    <figcaption><strong>Figure 7 (Interactive schematic). Recurrent persistence smears lag peaks.</strong> As recurrent memory carries features forward across tokens, correlation with sentence position pulls the peak away from the planted delay.</figcaption>
   </figure>
 
-  <div class="finding"><div class="fn-label">Finding 3</div><p>A trained GRU nearly matches oracle encoding performance at r = 0.970 while recovering the true generating delay barely better than a constant guess, 54.2% against 50.0%. Peak encoding measures linear decodability. Delay recovery measures temporal identifiability. They are not the same property.</p></div>
-
-  <div class="why-box">
-    <div class="wb-q">Why this matters for network-to-brain studies</div>
-    <p>Human neural recordings do not come with the ground truth DELAYBENCH has. When lexical identity, sentence position and recurrent persistence all support strong linear readouts, a peak encoding score on its own cannot establish when a computation occurred. Lagged encoding analyses should compare contextual models against simpler correlated features and untrained controls, use held-out sentence-level splits, select lags on separate validation data, and test the pipeline on known-delay simulations before assigning a temporal interpretation to human recordings.</p>
-  </div>
-
-  <div class="limitations">
-    <p><strong>Limitations.</strong> A small synthetic setting with discrete token delays, a controlled eight-token grammar, Gaussian noise, a single recurrent architecture and a narrow delay range. Human recordings add temporal filtering, autocorrelation, subject variability and far richer stimulus structure. Peak lags here are selected on the test set, solely to ask whether the benchmark can recover a delay it already knows.</p>
+  <div class="finding">
+    <div class="fn-label">Key Finding</div>
+    <p>Peak lagged encoding measures linear decodability, not temporal identifiability. Encoding pipelines should be validated against untrained/correlated controls, sentence-level splits, and known-delay simulations before assigning timing to neural data.</p>
   </div>
 </section>
 
-<!-- ===================== Thread 4 ===================== -->
+<!-- ===================== 04: Continual learning ===================== -->
 <section class="pp-thread" id="t4" data-nav="Continual learning">
-  <h3 class="pp-thread-title">Information over time in continual learners</h3>
-  <p class="pp-thread-sub">NeurReps and DevAI at NeurIPS 2026. Written up at length in <a href="{{ '/writing/apical-dust/' | relative_url }}">apical dust</a>.</p>
+  <p class="pj-kicker"><span class="rq-pill">04</span> Do biologically local learning rules genuinely reduce catastrophic forgetting?</p>
+  <h3 class="pp-thread-title">At matched learning accuracy, locality adds &le;0.21 pts while replay adds 10.6</h3>
+  <p class="pp-thread-sub">NeurReps &amp; DevAI at NeurIPS 2026 &middot; Full write-up in <a href="{{ '/writing/apical-dust/' | relative_url }}">apical dust</a>.</p>
 
-  <p>Continued training on new tasks can overwrite earlier capabilities or safety properties, which is catastrophic forgetting with a deployment address. Biologically inspired local learning rules are often reported to forget less than backpropagation, but a rule that learns each new task poorly also has less to forget, so reading a retention score without holding learning accuracy fixed confounds protection of old knowledge with weak learning.</p>
-
-  <p>To make the comparison fair on class-incremental Split-CIFAR-10, I first calibrated backpropagation across a ladder of weakened settings. Backward transfer becomes a near-deterministic function of learning accuracy, R&sup2; = 0.995, which establishes an instrument resolution of 1.09 points in held-out error. I then scored each local rule against backpropagation tuned to exactly the same learning accuracy. Feedback alignment and direct feedback alignment match backpropagation. Predictive coding retains 0.21 points more, 95% CI [+0.11, +0.31], roughly one-fifth of the instrument's own error. An explicit replay buffer adds 10.6 points, about fifty times as much.</p>
+  <p>Local learning rules often appear to forget less than backpropagation simply because they learn each new task less accurately and therefore have less to overwrite. Calibrating backpropagation across a ladder of weakened settings on class-incremental Split-CIFAR-10 shows backward transfer is nearly deterministic in learning accuracy (R&sup2; = 0.995; instrument resolution 1.09 points). Compared at equal learning accuracy, feedback alignment and direct feedback alignment match backpropagation, predictive coding adds +0.21 points (95% CI [+0.11, +0.31], ~1/5 of instrument error), and an explicit replay buffer adds +10.6 points (~50&times; larger).</p>
 
   <figure class="pp-fig">
-    <img src="{{ '/assets/images/engram-continual-learning/locality.png' | relative_url }}" alt="Backward transfer against learning accuracy, local rules on the backpropagation curve and replay above it">
-    <figcaption><strong>Figure 4. Locality leaves the trade-off where backpropagation sets it.</strong> Backward transfer against learning accuracy. The backpropagation ladder traces a curve, the local rules fall on that same curve, and only replay sits above it. Representational geometry differs across the rules while the retention story does not.</figcaption>
+    <img src="{{ '/assets/images/engram-continual-learning/locality.png' | relative_url }}" alt="Backward transfer against learning accuracy showing local rules on the backpropagation curve and replay well above it.">
+    <figcaption><strong>Figure 8. Locality sits on the backpropagation curve.</strong> Backward transfer vs. learning accuracy on Split-CIFAR-10: local learning rules follow the calibrated backprop trade-off, while replay lifts the frontier by +10.6 points.</figcaption>
   </figure>
-
-  <div class="finding"><div class="fn-label">Finding 4</div><p>Once learning accuracy is matched and the baseline is tuned as hard as the rule, the retention advantage of local rules stays under a third of a point while replay adds 10.6. On this protocol retention tracks learning accuracy rather than locality, so any method claiming to protect earlier behavior must be compared at matched learning of the new task.</p></div>
 </section>
 
-{% comment %}
-  The task-space reward-learning thread was removed on request. The DeepMind and
-  Edinburgh bandit work is not described on any project page; the experience
-  entry on /pages/portfolio/ still carries it.
-{% endcomment %}
-
-<p class="pp-section-num" id="takeaways">Takeaways</p>
-<h2 class="pp-section-title">What the studies share</h2>
-
+<p class="pp-section-num" id="takeaways">Key takeaways</p>
 <div class="takeaways">
-  <div class="takeaway"><div class="tk-h">Pressure builds the variable</div>A steerable heading variable appears only when a blackout forces the model to integrate, and ring geometry alone appears in controls that cannot integrate at all.</div>
-  <div class="takeaway"><div class="tk-h">Readable is only the start</div>A probe reads heading to within 20 degrees while the dynamics act 69 degrees away, so decodability begins the test rather than ending it.</div>
-  <div class="takeaway"><div class="tk-h">The observation writes the coordinates</div>Serial, parity and decoupled arms build different coordinates following what the image separates, not how many actuators there are.</div>
-  <div class="takeaway"><div class="tk-h">Prediction is not timing</div>Near-oracle encoding at r = 0.970 coexists with 54.2% delay recovery, barely above a rule that ignores the model.</div>
-  <div class="takeaway"><div class="tk-h">A fair baseline is everything</div>Matched learning erases the local-rule retention edge, and replay, not locality, is what moves retention.</div>
+  <div class="takeaway"><div class="tk-h">Geometry needs functional controls</div>Topological rings appear in controls that cannot integrate; partial observability is what creates a faithful heading attractor.</div>
+  <div class="takeaway"><div class="tk-h">Test use, not just decoding</div>Decodable coordinates can sit 69–83&deg; away from the conjugate planes transition dynamics actually act on.</div>
+  <div class="takeaway"><div class="tk-h">Prediction is not timing</div>Near-oracle encoding (r = 0.970) coexists with near-chance delay recovery (54.2%) when recurrent persistence smears lags.</div>
+  <div class="takeaway"><div class="tk-h">Match learning accuracy</div>Holding new-task learning fixed erases the apparent retention advantage of local rules, leaving replay (+10.6) as the true lever.</div>
 </div>
 
-<p class="pp-section-num">Limitations</p>
+<p class="pp-section-num">Scope &amp; limitations</p>
 <div class="limitations">
-  <p><strong>Limitations across the line.</strong> The heading study uses a simulated planar robot with range sensors, leaving richer sensing and hardware untested. The coordinates study is scoped to 16x32 synthetic RGB, small convolutional GRUs, two degrees of freedom and planar rotations. DELAYBENCH is a deliberately small synthetic benchmark with discrete token delays. The continual-learning result is one protocol, class-incremental Split-CIFAR-10, and the instrument's own resolution is 1.09 points, which is five times the local-rule effect it is used to bound.</p>
+  <p>The heading and coordinate studies use simulated planar robots and 16&times;32 synthetic RGB 2-DOF arms with small convolutional GRUs. DELAYBENCH uses a small synthetic 8-token grammar with discrete delays and test-set peak selection to bound identifiability (human recordings add hemodynamic filtering, autocorrelation, and subject variability). Continual-learning results cover class-incremental Split-CIFAR-10 at an instrument resolution of 1.09 points (5&times; the bounded local-rule effect).</p>
 </div>
 
 <p class="pp-section-num" id="cite">Cite</p>
 <div class="bibtex">@misc{subramanian2026heading,
   author = {Saanvi S. Subramanian},
-  title  = {A Steerable Heading Variable Emerges in Predictive World Models
-            Only Under Partial Observability},
+  title  = {A Steerable Heading Variable Emerges in Predictive World Models Only Under Partial Observability},
   year   = {2026},
   note   = {Preprint}
 }
@@ -264,18 +197,16 @@ provenance:
 }
 
 @misc{subramanian2026delaybench,
-  author = {Subramanian, Saanvi S.},
-  title  = {Can Lagged Encoding Recover Ground-Truth Temporal Delays
-            from Recurrent Representations?},
+  author = {Saanvi S. Subramanian},
+  title  = {Can Lagged Encoding Recover Ground-Truth Temporal Delays from Recurrent Representations?},
   year   = {2026},
-  note   = {DELAYBENCH, a known-delay benchmark for neural encoding models}
+  note   = {DELAYBENCH, NeurReps 2026}
 }</div>
 
 </div>
 
 <script>
-/* Thread 1. The heading ring under blackout, carried over from the robot
-   world-models page unchanged apart from its container class. */
+/* Figure 3: interactive heading ring under blackout. */
 (function(){
   var cv=document.getElementById('hr-ring'); if(!cv||!cv.getContext)return;
   var ctx=cv.getContext('2d'); var DPR=Math.min(2,window.devicePixelRatio||1);
@@ -284,18 +215,18 @@ provenance:
   var status=document.getElementById('hr-status'), btn=document.getElementById('hr-play');
   function resize(){var w=cv.clientWidth,h=cv.clientHeight;cv.width=Math.max(1,w*DPR);cv.height=Math.max(1,h*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);}
   function ring(cx,cy,R,estH,label,isTrained,blackout){
-    var pink=col('--pink','#cf4d87'), red=col('--berry','#a8324a'), mut='#9a9183';
-    ctx.beginPath(); ctx.arc(cx,cy,R,0,7); ctx.strokeStyle=blackout?'#ddd3c4':'#cbbfab'; ctx.lineWidth=2; ctx.stroke();
+    var pink=col('--pink','#cf4d87'), acc=col('--accent','#9c1c8c'), mut=col('--muted','#6a2350');
+    ctx.beginPath(); ctx.arc(cx,cy,R,0,7); ctx.strokeStyle=blackout?'rgba(156,28,140,0.22)':col('--border','rgba(23,9,15,0.18)'); ctx.lineWidth=2; ctx.stroke();
     var ox=cx+Math.cos(trueH)*R, oy=cy+Math.sin(trueH)*R;
     ctx.beginPath(); ctx.moveTo(ox,oy); ctx.lineTo(cx+Math.cos(trueH)*(R+12),cy+Math.sin(trueH)*(R+12)); ctx.strokeStyle=mut; ctx.lineWidth=2; ctx.stroke();
     var ex=cx+Math.cos(estH)*R, ey=cy+Math.sin(estH)*R;
-    ctx.beginPath(); ctx.arc(ex,ey,6.5,0,7); ctx.fillStyle=isTrained?red:pink; ctx.fill();
+    ctx.beginPath(); ctx.arc(ex,ey,6.5,0,7); ctx.fillStyle=isTrained?acc:pink; ctx.fill();
     ctx.fillStyle=mut; ctx.font='11px Inter,system-ui,sans-serif'; ctx.textAlign='center';
     ctx.fillText(label, cx, cy+R+28);
     var fid=(Math.cos(estH-trueH)+1)/2;
-    ctx.fillStyle=isTrained?red:'#8f877a'; ctx.font='600 13px Inter,system-ui,sans-serif';
+    ctx.fillStyle=isTrained?acc:mut; ctx.font='600 13px Inter,system-ui,sans-serif';
     ctx.fillText('fidelity '+fid.toFixed(2), cx, cy-R-16);
-    if(blackout){ ctx.fillStyle='rgba(168,50,74,0.45)'; ctx.font='10px Inter,system-ui,sans-serif'; ctx.fillText('dark', cx, cy+4); }
+    if(blackout){ ctx.fillStyle='rgba(156,28,140,0.5)'; ctx.font='10px Inter,system-ui,sans-serif'; ctx.fillText('dark', cx, cy+4); }
   }
   function draw(){
     var w=cv.clientWidth,h=cv.clientHeight; ctx.clearRect(0,0,w,h);
@@ -315,11 +246,10 @@ provenance:
     draw(); requestAnimationFrame(loop);
   }
   if(btn) btn.addEventListener('click',function(){playing=!playing;btn.textContent=playing?'pause':'play';});
-  window.addEventListener('resize',resize); resize(); loop();
+  window.addEventListener('resize',resize); window.addEventListener('themechange',draw); resize(); loop();
 })();
 
-/* Thread 3, figure 3. Measured peak held-out correlation per representation,
-   drawn as bars that grow once the figure scrolls into view. */
+/* Figure 6: measured peak held-out encoding correlation per representation. */
 (function(){
   var cv=document.getElementById('db-bars'); if(!cv||!cv.getContext)return;
   var ctx=cv.getContext('2d'), DPR=Math.min(2,window.devicePixelRatio||1);
@@ -337,21 +267,21 @@ provenance:
   function resize(){var w=cv.clientWidth,h=cv.clientHeight;cv.width=Math.max(1,w*DPR);cv.height=Math.max(1,h*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);draw();}
   function draw(){
     var w=cv.clientWidth,h=cv.clientHeight; ctx.clearRect(0,0,w,h);
-    var pink=col('--pink','#cf4d87'), red=col('--berry','#a8324a'), mut='#9a9183';
-    var L=118, R=52, T=16, B=30, n=DATA.length;
+    var pink=col('--pink','#cf4d87'), acc=col('--accent','#9c1c8c'), mut=col('--muted','#6a2350');
+    var L=126, R=52, T=16, B=30, n=DATA.length;
     var rowH=(h-T-B)/n, barH=Math.min(22, rowH*0.52);
     ctx.font='11px Inter,system-ui,sans-serif';
     for(var i=0;i<n;i++){
       var d=DATA[i], y=T+rowH*i+rowH/2;
       ctx.fillStyle=mut; ctx.textAlign='right'; ctx.textBaseline='middle';
       ctx.fillText(d.k, L-10, y);
-      ctx.fillStyle='#ece4d6';
+      ctx.fillStyle=col('--border','rgba(23,9,15,0.12)');
       ctx.fillRect(L, y-barH/2, w-L-R, barH);
       var ease=Math.min(1, Math.max(0, t-i*0.07));
       ease=1-Math.pow(1-ease,3);
-      ctx.fillStyle = d.hl===1 ? pink : (d.hl===2 ? red : '#c9bfae');
+      ctx.fillStyle = d.hl===1 ? pink : (d.hl===2 ? acc : '#b8ada0');
       ctx.fillRect(L, y-barH/2, (w-L-R)*d.v*ease, barH);
-      ctx.fillStyle = d.hl ? red : mut; ctx.textAlign='left';
+      ctx.fillStyle = d.hl ? acc : mut; ctx.textAlign='left';
       ctx.fillText(d.v.toFixed(3), L+(w-L-R)*d.v*ease+8, y);
     }
     ctx.fillStyle=mut; ctx.textAlign='center'; ctx.textBaseline='alphabetic';
@@ -362,12 +292,10 @@ provenance:
   if('IntersectionObserver' in window){
     new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting) start(); }); },{threshold:0.25}).observe(cv);
   } else { start(); }
-  window.addEventListener('resize',resize); resize();
+  window.addEventListener('resize',resize); window.addEventListener('themechange',draw); resize();
 })();
 
-/* Thread 3, interactive. Encoding score across candidate lags as recurrent
-   persistence rises. The curve is schematic; the planted delay and the wrong
-   peak it slides to are the ones the syntax channel actually shows. */
+/* Figure 7: interactive encoding smear as recurrent persistence rises. */
 (function(){
   var cv=document.getElementById('db-smear'); if(!cv||!cv.getContext)return;
   var ctx=cv.getContext('2d'), DPR=Math.min(2,window.devicePixelRatio||1);
@@ -388,8 +316,8 @@ provenance:
   function dot(x,y,r,c){ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=c;ctx.fill();}
   function draw(){
     var w=cv.clientWidth,h=cv.clientHeight; ctx.clearRect(0,0,w,h);
-    var pink=col('--pink','#cf4d87'), red=col('--berry','#a8324a'), mut='#9a9183';
-    ctx.strokeStyle='#e4dcce'; ctx.lineWidth=1;
+    var pink=col('--pink','#cf4d87'), acc=col('--accent','#9c1c8c'), mut=col('--muted','#6a2350');
+    ctx.strokeStyle=col('--border','rgba(23,9,15,0.16)'); ctx.lineWidth=1;
     ctx.beginPath(); ctx.moveTo(X(0,w),Y(1.02,h)); ctx.lineTo(X(0,w),Y(0,h)); ctx.lineTo(X(3,w),Y(0,h)); ctx.stroke();
     ctx.fillStyle=mut; ctx.font='11px Inter,system-ui,sans-serif'; ctx.textAlign='center';
     ctx.save(); ctx.translate(16,h/2); ctx.rotate(-Math.PI/2); ctx.fillText('encoding score (held-out r)',0,0); ctx.restore();
@@ -398,21 +326,21 @@ provenance:
     ctx.beginPath(); ctx.moveTo(X(PLANTED,w),Y(1.02,h)); ctx.lineTo(X(PLANTED,w),Y(0,h)); ctx.stroke(); ctx.setLineDash([]);
     ctx.fillStyle=mut; ctx.font='600 11px Inter,system-ui,sans-serif';
     ctx.fillText('planted delay', X(PLANTED,w), Y(1.02,h)-6);
-    ctx.strokeStyle=red; ctx.lineWidth=2.2; ctx.beginPath();
+    ctx.strokeStyle=acc; ctx.lineWidth=2.2; ctx.beginPath();
     for(var d=0;d<=3.001;d+=0.02){ var x=X(d,w), y=Y(score(d),h); if(d<=0)ctx.moveTo(x,y); else ctx.lineTo(x,y); }
     ctx.stroke();
     var best=0, bv=-1;
     LAGS.forEach(function(d){ var v=score(d); if(v>bv+1e-9){bv=v;best=d;} });
     LAGS.forEach(function(d){
       var v=score(d), x=X(d,w), y=Y(v,h);
-      dot(x,y, d===best?6:4, d===best ? (d===PLANTED?red:pink) : '#c9bfae');
+      dot(x,y, d===best?6:4, d===best ? (d===PLANTED?acc:pink) : '#b8ada0');
       ctx.fillStyle=mut; ctx.font='11px Inter,system-ui,sans-serif'; ctx.textAlign='center';
       ctx.fillText(String(d), x, Y(0,h)+16);
       ctx.fillText(v.toFixed(3), x, y-12);
     });
     ctx.textAlign='left'; ctx.font='600 11px Inter,system-ui,sans-serif';
-    ctx.fillStyle = best===PLANTED ? red : pink;
-    ctx.fillText(best===PLANTED ? 'peak on the planted delay' : 'peak on the wrong lag', X(best,w)+10, Y(bv,h)+4);
+    ctx.fillStyle = best===PLANTED ? acc : pink;
+    ctx.fillText(best===PLANTED ? 'peak on planted delay' : 'peak shifted off delay', X(best,w)+10, Y(bv,h)+4);
     if(peakEl) peakEl.textContent=String(best);
     if(vEl){ vEl.textContent = best===PLANTED ? 'recovered' : 'missed'; vEl.className = best===PLANTED ? '' : 'bad'; }
     if(slider && document.activeElement!==slider) slider.value=String(Math.round(s*100));
@@ -420,6 +348,6 @@ provenance:
   function loop(){ if(playing){ s+=0.0035*dir; if(s>=1.30){s=1.30;dir=-1;} if(s<=0.35){s=0.35;dir=1;} } draw(); requestAnimationFrame(loop); }
   if(slider) slider.addEventListener('input',function(){ playing=false; if(btn)btn.textContent='play'; s=slider.value/100; });
   if(btn) btn.addEventListener('click',function(){ playing=!playing; btn.textContent=playing?'pause':'play'; });
-  window.addEventListener('resize',resize); resize(); loop();
+  window.addEventListener('resize',resize); window.addEventListener('themechange',draw); resize(); loop();
 })();
 </script>

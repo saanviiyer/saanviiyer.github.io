@@ -2131,22 +2131,90 @@ ol.nv-refs li b { color: #111; font-weight: 600; }
 }
 .rx-sec:first-of-type { margin-top: 0; border-top: none; padding-top: 0; }
 
-.rx-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 44px; }
+.rx-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
 .rx-item { min-width: 0; display: flex; flex-direction: column; }
+.rx-card {
+  background: var(--read-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.rx-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  box-shadow: 0 12px 28px rgba(23, 9, 15, 0.07);
+}
+:root[data-theme="dark"] .rx-card:hover {
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+}
 .rx-thumb {
-  display: block; width: 100%; aspect-ratio: 16 / 10;
-  background: var(--read-card); border: 1px solid var(--border); border-radius: 10px;
-  overflow: hidden; margin-bottom: 16px;
-  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  position: relative;
+  display: block; width: 100%; aspect-ratio: 16 / 9.5;
+  background: var(--paper-deep);
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
 }
 /* contain, never cover: cropping a plot would cut axes, legends and labels. */
-.rx-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; padding: 12px; }
-.rx-thumb:hover { border-color: var(--accent); box-shadow: 0 8px 24px rgba(23, 9, 15, 0.06); }
-.rx-title { font-family: var(--sans); font-size: 1.3rem; font-weight: 600; letter-spacing: -0.015em; line-height: 1.24; margin: 0 0 8px; }
+.rx-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; padding: 14px; }
+.rx-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  font-family: var(--sans);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  background: var(--nav-bg);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+.rx-card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 20px 22px 22px;
+}
+.rx-title { font-family: var(--sans); font-size: 1.28rem; font-weight: 600; letter-spacing: -0.018em; line-height: 1.24; margin: 0 0 6px; }
 .rx-title a { color: var(--ink); text-decoration: none; transition: color 0.15s ease; }
 .rx-title a:hover { color: var(--accent); }
-.rx-meta { font-family: var(--sans); font-size: 0.82rem; line-height: 1.55; color: var(--muted); margin: 0 0 10px; }
-.rx-desc { font-family: var(--sans); font-size: 0.98rem; line-height: 1.66; color: var(--ink); margin: 0 0 14px; }
+.rx-meta { font-family: var(--sans); font-size: 0.8rem; line-height: 1.5; color: var(--muted); margin: 0 0 10px; }
+.rx-desc { font-family: var(--sans); font-size: 0.95rem; line-height: 1.62; color: var(--ink); margin: 0 0 18px; }
+.rx-card-actions {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--read-card-edge);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.rx-cta {
+  font-family: var(--sans);
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+}
+.rx-cta:hover { text-decoration: underline; text-underline-offset: 3px; }
+.rx-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.rx-pills a {
+  font-family: var(--sans);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--muted);
+  text-decoration: none;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 12px;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+.rx-pills a:hover { border-color: var(--accent); color: var(--accent); }
 .rx-links { font-family: var(--sans); font-size: 0.84rem; font-weight: 500; margin: auto 0 0; display: flex; flex-wrap: wrap; gap: 16px; }
 .rx-links a { color: var(--accent); text-decoration: none; border-bottom: 1px solid transparent; }
 .rx-links a:hover { border-bottom-color: var(--accent); }
@@ -2155,7 +2223,7 @@ ol.nv-refs li b { color: #111; font-weight: 600; }
 }
 
 @media (max-width: 860px) {
-  .rx-grid { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .rx-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .rx-sec { margin-top: 48px; }
 }
 
@@ -2208,44 +2276,54 @@ ol.nv-refs li b { color: #111; font-weight: 600; }
   margin: 0;
 }
 
-/* --- Hero: full-width, clean left-aligned typography + balanced metadata -- */
-.pj-hero { padding: 8px 0 36px; border-bottom: 1px solid var(--border); margin-bottom: 48px; }
-.pj-eyebrow { font-family: var(--sans); font-size: 0.8rem; color: var(--muted); margin: 0 0 22px; }
+/* --- Hero: BioMirage-inspired crisp title, credits, action buttons, and tight lede -- */
+.pj-hero { padding: 4px 0 36px; border-bottom: 1px solid var(--border); margin-bottom: 44px; }
+.pj-eyebrow { font-family: var(--sans); font-size: 0.82rem; color: var(--muted); margin: 0 0 18px; }
 .pj-eyebrow a { color: var(--muted); text-decoration: none; }
 .pj-eyebrow a:hover { color: var(--accent); }
 .pj-title {
-  font-family: var(--sans); font-size: clamp(2.1rem, 4vw, 3.05rem);
+  font-family: var(--sans); font-size: clamp(2.1rem, 4.2vw, 3.1rem);
   font-weight: 700; line-height: 1.08; letter-spacing: -0.03em;
-  color: var(--ink); max-width: 28ch; margin: 0 0 20px;
+  color: var(--ink); max-width: 30ch; margin: 0 0 14px;
 }
-.pj-summary {
-  font-family: var(--sans); font-size: clamp(1.08rem, 1.5vw, 1.22rem); line-height: 1.62;
-  color: var(--ink); max-width: none; margin: 0 0 24px;
-}
-.pj-authors { font-family: var(--sans); font-size: 0.94rem; color: var(--ink); margin: 0 0 4px; }
-.pj-affil { display: block; font-size: 0.86rem; color: var(--muted); line-height: 1.6; margin-top: 4px; max-width: none; }
-.pj-venues { list-style: none; padding: 0; margin: 16px 0 0; display: flex; flex-wrap: wrap; gap: 6px 24px; }
+.pj-authors { font-family: var(--sans); font-size: 1rem; font-weight: 600; color: var(--ink); margin: 0 0 4px; }
+.pj-affil { display: block; font-size: 0.86rem; font-weight: 400; color: var(--muted); line-height: 1.55; margin-top: 3px; max-width: none; }
+.pj-venues { list-style: none; padding: 0; margin: 14px 0 0; display: flex; flex-wrap: wrap; gap: 6px 22px; }
 .pj-venues li {
   font-family: var(--sans); font-size: 0.84rem; color: var(--muted);
-  line-height: 1.6; margin: 0; padding-left: 14px; position: relative;
+  line-height: 1.5; margin: 0; padding-left: 13px; position: relative;
 }
 .pj-venues li::before {
-  content: ""; position: absolute; left: 0; top: 0.62em;
+  content: ""; position: absolute; left: 0; top: 0.56em;
   width: 6px; height: 6px; background: var(--accent); border-radius: 50%;
 }
-.pj-links { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 0; }
+.pj-links { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 0; }
 .pj-links a {
   display: inline-flex; align-items: center;
-  font-family: var(--sans); font-size: 0.84rem; font-weight: 500; color: var(--ink);
-  background: var(--read-card); border: 1px solid var(--border); border-radius: 999px;
+  font-family: var(--sans); font-size: 0.86rem; font-weight: 600; color: var(--ink);
+  background: var(--read-card); border: 1.5px solid var(--border); border-radius: 8px;
   padding: 8px 18px; text-decoration: none;
   transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
 }
 .pj-links a:hover { border-color: var(--accent); color: var(--accent); }
+.pj-links a.pj-btn-primary {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+.pj-links a.pj-btn-primary:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--paper);
+}
+.pj-summary {
+  font-family: var(--sans); font-size: clamp(1.04rem, 1.35vw, 1.15rem); line-height: 1.66;
+  color: var(--muted); max-width: none; margin: 24px 0 0;
+}
 .pj-thesis {
   font-family: var(--sans); font-size: 0.98rem; font-weight: 600; line-height: 1.65;
   color: var(--ink); max-width: none;
-  border-left: 2px solid var(--accent); padding-left: 18px; margin: 26px 0 0;
+  border-left: 2px solid var(--accent); padding-left: 18px; margin: 22px 0 0;
 }
 .pj-corr { display: inline-block; margin-top: 6px; font-size: 0.78rem; color: var(--muted); }
 
@@ -2309,18 +2387,49 @@ ol.nv-refs li b { color: #111; font-weight: 600; }
 }
 .pj .rp-body.pp-body .pp-thread-venue { font-style: normal; }
 
-/* --- Figures run cleanly to the full content width ----------------------- */
-.pj .rp-body.pp-body figure { max-width: var(--pj-wide); margin: 34px 0 38px; }
+/* --- BioMirage-style section kickers & pills ----------------------------- */
+.pj-kicker {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 10px;
+  font-family: var(--sans);
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.rq-pill {
+  display: inline-block;
+  background: var(--accent);
+  color: var(--paper);
+  font-family: var(--sans);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 2px 9px;
+  border-radius: 6px;
+}
+
+/* --- Figures inside crisp BioMirage-style cards -------------------------- */
+.pj .rp-body.pp-body figure {
+  max-width: var(--pj-wide);
+  margin: 28px 0 32px;
+  background: var(--read-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px 16px;
+}
 .pj .rp-body.pp-body figure img,
 .pj .rp-body.pp-body figure canvas,
-.pj .rp-body.pp-body figure svg { width: 100%; height: auto; display: block; border-radius: 8px; }
+.pj .rp-body.pp-body figure svg { width: 100%; height: auto; display: block; border-radius: 6px; }
 .pj .rp-body.pp-body figcaption {
   max-width: none; margin: 14px 0 0; text-align: left;
-  font-family: var(--sans); font-size: 0.84rem; line-height: 1.6; color: var(--muted);
+  font-family: var(--sans); font-size: 0.85rem; line-height: 1.58; color: var(--muted);
 }
 .pj .rp-body.pp-body figcaption strong { color: var(--ink); font-weight: 600; }
 
-/* --- Flat callouts: a rule and space, spanning cleanly across the width -- */
+/* --- BioMirage-style crisp Finding cards & callouts ---------------------- */
 .pj .rp-body.pp-body .pp-abstract,
 .pj .rp-body.pp-body .finding,
 .pj .rp-body.pp-body .why-box,
@@ -2335,42 +2444,46 @@ ol.nv-refs li b { color: #111; font-weight: 600; }
 .pj .rp-body.pp-body .bibtex { max-width: none; margin-left: 0; margin-right: 0; }
 
 .pj .rp-body.pp-body .pp-abstract {
-  background: none; border: none; border-left: 2px solid var(--border);
-  border-radius: 0; padding: 2px 0 2px 22px; margin: 0 0 36px; max-width: var(--pj-read);
+  background: var(--read-card); border: 1px solid var(--border);
+  border-radius: 12px; padding: 20px 24px; margin: 0 0 32px; max-width: var(--pj-read);
 }
 .pj .rp-body.pp-body .pp-ab-label,
 .pj .rp-body.pp-body .fn-label,
 .pj .rp-body.pp-body .cq-label,
 .pj .rp-body.pp-body .wb-q {
-  font-family: var(--sans); font-size: 0.68rem; font-weight: 600;
-  letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted);
-  background: none; padding: 0; margin: 0 0 8px; display: block; border-radius: 0;
+  font-family: var(--sans); font-size: 0.72rem; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+  background: none; padding: 0; margin: 0 0 6px; display: block; border-radius: 0;
 }
 .pj .rp-body.pp-body .finding {
-  background: none; border: none; border-left: 2px solid var(--accent);
-  border-radius: 0; padding: 2px 0 2px 22px; margin: 32px 0;
+  background: var(--read-card);
+  border: 1.5px solid var(--accent);
+  border-radius: 12px;
+  padding: 18px 22px;
+  margin: 26px 0;
 }
 .pj .rp-body.pp-body .finding .fn-label { color: var(--accent); }
-.pj .rp-body.pp-body .finding p { font-size: 1.0625rem; line-height: 1.7; }
+.pj .rp-body.pp-body .finding p { font-size: 1rem; line-height: 1.65; margin: 0; }
 .pj .rp-body.pp-body .why-box {
-  background: none; border: none; border-left: 2px solid var(--border);
-  padding: 2px 0 2px 22px; margin: 32px 0;
+  background: var(--paper-deep); border: 1px solid var(--border); border-radius: 12px;
+  padding: 16px 20px; margin: 24px 0;
 }
+.pj .rp-body.pp-body .why-box p { margin: 0; font-size: 0.96rem; line-height: 1.65; }
 .pj .rp-body.pp-body .limitations {
-  background: none; border: none; border-top: 1px solid var(--border);
-  border-radius: 0; padding: 16px 0 0; margin: 34px 0 0;
+  background: var(--paper-deep); border: 1px solid var(--border);
+  border-radius: 12px; padding: 18px 22px; margin: 24px 0 0;
 }
-.pj .rp-body.pp-body .limitations p { font-size: 0.9375rem; line-height: 1.7; color: var(--muted); }
+.pj .rp-body.pp-body .limitations p { font-size: 0.94rem; line-height: 1.68; color: var(--muted); margin: 0; }
 .pj .rp-body.pp-body .limitations strong { color: var(--ink); }
 .pj .rp-body.pp-body .concept-card {
-  border: none; border-left: 2px solid var(--border); border-radius: 0;
-  padding: 2px 0 2px 22px; margin: 30px 0;
+  background: var(--read-card); border: 1px solid var(--border); border-radius: 12px;
+  padding: 16px 20px; margin: 20px 0;
 }
-.pj .rp-body.pp-body .cc-term { font-family: var(--sans); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); display: block; }
-.pj .rp-body.pp-body .cc-gloss { display: block; font-weight: 600; color: var(--ink); margin: 4px 0 8px; }
-.pj .rp-body.pp-body .callout-q { background: none; border: none; border-left: 2px solid var(--accent); border-radius: 0; padding: 2px 0 2px 22px; margin: 30px 0; }
-.pj .rp-body.pp-body .callout-q p { font-size: 1.125rem; line-height: 1.55; }
-.pj .rp-body.pp-body .howto li::before { background: none; color: var(--accent); border: 1px solid var(--border); }
+.pj .rp-body.pp-body .cc-term { font-family: var(--sans); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); display: block; }
+.pj .rp-body.pp-body .cc-gloss { display: block; font-weight: 600; color: var(--ink); margin: 4px 0 6px; }
+.pj .rp-body.pp-body .callout-q { background: var(--read-card); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 10px; padding: 16px 20px; margin: 24px 0; }
+.pj .rp-body.pp-body .callout-q p { font-size: 1.06rem; line-height: 1.55; margin: 0; }
+.pj .rp-body.pp-body .howto li::before { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent); font-weight: 700; }
 
 .pj .rp-body.pp-body .pp-abstract p,
 .pj .rp-body.pp-body .finding p,
@@ -2384,32 +2497,57 @@ ol.nv-refs li b { color: #111; font-weight: 600; }
 .pj .rp-body.pp-body details p,
 .pj .rp-body.pp-body table p { max-width: none; margin-left: 0; margin-right: 0; }
 
-/* --- Key numbers as a compact strip, not metric cards -------------------- */
+/* --- Key numbers as crisp BioMirage metric cards ------------------------- */
 .pj .rp-body.pp-body .stat-row {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
-  gap: 0; margin: 0 0 46px; max-width: var(--pj-wide);
-  border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 14px; margin: 0 0 40px; max-width: var(--pj-wide);
+  border: none;
 }
 .pj .rp-body.pp-body .stat {
-  background: none; border: none; border-radius: 0;
-  border-left: 1px solid var(--border); padding: 18px 20px;
+  background: var(--read-card); border: 1px solid var(--border); border-radius: 12px;
+  padding: 16px 18px;
 }
-.pj .rp-body.pp-body .stat:first-child { border-left: none; padding-left: 0; }
-.pj .rp-body.pp-body .stat .n { font-family: var(--sans); font-size: 1.3rem; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); margin-bottom: 6px; }
-.pj .rp-body.pp-body .stat .l { font-family: var(--sans); font-size: 0.78rem; line-height: 1.5; color: var(--muted); }
-.pj .rp-body.pp-body .stat-callout { text-align: left; margin: 32px 0; }
+.pj .rp-body.pp-body .stat:first-child { border-left: 1px solid var(--border); padding-left: 18px; }
+.pj .rp-body.pp-body .stat .n { font-family: var(--sans); font-size: 1.38rem; font-weight: 700; letter-spacing: -0.02em; color: var(--accent); margin-bottom: 6px; }
+.pj .rp-body.pp-body .stat .l { font-family: var(--sans); font-size: 0.82rem; line-height: 1.48; color: var(--muted); }
+.pj .rp-body.pp-body .stat-callout { text-align: left; margin: 24px 0; }
 
+/* --- Takeaways as a crisp BioMirage card grid ---------------------------- */
 .pj .rp-body.pp-body .takeaways {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-  gap: 28px 36px; margin: 26px 0 0; max-width: var(--pj-wide);
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 14px; margin: 20px 0 0; max-width: var(--pj-wide);
 }
 .pj .rp-body.pp-body .takeaway {
-  background: none; border: none; border-top: 1px solid var(--border); border-radius: 0;
-  padding: 14px 0 0; font-family: var(--sans); font-size: 0.9375rem; line-height: 1.65;
+  background: var(--read-card); border: 1px solid var(--border); border-radius: 12px;
+  padding: 16px 18px; font-family: var(--sans); font-size: 0.94rem; line-height: 1.6; color: var(--muted);
 }
-.pj .rp-body.pp-body .tk-h { font-family: var(--sans); font-size: 0.9375rem; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+.pj .rp-body.pp-body .tk-h { font-family: var(--sans); font-size: 0.96rem; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
 
-.pj .rp-body.pp-body .bibtex { background: var(--paper-deep); border-radius: 5px; font-size: 0.75rem; }
+.bibtex-wrap { position: relative; }
+.pj .rp-body.pp-body .bibtex {
+  background: var(--paper-deep);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px 20px;
+  font-size: 0.78rem;
+  line-height: 1.55;
+}
+.bibtex-copy {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  font-family: var(--sans);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--read-card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 5px 11px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+.bibtex-copy:hover { border-color: var(--accent); color: var(--accent); }
 
 /* --- Provenance block ---------------------------------------------------- */
 .pj-prov { max-width: var(--pj-wide); margin: 84px 0 0; border-top: 1px solid var(--border); padding-top: 16px; scroll-margin-top: 136px; }
