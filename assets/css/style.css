@@ -1101,13 +1101,13 @@ footer a:hover { text-decoration: underline; }
   .home > p { font-size: 1.04rem; }
 }
 
-/* ============ More me top split (intro + interactive tuner) ============ */
+/* ============ More me top split (intro + compact interactive tuner) ============ */
 .more-top {
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(300px, 0.95fr);
-  gap: clamp(32px, 4.5vw, 72px);
+  grid-template-columns: minmax(0, 1fr) clamp(280px, 29vw, 360px);
+  gap: clamp(28px, 4.5vw, 68px);
   align-items: start;
-  margin-bottom: 56px;
+  margin-bottom: 48px;
 }
 .more-intro .proj-blurb {
   max-width: none;
@@ -1125,14 +1125,24 @@ footer a:hover { text-decoration: underline; }
   text-decoration-color: var(--accent);
 }
 .more-top .tn {
-  max-width: none;
+  max-width: 360px;
   width: 100%;
   margin: 0;
   background: var(--read-card);
   border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 22px 26px;
+  border-radius: 12px;
+  padding: 14px 16px 16px;
 }
+.more-top .tn-dial { aspect-ratio: 2 / 1.08; }
+.more-top .tn-note { font-size: 1.85rem; }
+.more-top .tn-cents { font-size: 0.74rem; margin-top: 3px; }
+.more-top .tn-controls { gap: 10px; margin-top: 10px; }
+.more-top .tn-btn { font-size: 0.78rem; padding: 6px 14px; }
+.more-top .tn-ref, .more-top .tn-hz { font-size: 0.76rem; }
+.more-top .tn-ref input { width: 54px; font-size: 0.76rem; padding: 4px 6px; }
+.more-top .tn-status, .more-top .tn-hint { font-size: 0.72rem; line-height: 1.5; margin-top: 8px; }
+.more-top .tn-strings { gap: 6px; margin-top: 12px; }
+.more-top .tn-string { font-size: 0.78rem; padding: 5px 9px; min-width: 40px; }
 .more-facts {
   list-style: none;
   margin: 0 0 56px;
