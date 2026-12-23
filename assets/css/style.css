@@ -966,8 +966,8 @@ footer a:hover { text-decoration: underline; }
 
 .home-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(230px, 21vw, 296px);
-  gap: clamp(36px, 5vw, 84px);
+  grid-template-columns: minmax(0, 1fr) clamp(165px, 23vw, 296px);
+  gap: clamp(24px, 4.8vw, 84px);
   align-items: start;
 }
 
@@ -1076,19 +1076,22 @@ footer a:hover { text-decoration: underline; }
 }
 .home-foot li::marker { color: var(--accent); font-weight: 600; }
 
-@media (max-width: 860px) {
+@media (max-width: 720px) {
+  .home-foot {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+}
+
+@media (max-width: 520px) {
   .home-grid {
     grid-template-columns: minmax(0, 1fr);
-    gap: 28px;
+    gap: 24px;
   }
   .home-aside {
     position: static;
     order: -1;
-    max-width: 240px;
-  }
-  .home-foot {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
+    max-width: 210px;
   }
 }
 
