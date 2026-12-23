@@ -1,0 +1,357 @@
+---
+layout: project
+title: "Interpretability-guided video compression"
+permalink: /projects/video-compression/
+redirect_from:
+  - /projects/interp-compression/
+  - /projects/adaptive-tokens/
+authors: "Saanvi S. Subramanian"
+affiliation: "California Institute of Technology &middot; Yue Lab"
+shorttitle: "Video compression"
+summary: "Can features read from a frozen video foundation model tell a standard H.264 encoder when to transmit frames and where to spend bits? Across 15 controlled studies on FineDiving and first-person laboratory pipetting, dynamic frame timing ties sending all frames blurry, hard binary ROI cliffs collapse on probe misses, and continuous probability-calibrated soft QP on native 16&times;16 V-JEPA 2 tokens breaks through to 3.37&times; byte savings at 768&times;432 color and preserves end-to-end 1080p 96-well identification down to 4 KB/frame."
+venues:
+  - "Technical report (Phase 1 routing &amp; H.264 codec studies, Runs 1–15) &middot; December 2026"
+links:
+  - label: "Technical report (PDF)"
+    url: "/assets/pdfs/interp-guided-video-compression.pdf"
+provenance_note: "Every reported metric comes directly from frozen-protocol runs with held-out recordings or held-out plates and paired cluster/clip bootstrap confidence intervals (seed 418, 1,000–4,000 draws). One interactive figure below (Figure 5) is a live mechanism schematic of hard-cliff vs. soft-QP sensitivity rather than a plot of raw codec logs (noted in its caption)."
+provenance:
+  - label: "Frozen backbone"
+    value: "V-JEPA 2 ViT-L (facebook/vjepa2-vitl-fpc64-256), Layer-24 patch tokens at 128 px (8&times;8 grid, Runs 1–13) and native 256 px (16&times;16 grid, Runs 14–15)"
+  - label: "Custom H.264 encoders"
+    value: "mbq264 / mbq264_env (greyscale) and mbq264_yuv (full-color I420 up to 1920&times;1088) calling libx264 (veryfast, High Profile, 1 thread) with per-frame float32 macroblock QP offsets via prop.quant_offsets; zero offsets reproduce ffmpeg libx264 byte-for-byte"
+  - label: "FineDiving benchmark"
+    value: "345 held-out test dives across 77 recordings strictly disjoint from 75 training dives; 6 KB exact packets (Runs 1–4, 9A, 12) and matched-token suites without a codec (Runs 10, 10b, 13)"
+  - label: "FPV pipetting tip ROI"
+    value: "18 blindly labelled moving-camera clips across 7 plates (137 marked moments), evaluated both original and horizontally mirrored (left-handed OOD view) under strict leave-one-plate-out probes at 128&times;128 grey, 512&times;288 color, and 768&times;432 color (Runs 5–8, 9B, 11–11b, 14)"
+  - label: "End-to-end 1080p well ID"
+    value: "36 bench clips stratified evenly across all 6 bench plates (Plates 1, 2, 3, 4, 5, 9; 3 frames @ 1920&times;1080 color; 12–100 KB budgets) decoded directly into the unmodified fpvgrid + wide/narrow 96-well CNN reader scored clip-by-clip without sequence-order priors (Run 15)"
+  - label: "Baselines audited"
+    value: "Uniform 8–32 frames at matched bytes, x264 AQ-off (MBQ_AQ=0), spectral-residual saliency, pixel-motion maps, fixed centre/mean-position priors, top-p foreground patch pruning, and non-learned block-averaged frame differences"
+---
+
+<style>
+  .vcx .anim-wrap { width: 100%; aspect-ratio: 16 / 7.2; background: var(--paper-deep); border: 1px solid var(--border); border-radius: 8px; }
+  .vcx .anim-wrap canvas { width: 100%; height: 100%; display: block; }
+  .vcx .anim-controls { display: flex; align-items: center; gap: 14px; margin-top: 10px; font-family: var(--sans); font-size: 0.82rem; color: var(--muted); flex-wrap: wrap; }
+  .vcx .anim-controls label { display: inline-flex; align-items: center; gap: 8px; }
+  .vcx .anim-controls button { font-family: var(--sans); font-size: 0.78rem; font-weight: 600; border: 1px solid var(--accent); color: var(--accent); background: transparent; border-radius: 999px; padding: 4px 14px; cursor: pointer; }
+  .vcx .anim-controls button:hover { background: var(--accent-soft); }
+  .vcx .anim-controls input[type=range] { width: 140px; accent-color: var(--accent); }
+  .vcx .anim-readout b { color: var(--ink); }
+  .vcx .anim-readout b.bad { color: var(--accent); }
+  .vcx .armtab { width: 100%; border-collapse: collapse; margin: 20px 0 8px; font-family: var(--sans); font-size: 0.9rem; }
+  .vcx .armtab th, .vcx .armtab td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); }
+  .vcx .armtab th { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .vcx .armtab td.num, .vcx .armtab th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .vcx .armtab tr.hi td { font-weight: 600; color: var(--ink); }
+  @media (max-width: 680px) { .vcx .anim-wrap { aspect-ratio: 4 / 3.4; } .vcx .armtab { font-size: 0.82rem; } }
+</style>
+
+<div class="vcx">
+
+<div class="stat-row">
+  <div class="stat"><div class="n">3.37&times; / 2.80&times;</div><div class="l">Equivalent plain-codec bytes at 768&times;432 color via soft QP on native 16&times;16 V-JEPA 2 tokens (original / mirrored)</div></div>
+  <div class="stat"><div class="n">16.7% &rarr; 52.8%</div><div class="l">End-to-end 1080p exact 96-well accuracy at 4 KB/frame: plain H.264 vs. leave-one-plate-out V-JEPA 2 soft QP (+36.1 pts)</div></div>
+  <div class="stat"><div class="n">0.97&times; &rarr; 3.37&times;</div><div class="l">Rescuing the cliff wall at 768&times;432: hard binary &plusmn;12 QP cliffs vs. continuous probability-calibrated soft QP</div></div>
+  <div class="stat"><div class="n">69.3 &rarr; 72.1 ms</div><div class="l">FineDiving entry error under 16&times; token reduction (1024 &rarr; 64) via full-rate spatial mean pooling</div></div>
+</div>
+
+<figure class="pp-fig">
+  <img src="{{ '/assets/images/projects/video-compression/fig_run14_visual.png' | relative_url }}" alt="Side-by-side decoded 768x432 pipette tip crops at identical 36 KB H.264 budget comparing uncompressed reference, plain x264, hard binary plus/minus 12 QP cliff, and continuous soft plus/minus 12 QP from a leave-one-plate-out V-JEPA 2 probe.">
+  <figcaption><strong>Figure 1. Identical 36 KB H.264 budget on unseen Plate 4 (16 frames @ 768&times;432 color, Run 14).</strong> Plain x264 blurs the translucent pipette tip and well rims (MSE 28.7, 33.6 dB). Hard binary &plusmn;12 QP cliffs tear across the boundary with severe macroblock artefacts (MSE 74.9, 29.4 dB). Continuous probability-calibrated soft &plusmn;12 QP from a leave-one-plate-out V-JEPA 2 16&times;16 probe preserves crisp tip and well geometry (MSE 17.6, 35.7 dB).</figcaption>
+</figure>
+
+<!-- ===================== 01: When ===================== -->
+<section class="pp-thread" id="t1" data-nav="When">
+  <p class="pj-kicker"><span class="rq-pill">01</span> Does dynamic frame timing beat uniform sampling inside a real H.264 byte cap?</p>
+  <h3 class="pp-thread-title">Sending all 32 frames at lower quality ties model-picked timing</h3>
+  <p class="pp-thread-sub">Runs 1–3, 9A, and 12 &middot; FineDiving entry timing (N = 345 held-out dives across 77 disjoint recordings, exact 6 KB packets).</p>
+
+  <p>Phase 1 began in token space: on OpenTTGames, unsupervised V-JEPA 2 signals missed the preregistered 0.70 chunk-AUC bar (0.583–0.677 val AUC), while supervised Layer-24 heads achieved high transition AUCs across OpenTTGames (0.871), FineDiving (0.967; 90.0% recall at 25% budget), FineGym (0.996), and moving-camera FPV pipetting (0.844). Yet a Stage 2a pilot showed that higher transition recall did not improve coarse dive-family accuracy (38% vs. 40% coarse-only).</p>
+
+  <p>To test real bitstreams, we built a C wrapper directly over <code>libx264</code> (<code>mbq264</code>) that packs each clip into an exact 6,000-byte H.264 packet with a fresh per-macroblock QP offset map on every frame. On all 345 held-out FineDiving test dives, variable Layer-24 scheduling beat 16 uniform frames by 20.0 ms [&minus;29.8, &minus;10.4] on the pixel-ridge reader—but tied plain pixel-difference timing (0.0 ms [&minus;13.4, +15.1]). More decisively, sweeping uniform frame counts <em>k</em> &isin; {8, 11, 16, 22, 32} at matched 6 KB bytes (Run 9A) showed that sending <strong>all 32 frames uniformly at higher CRF</strong> cut error to 94.5 ms—beating model-picked timing (102.4 ms) and matching it with 0.75&times; the bytes.</p>
+
+  <p>Replacing the coarse 8&times;8 pixel-ridge reader with a stronger frozen V-JEPA 2 ViT-L interpolating neural reader (Run 12; clean floor 69.3 ms) flipped model-guided timing + spatial map (<code>l24_var_subj</code>, 73.6 ms) ahead of uniform 32 frames (76.5 ms) and made it the only 6 KB arm indistinguishable from uncompressed video (+4.3 ms [&minus;2.1, +10.1]). Still, every pairwise contrast against uniform 32 and no-map remained unresolved because V-JEPA 2 already tolerates 6 KB H.264 artefacts well (only 10.3 ms total range between 16 uniform frames and uncompressed).</p>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/projects/video-compression/fig_vjepa_readout.png' | relative_url }}" alt="Side-by-side horizontal bar charts comparing coarse 8x8 pixel-ridge readout and frozen V-JEPA 2 ViT-L neural readout on identical 6 KB FineDiving H.264 packets across 345 test dives.">
+    <figcaption><strong>Figure 2. Identical 6 KB FineDiving packets under two downstream readers (Run 12, N = 345 dives).</strong> On pixel-ridge (left), all-32 uniform frames lead (94.5 ms). Under a frozen V-JEPA 2 neural reader (right), <code>l24_var_subj</code> moves to first (73.6 ms), but headroom to the uncompressed floor (69.3 ms) is too narrow to resolve pairwise gains over uniform 32 (76.5 ms).</figcaption>
+  </figure>
+</section>
+
+<!-- ===================== 02: Where & confounds ===================== -->
+<section class="pp-thread" id="t2" data-nav="Where &amp; confounds">
+  <p class="pj-kicker"><span class="rq-pill">02</span> Can frozen video features decide where to spend bits inside a frame?</p>
+  <h3 class="pp-thread-title">Catching two spatial confounds—and hitting the accuracy–aggressiveness wall</h3>
+  <p class="pp-thread-sub">Runs 4–8, 9B, and 11–11b &middot; Broadcast diving vs. moving-camera FPV pipetting (18 clips, 7 held-out plates, 137 marked moments).</p>
+
+  <p>Mechanically, per-macroblock QP maps work cleanly: at 6 KB on FineDiving, sharpening 8 of 64 blocks by &minus;6 QP cuts MSE on those blocks 2.3&times; (90 &rarr; 39) while raising background MSE (75 &rarr; 123). Auditing <em>whether a learned map actually beats simple priors</em> exposed two classic spatial confounds in sequence:</p>
+
+  <ul>
+    <li><strong>Centre-prior confound (Run 4):</strong> On 24 blindly labelled diving clips, clip-wide <em>K</em>=6 semantic tokens hit the diver 86% of the time vs. 79% for patch maps—yet a model-free fixed frame-centre box hit <strong>96%</strong>, because broadcast cameras keep the diver centred.</li>
+    <li><strong>Moving-camera failure of unsupervised maps (Run 5):</strong> Moving to head-mounted FPV pipetting collapsed the centre prior to 21%, while an oracle tip map cut tip MSE from 53.4 to 22.6. Unsupervised Layer-24 patch (28% hits) and semantic-token maps (43% hits) locked onto high-contrast plates and tip boxes, leaving the tip significantly <em>worse</em> than no map (+15 MSE [+5, +26]).</li>
+    <li><strong>Position-memorization confound &amp; mirrored left-handed test (Runs 6–7):</strong> A leave-one-plate-out linear probe on 8&times;8 Layer-24 tokens jumped to 95% hits and MSE 38.5—until a post-hoc check showed a fixed mean-tip prior tied it (88% hits, MSE 36). Mirroring the held-out plates left-to-right (a left-handed view) destroyed both the fixed prior (0% hits, MSE 79) and the unaugmented probe (33% hits, MSE 62). Training the identical probe with horizontal flip augmentation (test plate still unseen in either orientation) recovered <strong>78% hits</strong> and beat both plain x264 and pixel motion (&minus;9 MSE [&minus;15, &minus;3]).</li>
+  </ul>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/projects/video-compression/fig_mirror_results.png' | relative_url }}" alt="Run 7 mirrored left-handed held-out FPV pipetting results showing fixed prior collapsing to 0 percent hits while flip-augmented V-JEPA 2 probe recovers 78 percent hits and lowest non-oracle tip error.">
+    <figcaption><strong>Figure 3. Mirrored held-out FPV pipetting test (Run 7, 6 KB, 16 frames).</strong> Flipping clips left-to-right breaks the fixed training-plate prior (0% hits) and exposes position memorization in the unaugmented probe (33% hits). Flip-augmented training on unseen plates recovers 78% hits and outperforms pixel motion.</figcaption>
+  </figure>
+
+  <p>Sweeping packet sizes from 1.5 to 27 KB (Runs 8, 9B, 11, 11b) revealed a deeper wall: under gentle &plusmn;6 QP + ring maps at 128&times;128 greyscale, the learned probe saved only <strong>1.20–1.34&times;</strong> equivalent plain-codec bytes (1.18–1.29&times; vs. x264 AQ-off; spectral-residual saliency was worse everywhere at 0.76–0.84&times;). Tightening the spatial shape (&plusmn;12/&plusmn;18 QP cliffs, static frame-0 canvas freezing, or a standalone 48&times;48 moving crop) pushed the <strong>oracle</strong> ceiling from 1.93&times; to <strong>3.73&times;</strong> (3.58&times; mirrored), but caused the coarse 8&times;8 learned probe to <strong>degrade monotonically from 1.34&times; down to 0.25&times;</strong>.</p>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/projects/video-compression/fig_shapes_bounds.png' | relative_url }}" alt="Two-panel line chart showing Runs 11 and 11b accuracy-aggressiveness divergence: oracle byte savings climb from 1.93x to 3.73x under sharper shapes and 48x48 cropping while the coarse 8x8 learned probe collapses monotonically from 1.34x to 0.25x.">
+    <figcaption><strong>Figure 4. The accuracy–aggressiveness wall on 128p greyscale (Runs 11 &amp; 11b).</strong> Sharper hard cliffs and background freezing amplify oracle gains up to 3.73&times;, but severely punish every boundary miss of the coarse 8&times;8 probe.</figcaption>
+  </figure>
+</section>
+
+<!-- ===================== 03: Soft QP & scaling ===================== -->
+<section class="pp-thread" id="t3" data-nav="Soft QP &amp; scaling">
+  <p class="pj-kicker"><span class="rq-pill">03</span> What breaks the 2&times; byte-saving barrier for a learned probe?</p>
+  <h3 class="pp-thread-title">Soft uncertainty-aware QP + native 16&times;16 tokens scale to 3.37&times; at 768&times;432 color</h3>
+  <p class="pp-thread-sub">Run 14 &middot; Full-color I420 encoder (<code>mbq264_yuv</code>), native 256 px (16&times;16) V-JEPA 2 tokens, 128p &rarr; 512&times;288 &rarr; 768&times;432 color.</p>
+
+  <p>Run 11's failure diagnosed two independent bottlenecks: (i) hard binary QP cliffs slam any missed boundary block with +12 QP (4&times; coarser quantization), and (ii) at 128&times;128 with an 8&times;8 patch grid, the ROI occupies 14.1% of the frame. Run 14 fixed both simultaneously.</p>
+
+  <p>First, upgrading V-JEPA 2 from 128 px (8&times;8) to its native 256 px (16&times;16) resolution raised held-out peak tip hit rate within one original block from 51.1% to <strong>71.5%</strong> (original) and more than doubled it on mirrored left-handed views (<strong>29.2% &rarr; 64.2%</strong>; mean peak distance 20.2% &rarr; 13.2%). Second, instead of hard top-<em>k</em> cliffs, we mapped the smoothed leave-one-plate-out probability grid continuously to QP offsets <em>q</em> = <em>A</em>(1 &minus; 2<em>u</em><sup>0.75</sup>), where <em>u</em> &isin; [0, 1] is the normalized smoothed probe probability—so uncertain border blocks stay neutral or slightly negative instead of falling off a +12 cliff.</p>
+
+  <figure class="pp-fig">
+    <div class="anim-wrap"><canvas id="qp-sim"></canvas></div>
+    <div class="anim-controls">
+      <button id="qp-play" type="button">pause</button>
+      <label>localization offset <input id="qp-err" type="range" min="0" max="24" value="9" aria-label="Probe localization offset"></label>
+      <label>QP amplitude &plusmn;<b id="qp-amp-val">12</b> <input id="qp-amp" type="range" min="4" max="18" value="12" aria-label="QP amplitude"></label>
+      <span class="anim-readout">tip QP: hard <b id="qp-hard-val" class="bad">+12.0</b> vs. soft <b id="qp-soft-val">&minus;4.2</b></span>
+    </div>
+    <figcaption><strong>Figure 5 (Interactive mechanism schematic). Why hard binary cliffs break learned probes while soft QP stays resilient.</strong> Drag the probe localization offset relative to the true tip (dashed line). As soon as the true tip slips past a hard binary boundary, its macroblock jumps discontinuously from &minus;<em>A</em> to +<em>A</em> QP (a 16&times; jump in quantization MSE at &plusmn;12). Continuous probability-calibrated soft QP degrades smoothly across the uncertainty envelope.</figcaption>
+  </figure>
+
+  <p>Across 128&times;128 grey, 512&times;288 color, and 768&times;432 color (16 uniform frames, full 8-budget sweeps), soft uncertainty-aware QP completely reversed the Run 11 collapse. On the identical 16&times;16 probe at 768&times;432 color, hard &plusmn;12 cliffs still collapsed to <strong>0.97&times;</strong> (0.78&times; mirrored), whereas continuous soft &plusmn;12 QP reached <strong>3.37&times; [2.75, 4.12]</strong> original (BD-rate 2.86&times;; 2.53&times; vs. AQ-off) and <strong>2.80&times; [2.10, 3.77]</strong> mirrored (BD-rate 2.41&times;; 2.09&times; vs. AQ-off)—while pixel motion stayed near 1.27–1.30&times; (1.04–1.05&times; vs. AQ-off) and the fixed training prior collapsed to 0.68&times; on mirrored views. Even on the wide 3/8&times;3/8 macro-window (14.1% of frame), soft QP reached 1.73&times; [1.58, 1.98] original and 1.63&times; [1.40, 1.96] mirrored. Meanwhile, the soft-QP oracle scaled to <strong>7.66–7.88&times; BD-rate</strong> (8.0–10.0&times; at ref).</p>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/projects/video-compression/fig_run14_scaling.png' | relative_url }}" alt="Two-panel resolution scaling chart across 128x128 grey, 512x288 color, and 768x432 color for original and mirrored FPV pipetting showing soft QP V-JEPA 2 probe scaling to 3.37x and 2.80x while hard cliffs stay below 1x.">
+    <figcaption><strong>Figure 6. Resolution scaling &amp; soft-vs.-hard QP across 128p, 512&times;288, and 768&times;432 color (Run 14, N = 18 clips, 95% clip-bootstrap CIs).</strong> Learned probe byte savings scale monotonically with resolution on both original (left) and mirrored left-handed views (right), clearing 2&times;–3.4&times; while hard cliffs remain at or below 1&times;.</figcaption>
+  </figure>
+
+  <table class="armtab">
+    <thead>
+      <tr>
+        <th>Resolution &amp; view (ref budget)</th>
+        <th class="num">Motion soft &plusmn;12</th>
+        <th class="num">Fixed prior</th>
+        <th class="num">Probe hard &plusmn;12</th>
+        <th class="num">Probe soft &plusmn;12 (AQ0)</th>
+        <th class="num">BD-rate</th>
+        <th class="num">Oracle soft &plusmn;12</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>128&times;128 grey, orig (6 KB)</td><td class="num">1.04&times;</td><td class="num">1.14&times;</td><td class="num">1.02&times;</td><td class="num"><strong>2.26&times;</strong> [1.78, 2.78]</td><td class="num">2.00&times;</td><td class="num">4.54&times;</td></tr>
+      <tr><td>128&times;128 grey, mirror (6 KB)</td><td class="num">1.10&times;</td><td class="num">0.72&times;</td><td class="num">0.96&times;</td><td class="num"><strong>1.95&times;</strong> [1.65, 2.52]</td><td class="num">1.76&times;</td><td class="num">4.34&times;</td></tr>
+      <tr><td>512&times;288 color, orig (27 KB)</td><td class="num">1.22&times;</td><td class="num">1.28&times;</td><td class="num">1.05&times;</td><td class="num"><strong>2.97&times;</strong> [2.45, 3.69]</td><td class="num">2.63&times;</td><td class="num">7.08&times;</td></tr>
+      <tr><td>512&times;288 color, mirror (27 KB)</td><td class="num">1.23&times;</td><td class="num">0.68&times;</td><td class="num">0.99&times;</td><td class="num"><strong>2.58&times;</strong> [2.06, 3.23]</td><td class="num">2.33&times;</td><td class="num">7.85&times;</td></tr>
+      <tr class="hi"><td>768&times;432 color, orig (54 KB)</td><td class="num">1.27&times;</td><td class="num">1.28&times;</td><td class="num">0.97&times;</td><td class="num">3.37&times; [2.75, 4.12]</td><td class="num">2.86&times;</td><td class="num">8.01&times;</td></tr>
+      <tr class="hi"><td>768&times;432 color, mirror (54 KB)</td><td class="num">1.30&times;</td><td class="num">0.68&times;</td><td class="num">0.78&times;</td><td class="num">2.80&times; [2.10, 3.77]</td><td class="num">2.41&times;</td><td class="num">8.18&times;</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ===================== 04: End-to-end 1080p 96-well ID ===================== -->
+<section class="pp-thread" id="t4" data-nav="1080p 96-well ID">
+  <p class="pj-kicker"><span class="rq-pill">04</span> Does interpretability-guided compression preserve a real downstream vision pipeline?</p>
+  <h3 class="pp-thread-title">At 4–6 KB/frame (1080p), V-JEPA 2 soft QP prevents 96-well collapse and matches clean video</h3>
+  <p class="pp-thread-sub">Run 15 &middot; 36 bench clips across 6 held-out plates, 1920&times;1080 color H.264 &rarr; unmodified 96-well pipetting reader (clip-by-clip).</p>
+
+  <p>Pixel MSE is still a proxy. To test an unmodified, detail-critical downstream system, we encoded 3-frame 1920&times;1080 color dispense bursts across 36 bench clips (6 clips from each of Plates 1, 2, 3, 4, 5, and 9) at aggressive budgets from 12 KB to 100 KB (4.0 to 33.3 KB/frame, or 0.015–0.13 bpp) and fed every decoded H.264 bitstream directly into our unmodified 96-well reader (<code>fpvgrid.fit2</code> + rectification + <code>refine_rect</code> + pretrained wide/narrow CNN ensembles), scored strictly clip-by-clip with no sequence-order prior.</p>
+
+  <p>On clean 1080p video, the 96-well plate workspace occupies <strong>10.1%</strong> of pixels, and clean accuracy is 75.0% grid-fit, 69.4% exact match, 72.2% within-1-well, and 72.2% standalone narrow-CNN exact match. A strict leave-one-plate-out V-JEPA 2 16&times;16 linear probe trained only on the other 5 plates' plate polygons reaches <strong>0.9559 AUROC</strong> (0.533 IoU) on unseen plates and drives a soft QP map ([&minus;12, +14]) on the 120&times;68 macroblock grid.</p>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/projects/video-compression/fig_run15_well_id.png' | relative_url }}" alt="Three-panel rate-accuracy chart across 12 to 100 KB budgets for 1080p color FPV pipetting showing plate grid-fit rate, exact 96-well accuracy, and within-1-well accuracy: plain x264 plunges to 16.7 percent at 12 KB while V-JEPA 2 LOPO soft QP holds 52.8 percent and matches uncompressed accuracy by 18 KB.">
+    <figcaption><strong>Figure 7. End-to-end 96-well pipetting identification vs. 1080p H.264 byte budget (Run 15, N = 36 clips, 6 held-out plates).</strong> Between 12 and 27 KB (4–9 KB/frame at 1080p), plain H.264 smears out well rims and collapses, while the leave-one-plate-out V-JEPA 2 soft-QP probe tracks the oracle near the uncompressed ceiling. At &ge;42 KB (14+ KB/frame), plain H.264 becomes legible on its own and all arms converge.</figcaption>
+  </figure>
+
+  <table class="armtab">
+    <thead>
+      <tr>
+        <th>1080p budget (3 frames)</th>
+        <th>Codec arm</th>
+        <th class="num">Grid fit</th>
+        <th class="num">Exact 96-well</th>
+        <th class="num">Within-1</th>
+        <th class="num">Narrow CNN</th>
+        <th class="num">Mean log-<em>p</em></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>12 KB (4.0 KB/f)</td><td>Plain x264 (<code>none</code>)</td><td class="num">44.4%</td><td class="num">16.7%</td><td class="num">19.4%</td><td class="num">11.1%</td><td class="num">&minus;6.87</td></tr>
+      <tr><td>12 KB (4.0 KB/f)</td><td>Pixel motion (soft QP)</td><td class="num">72.2%</td><td class="num">47.2%</td><td class="num">63.9%</td><td class="num">38.9%</td><td class="num">&minus;3.53</td></tr>
+      <tr class="hi"><td>12 KB (4.0 KB/f)</td><td>V-JEPA 2 LOPO probe (soft QP)</td><td class="num">66.7%</td><td class="num">52.8%</td><td class="num">66.7%</td><td class="num">55.6%</td><td class="num">&minus;3.82</td></tr>
+      <tr><td>12 KB (4.0 KB/f)</td><td>Oracle plate mask (soft QP)</td><td class="num">72.2%</td><td class="num">55.6%</td><td class="num">69.4%</td><td class="num">52.8%</td><td class="num">&minus;3.29</td></tr>
+      <tr><td>18 KB (6.0 KB/f)</td><td>Plain x264 (<code>none</code>)</td><td class="num">63.9%</td><td class="num">50.0%</td><td class="num">61.1%</td><td class="num">44.4%</td><td class="num">&minus;4.13</td></tr>
+      <tr><td>18 KB (6.0 KB/f)</td><td>Pixel motion (soft QP)</td><td class="num">66.7%</td><td class="num">61.1%</td><td class="num">66.7%</td><td class="num">63.9%</td><td class="num">&minus;3.59</td></tr>
+      <tr class="hi"><td>18 KB (6.0 KB/f)</td><td>V-JEPA 2 LOPO probe (soft QP)</td><td class="num">77.8%</td><td class="num">66.7%</td><td class="num">72.2%</td><td class="num">72.2%</td><td class="num">&minus;2.71</td></tr>
+      <tr><td>27 KB (9.0 KB/f)</td><td>Plain x264 / Pixel motion</td><td class="num">61.1 / 66.7%</td><td class="num">44.4 / 44.4%</td><td class="num">61.1 / 61.1%</td><td class="num">41.7 / 52.8%</td><td class="num">&minus;4.28 / &minus;3.80</td></tr>
+      <tr class="hi"><td>27 KB (9.0 KB/f)</td><td>V-JEPA 2 LOPO probe (soft QP)</td><td class="num">69.4%</td><td class="num">61.1%</td><td class="num">66.7%</td><td class="num">61.1%</td><td class="num">&minus;3.36</td></tr>
+      <tr><td>Uncompressed 1080p</td><td>Clean reference ceiling</td><td class="num">75.0%</td><td class="num">69.4%</td><td class="num">72.2%</td><td class="num">72.2%</td><td class="num">&minus;2.77</td></tr>
+    </tbody>
+  </table>
+
+  <div class="finding">
+    <div class="fn-label">Key Finding</div>
+    <p>At 12 KB (4 KB/frame @ 1080p), V-JEPA 2 soft QP raises exact 96-well accuracy by <strong>+36.1 pts [+16.7, +55.6]</strong> over plain x264 (52.8% vs. 16.7%) and within-1-well accuracy by <strong>+47.2 pts [+30.6, +63.9]</strong>. By 18 KB (6 KB/frame), it matches uncompressed 1080p accuracy (66.7% exact, 72.2% narrow CNN; equivalent plain bytes <strong>5.56&times; [2.14, 5.56]</strong>) and beats pixel motion at 27 KB by <strong>+16.7 pts [+2.8, +30.6]</strong>. Above 42 KB (14+ KB/frame), plain H.264 is already legible and all arms converge—cleanly defining the low-bitrate operating regime.</p>
+  </div>
+</section>
+
+<!-- ===================== 05: Matched-token baselines ===================== -->
+<section class="pp-thread" id="t5" data-nav="Token baselines">
+  <p class="pj-kicker"><span class="rq-pill">05</span> Without a codec, how should a fixed token budget split across space and time?</p>
+  <h3 class="pp-thread-title">Full-rate spatial mean pooling beats frame subsampling, patch pruning, and frame diffs</h3>
+  <p class="pp-thread-sub">Runs 10, 10b, and 13 &middot; FineDiving matched-token benchmark (N = 345 held-out dives, 77 recordings, interpolating 0.5-crossing ridge readout).</p>
+
+  <p>To build an audit-proof baseline suite for keyframe + action-token models, we tested four families of representations at matched token budgets on FineDiving entry timing without a codec (using an interpolating readout after Run 10 revealed that step cutoffs artificially penalize sparse frames). At every matched budget from 16 to 512 tokens, keeping all 32 frames and pooling spatially dominated every alternative: beating uniform frame subsampling by 11 ms at 512 tokens and 62–78 ms at &le;256 tokens, beating unsupervised top-<em>p</em> foreground patch selection by 13–110 ms, and beating non-learned block-averaged frame differences by 21–59+ ms even with a single mean token per slot (16 tokens total: 83.1 ms vs. 142.4 ms for 8&times;8 abs diffs). Compressing 1024 tokens down to 64 (2&times;2 spatial pooling over all 32 frames) cost only <strong>2.8 ms</strong> (69.3 &rarr; 72.1 ms).</p>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/projects/video-compression/fig_token_baselines.png' | relative_url }}" alt="Log-scale plot of FineDiving entry-time error against total V-JEPA 2 tokens showing 32-frame spatial mean pooling cleanly dominating 16- and 8-frame subsampling, top-p foreground patch selection, and non-learned frame differences across every budget.">
+    <figcaption><strong>Figure 8. FineDiving matched-token benchmark (Runs 10b &amp; 13, N = 345 dives).</strong> Entry timing depends on global scene geometry (diver relative to water surface) sampled densely in time: uniform spatial pooling preserves that geometry while hard foreground patch pruning discards it.</figcaption>
+  </figure>
+</section>
+
+<p class="pp-section-num" id="takeaways">Key takeaways</p>
+<div class="takeaways">
+  <div class="takeaway"><div class="tk-h">Where beats When on standard H.264</div>Inter-frame prediction already packs all 32 uniform frames cheaply; dynamic temporal dropping does not beat sending all frames blurry, and full-rate spatial pooling dominates in token space too.</div>
+  <div class="takeaway"><div class="tk-h">Never put a learned probe on a hard cliff</div>Hard binary QP cliffs punish localization boundary misses so severely that learned maps fall below plain x264 (0.78–1.05&times;); continuous probability-calibrated soft QP flips the same probe to 2.80–3.37&times;.</div>
+  <div class="takeaway"><div class="tk-h">Resolution geometry governs ROI headroom</div>At 128p, a 48&times;48 crop is 14.1% of the frame; scaling to 768&times;432 color with native 16&times;16 tokens shrinks target fraction and pushes learned savings past 3&times; (oracle 7.7–7.9&times; BD-rate).</div>
+  <div class="takeaway"><div class="tk-h">Gains live in the low-bitrate regime</div>On full-HD 1080p pipetting, V-JEPA 2 soft QP prevents 96-well collapse at 4–9 KB/frame (+36.1 pts at 12 KB; clean accuracy by 18 KB), while above 14 KB/frame plain H.264 suffices.</div>
+</div>
+
+<p class="pp-section-num">Scope &amp; limitations</p>
+<div class="limitations">
+  <p>Spatial ROI savings require three conditions: a small detail-critical region (&lesssim;10% of frame area), tight bitrate pressure (4–10 KB/frame at 1080p), and a camera or scene where fixed spatial priors fail. Our out-of-distribution pipetting test uses horizontally mirrored held-out plates (simulating left-handed views); recordings from genuinely different operators, benches, and camera mounts remain stronger future validation. Encoding uses a sender-side V-JEPA 2 preview pass (meaning compute is shifted to the sender to save bandwidth/storage, not end-to-end encoding wall-clock time). External downloaded baselines for the group's action-code benchmark (CoTracker point tracks, hand segmenters, DINOv2/SigLIP, and Wan backbone ablations) are scoped separately.</p>
+</div>
+
+<p class="pp-section-num" id="cite">Cite</p>
+<div class="bibtex">@techreport{subramanian2026interpcompression,
+  author      = {Saanvi S. Subramanian},
+  title       = {Interpretability-Guided Video Compression: Phase 1 Token Routing and H.264 Codec Studies (Runs 1--15)},
+  institution = {California Institute of Technology},
+  year        = {2026},
+  month       = {December},
+  note        = {Technical report}
+}</div>
+
+</div>
+
+<script>
+/* Figure 5: interactive mechanism schematic comparing hard binary QP cliffs vs. soft uncertainty-aware QP. */
+(function(){
+  var cv = document.getElementById('qp-sim'); if (!cv || !cv.getContext) return;
+  var ctx = cv.getContext('2d'), DPR = Math.min(2, window.devicePixelRatio || 1);
+  var playBtn = document.getElementById('qp-play');
+  var errSlider = document.getElementById('qp-err');
+  var ampSlider = document.getElementById('qp-amp');
+  var ampVal = document.getElementById('qp-amp-val');
+  var hardVal = document.getElementById('qp-hard-val');
+  var softVal = document.getElementById('qp-soft-val');
+
+  var playing = true, dir = 1, offset = 9, amp = 12;
+  function col(v, f){ try { var c = getComputedStyle(document.documentElement).getPropertyValue(v).trim(); return c || f; } catch (e) { return f; } }
+  function resize(){ var w = cv.clientWidth, h = cv.clientHeight; cv.width = Math.max(1, w * DPR); cv.height = Math.max(1, h * DPR); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); }
+
+  function probAt(x, center){
+    var d = x - center;
+    return Math.exp(-(d * d) / (2 * 13 * 13));
+  }
+  function hardQP(x, center, A){
+    return Math.abs(x - center) <= 10 ? -A : A;
+  }
+  function softQP(x, center, A){
+    var u = probAt(x, center);
+    return A * (1 - 2 * Math.pow(u, 0.75));
+  }
+
+  function draw(){
+    var w = cv.clientWidth, h = cv.clientHeight; ctx.clearRect(0, 0, w, h);
+    var acc = col('--accent', '#9c1c8c'), pink = col('--pink', '#cf4d87'), mut = col('--muted', '#6a2350');
+    var ink = col('--ink', '#17090f'), brd = col('--border', 'rgba(23,9,15,0.16)');
+    var L = 58, R = 28, T = 26, B = 42;
+    var pw = w - L - R, ph = h - T - B;
+    var X = function(x){ return L + ((x + 50) / 100) * pw; };
+    var Y = function(q){ return T + ((20 - q) / 40) * ph; };
+
+    // Zero QP line & axes
+    ctx.strokeStyle = brd; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(L, T); ctx.lineTo(L, h - B); ctx.lineTo(w - R, h - B); ctx.stroke();
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(L, Y(0)); ctx.lineTo(w - R, Y(0)); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Axis labels
+    ctx.fillStyle = mut; ctx.font = '11px Inter,system-ui,sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    [-18, -12, 0, 12, 18].forEach(function(q){
+      ctx.fillText((q > 0 ? '+' : '') + q, L - 8, Y(q));
+    });
+    ctx.save(); ctx.translate(16, T + ph / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center';
+    ctx.fillText('QP offset (lower = sharper)', 0, 0); ctx.restore();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.fillText('1D slice across frame (true tip fixed at dashed line; probe peak shifted by offset)', L + pw / 2, h - 12);
+
+    var trueX = 0, probeX = offset;
+
+    // True tip vertical marker
+    ctx.setLineDash([5, 4]); ctx.strokeStyle = mut; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(X(trueX), T); ctx.lineTo(X(trueX), h - B); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = ink; ctx.font = '600 10.5px Inter,system-ui,sans-serif';
+    ctx.fillText('true tip', X(trueX), T - 8);
+
+    // Hard cliff curve
+    ctx.strokeStyle = pink; ctx.lineWidth = 2.0; ctx.setLineDash([6, 4]); ctx.beginPath();
+    for (var x = -50; x <= 50; x += 0.5){
+      var sx = X(x), sy = Y(hardQP(x, probeX, amp));
+      if (x === -50) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+    }
+    ctx.stroke(); ctx.setLineDash([]);
+
+    // Soft uncertainty-aware curve
+    ctx.strokeStyle = acc; ctx.lineWidth = 2.6; ctx.beginPath();
+    for (var x2 = -50; x2 <= 50; x2 += 0.5){
+      var sx2 = X(x2), sy2 = Y(softQP(x2, probeX, amp));
+      if (x2 === -50) ctx.moveTo(sx2, sy2); else ctx.lineTo(sx2, sy2);
+    }
+    ctx.stroke();
+
+    // Dots at true tip
+    var qh = hardQP(trueX, probeX, amp), qs = softQP(trueX, probeX, amp);
+    ctx.beginPath(); ctx.arc(X(trueX), Y(qh), 6, 0, 7); ctx.fillStyle = pink; ctx.fill();
+    ctx.beginPath(); ctx.arc(X(trueX), Y(qs), 6, 0, 7); ctx.fillStyle = acc; ctx.fill();
+
+    // Inline legend
+    ctx.textAlign = 'left'; ctx.font = '600 11px Inter,system-ui,sans-serif';
+    ctx.fillStyle = acc; ctx.fillText('soft uncertainty-aware QP', L + 12, T + 14);
+    ctx.fillStyle = pink; ctx.fillText('hard binary cliff (Run 11)', L + 12, T + 30);
+
+    if (ampVal) ampVal.textContent = String(amp);
+    if (hardVal){ hardVal.textContent = (qh > 0 ? '+' : '') + qh.toFixed(1); hardVal.className = qh > 0 ? 'bad' : ''; }
+    if (softVal) softVal.textContent = (qs > 0 ? '+' : '') + qs.toFixed(1);
+    if (errSlider && document.activeElement !== errSlider) errSlider.value = String(Math.round(offset));
+  }
+
+  function loop(){
+    if (playing){
+      offset += 0.14 * dir;
+      if (offset >= 22){ offset = 22; dir = -1; }
+      if (offset <= 0){ offset = 0; dir = 1; }
+    }
+    draw();
+    requestAnimationFrame(loop);
+  }
+  if (errSlider) errSlider.addEventListener('input', function(){ playing = false; if (playBtn) playBtn.textContent = 'play'; offset = Number(errSlider.value); });
+  if (ampSlider) ampSlider.addEventListener('input', function(){ amp = Number(ampSlider.value); });
+  if (playBtn) playBtn.addEventListener('click', function(){ playing = !playing; playBtn.textContent = playing ? 'pause' : 'play'; });
+  window.addEventListener('resize', resize); window.addEventListener('themechange', draw);
+  resize(); loop();
+})();
+</script>
