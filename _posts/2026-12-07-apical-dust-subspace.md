@@ -2,7 +2,7 @@
 layout: post
 title: "Apical Dust, part 2: aim the noise where the feedback points"
 dek: "The feedback pathway knows roughly where the gradient lives. Spending most of the perturbations there helps more as the transformer gets deeper."
-date: 2026-12-02
+date: 2026-12-07
 tag: "NeuroAI"
 section: technical
 math: true
@@ -107,11 +107,13 @@ Dust scores each noise draw against the average loss of its group, and that aver
 </table>
 </div>
 
-A simulation with a known gradient gives the same factors. The stratified estimate in this post is therefore slightly biased. It underweights whatever lies outside the 32 directions. The effect on direction is small for most layers, because little of their error lies there. The fix is to multiply each group's loss differences by $n/(n-1)$. The same simulation then gives a scale of 1.00 in both parts at every split. I am rerunning both methods at 8 and 16 layers with the fix.
+A simulation with a known gradient gives the same factors. The stratified estimate in the first table above is therefore slightly biased. It underweights whatever lies outside the 32 directions. The fix is to multiply each group's loss differences by $n/(n-1)$. The same simulation then gives a scale of 1.00 in both parts at every split.
+
+I reran both methods at 8 and 16 layers with the fix. At 8 layers the gain holds at −0.020 ± 0.015, and all 3 seeds still favour the subspace (−0.035, −0.018, −0.006), though with wider spread than before. At 16 layers the corrected gain is −0.022 ± 0.033 (against −0.039 ± 0.002 for the original estimator): two of three seeds favour the subspace (−0.020 and −0.056) and one reverses (+0.010). At 16 layers the shrunk estimator trained slightly better than the corrected one on all three seeds (2.498, 2.491, and 2.507 against 2.506, 2.503, and 2.525), likely because down-weighting the noisy complement stratum acted as a mild bias toward the feedback subspace (or reduced the effective step size outside it). The claim that survives cleanly is narrower than the first table: the unbiased method helps from 8 layers onward by about 0.02 nats per character, and the extra growth past 8 layers in the first table came from shrinkage.
 
 ## Is 32 directions and 3/4 a lucky choice?
 
-I picked both numbers without tuning. I am now testing other values at 8 layers on one seed. The table shows the change in validation loss against Apical Dust, which reaches 2.520 on this seed.
+I picked both numbers without tuning, then swept rank and inside share at 8 layers on one seed (using the original estimator). The table shows the change in validation loss against Apical Dust, which reaches 2.520 on this seed.
 
 <div class="ft-table-wrap">
 <table class="ft-table">
@@ -120,19 +122,19 @@ I picked both numbers without tuning. I am now testing other values at 8 layers 
     <tr><td>8</td><td>−0.024</td><td>−0.018</td><td>+0.028</td></tr>
     <tr><td>16</td><td>−0.035</td><td>−0.029</td><td>+0.009</td></tr>
     <tr><td>32</td><td>−0.025</td><td>−0.019</td><td>−0.010</td></tr>
-    <tr><td>64</td><td>running</td><td>running</td><td>running</td></tr>
+    <tr><td>64</td><td>+0.015</td><td>+0.002</td><td>−0.008</td></tr>
   </tbody>
 </table>
 </div>
 
-The gain holds at every 1/2 and 3/4 setting so far, and my original choice is not the best one. The 0.9 split is the worst at every rank, and with 8 or 16 directions it does worse than no split at all. It leaves only 2 draws for everything outside, which makes that part both noisy and half its proper size. The even split is ahead at all three ranks and is also the only one with equal scales. The differences between 1/2 and 3/4 are about the size of the variation between seeds, so I need more seeds before I read much into them.
+Ranks from 8 to 32 help whenever at least a quarter of the draws stay outside the subspace, and my original choice is not the best one. Rank 64 loses the gain, and the 0.9 split is the worst at ranks 8 and 16, doing worse than no split at all because it leaves only 2 draws for everything outside. The even split is ahead at ranks 8 through 32 and is also the only one with equal scales. The differences between 1/2 and 3/4 are about the size of the variation between seeds, so more seeds are needed before reading much into them.
 
 ## What comes next
 
 These are small models on a small dataset, trained on one laptop GPU. Each 24-layer run takes about 7 hours, which is why that depth has one seed. My list, in order:
 
-1. Finish the 8 and 16 layer reruns with the scale error fixed.
-2. Finish the settings table and the other two seeds at 24 layers.
+1. Re-run the 2-layer, 4-layer, and 24-layer depths plus the rank-and-split sweep with the unshrunk estimator.
+2. Add the remaining two seeds at 24 layers.
 3. Report the length of the averaged estimate next to its cosine in the Averaging Test.
 4. Combine stratified noise with the credit fixes from the first post. Keys get noisier under the 3/4 split, and the attention credit fix targets them directly.
 
