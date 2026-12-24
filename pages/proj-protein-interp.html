@@ -82,11 +82,6 @@ provenance:
     <img src="{{ '/assets/images/protein-lm-interpretability/redundancy-and-edit.png' | relative_url }}" alt="Panel A: contact AUC before/after removing top-8 and all-64 probe directions with refitting. Panel B: ESM-2 contact-head AUC when projecting out top-8 probe directions vs. random directions across layers.">
     <figcaption><strong>Figure 2. Ablating probe directions offline vs. inside the forward pass.</strong> Left (A): refitting dissolves most of the apparent localization drop (0.909 &rarr; 0.854 frozen &rarr; 0.889 refit; 0.847 even after deleting all 64 directions). Right (B): projecting the same 8 directions out of the residual stream dips ESM-2's contact head from 0.922 to 0.908 at layer 29.</figcaption>
   </figure>
-
-  <div class="finding">
-    <div class="fn-label">Key Finding</div>
-    <p>Probing, refitting, and causal intervention answer three different questions. Contact information is genuinely encoded and redundantly distributed, but ESM-2's own contact prediction barely depends on the linear directions the probe selects.</p>
-  </div>
 </section>
 
 <!-- ===================== 03: Layer selection ===================== -->

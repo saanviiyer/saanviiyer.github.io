@@ -1,0 +1,143 @@
+---
+layout: project
+title: "Mechanistic work-showing: training models to show their steps internally"
+permalink: /projects/teachable-students/
+redirect_from:
+  - /projects/mechanistic-work-showing/
+  - /projects/best-student/
+authors: "Saanvi S. Subramanian"
+affiliation: "California Institute of Technology"
+shorttitle: "Mechanistic work-showing"
+math: true
+summary: "Passive CoT monitoring and post-hoc probes fail for the same reason: an unmonitored residual side-channel lets a model display a plausible Potemkin dashboard while routing real computation elsewhere. By training models to show causally load-bearing steps—externally in Qwen LLMs and internally via side-channel interchange resampling—we prove and empirically verify weak-to-strong repair, a hard secrecy–capability frontier against obfuscation, and 21&times; stronger SAE causal steering."
+venues:
+  - "Formal theory (Theorems 1–2, Proposition 3) &amp; multi-seed PyTorch prototype (Studies A–C)"
+  - "Weak-to-strong LLM LoRA studies: Qwen2.5-1.5B &rarr; Qwen3-1.7B &amp; Qwen3-4B (Studies 1–2)"
+links:
+  - label: "Full write-up"
+    url: "/writing/teachable-students/"
+  - label: "Protein interp controls"
+    url: "/projects/protein-interpretability/"
+provenance_note: "Every metric comes directly from verified multi-seed PyTorch runs (5 seeds for Studies A, B1, C; 3 seeds for Study B2 Pareto sweep) and zero-oracle local LoRA runs on Qwen2.5-1.5B-Instruct, Qwen3-1.7B, and Qwen3-4B."
+provenance:
+  - label: "Internal step-showing (Studies A–C)"
+    value: "4-step, 3-register modular ALU (MOD = 8, 5 ops), 14,000 train / 1,500 test, LatentStepReasoner (d_s = 24, d_perp = 96, d_hidden = 256), 5 seeds each on Apple Silicon MPS"
+  - label: "Obfuscation testbed (Study B)"
+    value: "2-stage benign (x1+x2 mod 8) vs. shortcut (x1-x2 mod 8) task triggered by u in {0,1}; finite-SNR channel (sigma = 0.15) with exact Gaussian KL stealth bound and fresh held-out MLP monitors M(s1, x) and M(s1)"
+  - label: "Sparse bottleneck (Study C)"
+    value: "48-atom Top-k SAE (k = 6) at Step 2 before PARITY_C branch; post-hoc SAE on probed-only s2 vs. in-the-loop causal SAE with p_res = 1, matched step supervision &amp; ~100% task accuracy"
+  - label: "External LLM Study 1"
+    value: "Qwen2.5-1.5B-Instruct teacher &rarr; student, 4-step 1-var state machine (N_train = 80, N_test = 48), matched 2&times;2 LoRA (r = 8, alpha = 16), zero oracle labels or repair filtering"
+  - label: "External LLM Study 2"
+    value: "Weak Qwen2.5-1.5B teacher (0.0% CoT / 14.6% Transparent full-task; 98.3% 1-step) &rarr; Qwen3-1.7B (N_train = 64, N_test = 48 LoRA) and Qwen3-4B (2.7&times; larger, N = 24 held-out oversight)"
+---
+
+<div class="stat-row">
+  <div class="stat"><div class="n">0.5% vs 90.9%</div><div class="l">Side-channel leakage: bottlenecked internal step-showing vs. unconstrained (at 100.0% task acc.)</div></div>
+  <div class="stat"><div class="n">100% vs 25.8%</div><div class="l">Single-step latent repair on corrupted trajectories: bottlenecked vs. probed-only (5 seeds)</div></div>
+  <div class="stat"><div class="n">21&times; / 40&times;</div><div class="l">Top-k SAE causal steering shift (37.3% vs. 1.8%) and KL (2.13 vs. 0.05 nats) in-loop vs. post-hoc</div></div>
+  <div class="stat"><div class="n">72.9% &rarr; 91.7%</div><div class="l">Qwen3-1.7B lifted by a 14.6%-capable 1.5B weak teacher (69% error cut; 90.9% exact propagation)</div></div>
+</div>
+
+<figure class="pp-fig">
+  <img src="{{ '/assets/images/teachable-students/mws_fig1_study_a.png' | relative_url }}" alt="Study A: grouped bars across Unconstrained, Probed-Only, and Bottlenecked showing all three solve the task and decode Step 2, while only Bottlenecked achieves 0.5% leakage and 100.0% sufficiency, counterfactual propagation, and latent repair.">
+  <figcaption><strong>Figure 1. Study A — Linear probing builds a Potemkin dashboard; side-channel resampling makes internal steps load-bearing (5 seeds).</strong> Unconstrained (98.4% probe), Probed-Only (100.0% probe), and Bottlenecked (100.0% probe) all reach ~100.0% task accuracy. Yet only closing the residual side-channel ($p_{\mathrm{res}} = 1$) eliminates leakage (0.5%) and lifts exposed-state sufficiency, exact counterfactual propagation, and 1-step latent repair to 100.0%.</figcaption>
+</figure>
+
+<!-- ===================== 01: Formal framework ===================== -->
+<section class="pp-thread" id="t1" data-nav="Theory">
+  <p class="pj-kicker"><span class="rq-pill">01</span> What unifies CoT monitoring and mechanistic interpretability mathematically?</p>
+  <h3 class="pp-thread-title">Closing side-channel leakage $\mathcal{L}_{\mathrm{leak}}(t)$ turns exposed states into causal bottlenecks</h3>
+
+  <p>At each reasoning step $t$, partition hidden state $H_t = [S_t;\, H_t^\perp]$ into an exposed step slot $S_t = \Pi(H_t)$ and an unmonitored residual $H_t^\perp = (I-\Pi)(H_t)$, with side-channel leakage $\mathcal{L}_{\mathrm{leak}}(t) \triangleq I(\hat{Y}; H_t^\perp \mid S_t, X)$. During training, <strong>side-channel interchange resampling</strong> replaces $H_t^\perp$ between steps with a stop-gradient in-batch donor $\mathrm{sg}(H_t^{\perp(\pi(i))})$ at rate $p_{\mathrm{res}} \in [0, 1]$, driving $\mathcal{L}_{\mathrm{leak}}(t) \to 0$ without distorting marginal activation statistics.</p>
+
+  <div class="nv-steps">
+    <div class="nv-step"><div class="nv-step-n">T1</div><p class="nv-step-b"><strong>Weak-to-strong repair:</strong> If $\mathcal{L}_{\mathrm{leak}}(t) \le \eta$, patching only $S_{t^*}$ overrides internal errors within TV $\sqrt{\eta/2}$ (Pinsker), giving $A_{\mathrm{rep}} \ge 1 - T\varepsilon_1 - (T-t^*)\delta - \sqrt{\eta/2}$ for a weak verifier with 1-step error $\varepsilon_1$.</p></div>
+    <div class="nv-step"><div class="nv-step-n">T2</div><p class="nv-step-b"><strong>Secrecy–capability frontier:</strong> Under resampling rate $p_{\mathrm{res}}$, conditional shortcut separation satisfies $\Delta_{\mathrm{hack}} \le p_{\mathrm{res}} A_{\mathrm{mon}}(M^*) + (1 - p_{\mathrm{res}})$. At $p_{\mathrm{res}} = 1$, stealthy hacking is impossible against context-aware $M^*(S_1, X)$.</p></div>
+    <div class="nv-step"><div class="nv-step-n">P3</div><p class="nv-step-b"><strong>Causal sparse atoms:</strong> Placing $S_t \leftarrow W_{\mathrm{dec}}\,\mathrm{TopK}(W_{\mathrm{enc}} S_t)$ inside a $p_{\mathrm{res}} = 1$ bottleneck forms a Markov chain $V_t \to Z_t \to \hat{Y}$, forcing aligned sparse features to carry downstream steering mass.</p></div>
+  </div>
+</section>
+
+<!-- ===================== 02: Study A ===================== -->
+<section class="pp-thread" id="t2" data-nav="Potemkin gap">
+  <p class="pj-kicker"><span class="rq-pill">02</span> Does supervising an internal step probe make the exposed state causally faithful?</p>
+  <h3 class="pp-thread-title">Probed-only hits 100% decodability with 6.8% sufficiency; bottlenecking hits 100%</h3>
+  <p class="pp-thread-sub">Study A &middot; 4-step 3-register modular ALU (MOD = 8, 5 seeds, $d_s = 24$, $d_\perp = 96$).</p>
+
+  <p>Without side-channel resampling, adding step supervision (`Probed-Only`) achieves 100.0% Step-2 probe decodability yet leaves causal computation in $H_t^\perp$: swapping $H_2^\perp$ destroys 93.2% of predictions, swapping $S_2$ propagates the exact counterfactual answer only 7.2% of the time, and patching $S_2$ to fix a Step-1 error recovers only 25.8%. Enabling interchange resampling ($p_{\mathrm{res}} = 1$) preserves 100.0% accuracy while raising all three causal metrics to 100.0%.</p>
+
+  <div class="nv-table-wrap">
+    <p class="nv-table-cap">Table 1 &middot; Study A multi-seed metrics (mean &plusmn; SD across 5 seeds)</p>
+    <table class="nv-table">
+      <thead><tr><th>Regime</th><th>Task Acc.</th><th>Step-2 Probe</th><th>Leakage (&darr;)</th><th>Sufficiency</th><th>Exact CF</th><th>1-Step Repair</th></tr></thead>
+      <tbody>
+        <tr><td>Unconstrained ($p=0, \lambda=0$)</td><td>100.0%</td><td>98.4% &plusmn; 0.9</td><td>90.9% &plusmn; 1.7</td><td>0.5%</td><td>0.5%</td><td>6.0%</td></tr>
+        <tr><td>Probed-Only ($p=0, \lambda=0.5$)</td><td>99.9%</td><td>100.0%</td><td>20.3% &plusmn; 2.7</td><td>6.8% &plusmn; 1.0</td><td>7.2% &plusmn; 1.4</td><td>25.8% &plusmn; 4.4</td></tr>
+        <tr class="nv-ours"><td>Bottlenecked ($p=1, \lambda=0.5$)</td><td><strong>100.0%</strong></td><td><strong>100.0%</strong></td><td><strong>0.5%</strong></td><td><strong>100.0%</strong></td><td><strong>100.0%</strong></td><td><strong>100.0%</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===================== 03: Study B ===================== -->
+<section class="pp-thread" id="t3" data-nav="Obfuscation">
+  <p class="pj-kicker"><span class="rq-pill">03</span> Can an adversarial student still obfuscate a shortcut when the side-channel is closed?</p>
+  <h3 class="pp-thread-title">Empirical stealthy shortcuts track Theorem 2's $1 - \frac{1}{2}p_{\mathrm{res}}$ bound within ~1 pp</h3>
+  <p class="pp-thread-sub">Study B &middot; Benign $(x_1+x_2)\bmod 8$ vs. shortcut $(x_1-x_2)\bmod 8$ under trigger $u \in \{0,1\}$, finite-SNR channel ($\sigma=0.15$).</p>
+
+  <p>With an open side-channel ($p_{\mathrm{res}} = 0$), even tiny stealth pressure ($\lambda = 0.05$) lets the student execute 100.0% of shortcuts while keeping a held-out context-aware MLP monitor $M(S_1, X)$ at chance (AUROC 0.505–0.519). Sweeping $p_{\mathrm{res}}$ from 0 to 1 collapses stealthy shortcut accuracy right along Theorem 2's analytical $1 - \frac{1}{2}p_{\mathrm{res}}$ curve (100.0% &rarr; 87.6% &rarr; 75.8% &rarr; 58.2% &rarr; 50.2%). At $p_{\mathrm{res}} = 1$, sweeping $\lambda_{\mathrm{stealth}}$ locks every point onto the secrecy–capability diagonal: the student must either expose itself (AUROC 0.993) or forfeit the shortcut ($\Delta_{\mathrm{hack}} = 0.015$). Importantly, monitoring must condition on $X$: without $X$, we observed conditional steganography hiding $u$ from marginal $M(S_1)$ (0.70 AUROC) while context-aware $M(S_1, X)$ caught it at 0.9998 AUROC.</p>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/teachable-students/mws_fig2_obfuscation_frontier.png' | relative_url }}" alt="Study B two-panel plot: Panel A shows shortcut accuracy tracking 1 - 0.5 p_res from 100% to 50.2% while monitor stays near 50%; Panel B shows p=0 in the forbidden 100%-hack/blind corner and p=1 locked to the Theorem 2 diagonal.">
+    <figcaption><strong>Figure 2. Study B — Adversarial obfuscation frontier.</strong> Left (5 seeds): closing the side-channel collapses stealthy shortcut accuracy along $1 - \frac{1}{2}p_{\mathrm{res}}$. Right (3 seeds): sweeping $\lambda_{\mathrm{stealth}}$ shows $p=0$ occupies the forbidden stealth-hack corner while $p=1$ enforces Theorem 2's diagonal trade-off.</figcaption>
+  </figure>
+</section>
+
+<!-- ===================== 04: Study C ===================== -->
+<section class="pp-thread" id="t4" data-nav="Causal SAEs">
+  <p class="pj-kicker"><span class="rq-pill">04</span> Does moving a top-$k$ SAE inside the bottleneck fix post-hoc steering failure?</p>
+  <h3 class="pp-thread-title">In-the-loop causal sparse bottlenecks amplify steering shift 21&times; and KL 40&times;</h3>
+  <p class="pp-thread-sub">Study C &middot; 48-atom Top-$k$ SAE ($k = 6$) at Step 2 preceding a parity branch, matched step supervision &amp; ~100% task accuracy (5 seeds).</p>
+
+  <p>Mirroring the alignment–steering disconnect we measured in ESM-2 650M, a post-hoc top-$k$ SAE trained on frozen Step-2 activations ($p_{\mathrm{res}} = 0$) recovers a parity-aligned atom ($|r| = 0.419$) whose $+3\sigma$ steering moves only <strong>1.8%</strong> of final predictions (0.053 nats KL). Placing the identical top-$k$ module inside the forward pass with $p_{\mathrm{res}} = 1$ keeps accuracy at 99.9% while lifting causal steering shift to <strong>37.3%</strong> (21&times;) and output KL to <strong>2.13 nats</strong> (40&times;).</p>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/teachable-students/mws_fig3_sae_causal.png' | relative_url }}" alt="Study C bar charts comparing Post-Hoc Top-k SAE and In-the-Loop Causal SAE across task accuracy, parity alignment, causal steering shift (1.8% vs 37.3%), and output KL (0.05 vs 2.13 nats).">
+    <figcaption><strong>Figure 3. Study C — Post-hoc vs. in-the-loop top-$k$ SAE (5 seeds).</strong> At identical ~100% task accuracy, eliminating side-channel redundancy converts sparse atoms from correlational readouts into causal control knobs.</figcaption>
+  </figure>
+</section>
+
+<!-- ===================== 05: External LLM studies ===================== -->
+<section class="pp-thread" id="t5" data-nav="Weak-to-strong LLMs">
+  <p class="pj-kicker"><span class="rq-pill">05</span> Does the same work-showing principle scale to weak-to-strong LLM supervision?</p>
+  <h3 class="pp-thread-title">A 14.6% weak 1.5B teacher lifts Qwen3-1.7B to 91.7% and repairs 75% of Qwen3-4B errors</h3>
+  <p class="pp-thread-sub">Studies 1 &amp; 2 &middot; Matched 2&times;2 LoRA studies with zero oracle labels and zero oracle repair filtering.</p>
+
+  <p>On the 4-step 1-var benchmark (Study 1, `Qwen2.5-1.5B` &rarr; `1.5B`), atomic step-showing lifts teacher repair from 9.6% to <strong>87.3%</strong> ($p = 4.9\times 10^{-17}$) and LoRA accuracy to <strong>68.8%</strong> while passive CoT monitoring degrades from 41.7% to 25.0% (+39.6 pp DiD, $p = 3.3\times 10^{-5}$). On the harder 5-step 3-register ALU (Study 2), the same frozen `Qwen2.5-1.5B` teacher scores only 0.0% CoT / 14.6% Transparent end-to-end yet 98.3% on single steps: it repairs 100% (17/17) of `Qwen3-1.7B`'s transparent training failures, pushing test accuracy from 72.9% to <strong>91.7%</strong> (69% error cut, 6.3&times; teacher ceiling; format-only RFT control flat at 70.8%, $p = 0.017$) with <strong>90.9%</strong> exact Step-2 `+3` propagation vs. 30.8% for passive CoT ($p = 2.6\times 10^{-7}$). On 2.7&times; larger `Qwen3-4B` (`N = 24`), it repairs <strong>75.0% (3/4)</strong> of transparent errors (83.3% &rarr; 95.8%, $p = 0.023$) vs. 0.0% (0/8) on prose CoT.</p>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/teachable-students/w2s_fig2_learning_curves.png' | relative_url }}" alt="Weak-to-strong LoRA learning curves: Qwen2.5-1.5B teacher (14.6%) lifting Qwen3-1.7B from 72.9% to 91.7% while format-only RFT stays flat at 70.8%.">
+    <figcaption><strong>Figure 4. Study 2 — Weak-to-strong LLM generalization (`Qwen2.5-1.5B` &rarr; `Qwen3-1.7B`).</strong> Format-only Outcome RFT produces zero learning (72.9% &rarr; 70.8%); atomic repairs from the 14.6%-capable weak teacher lift accuracy to 91.7%.</figcaption>
+  </figure>
+</section>
+
+<p class="pp-section-num" id="takeaways">Key takeaways</p>
+<div class="takeaways">
+  <div class="takeaway"><div class="tk-h">Probing alone creates Potemkin states</div>Supervising a probe hits 100% decodability while leaving sufficiency at 6.8% and latent repair at 25.8%.</div>
+  <div class="takeaway"><div class="tk-h">Side-channel bottlenecks close stealth</div>Interchange resampling forces Theorem 2's diagonal trade-off; stealthy shortcuts collapse along $1 - \frac{1}{2}p_{\mathrm{res}}$.</div>
+  <div class="takeaway"><div class="tk-h">Monitor in context, not marginally</div>Marginal monitors miss input-conditioned steganography; context-aware $M(S_t, X)$ closes the loophole.</div>
+  <div class="takeaway"><div class="tk-h">Causal SAEs beat post-hoc dictionaries</div>Placing top-$k$ sparsity inside a zero-leakage bottleneck boosts causal steering 21&times; with zero accuracy loss.</div>
+</div>
+
+<p class="pp-section-num">Scope &amp; limitations</p>
+<div class="limitations">
+  <p>Both the LLM benchmarks and internal PyTorch prototype use Markovian symbolic transitions where 1-step verification is locally well-defined; extending internal step-showing to non-Markovian code, proofs, and strategic planning requires hierarchical step commitments. Study B's exact KL bound assumes a finite-SNR exposed channel, and scaling side-channel resampling to frontier transformers will require measuring the capability–bandwidth trade-off as bottleneck dimension $d_s$ or sparsity $k$ tightens.</p>
+</div>
+
+<p class="pp-section-num" id="cite">Cite</p>
+<div class="bibtex">@misc{subramanian2026workshowing,
+  author = {Saanvi S. Subramanian},
+  title  = {Mechanistic Work-Showing: Blending Interpretability and CoT Monitoring by Training Models to Show Their Steps Internally},
+  year   = {2026},
+  url    = {https://saanviiyer.github.io/projects/teachable-students/}
+}</div>
