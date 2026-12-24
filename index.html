@@ -12,6 +12,7 @@ description: >-
   <div class="home-grid">
     <div class="home-copy">
       <h1 class="home-hi">hello!</h1>
+      <p class="home-tagline">cs &amp; neurobiology at caltech &middot; ai for neuroscience, biology &amp; interpretability</p>
 
       <p>i'm saanvi, and i'm studying computer science and neurobiology at caltech. i am excited about frontier ai and its positive applications in science, specifically neuroscience, biology, and research. recently, i've been curious about alignment<sup id="ref1"><a href="#fn1">1</a></sup> and interpretability, models that can understand world mechanics, and the safe interfacing of human minds and machines.</p>
 
@@ -28,13 +29,61 @@ description: >-
 
     <aside class="home-aside">
       <img class="home-photo" src="{{ '/assets/images/saanvi.jpg' | relative_url }}" alt="Saanvi S. Subramanian" width="570" height="760">
+      <div class="home-card">
+        <p class="home-card-loc">pasadena, ca &middot; caltech</p>
+        <p class="home-card-email"><a href="mailto:{{ site.email }}">{{ site.email }}</a></p>
+        <div class="home-card-links">
+          <a href="{{ '/assets/pdfs/saanvi-cv.pdf' | relative_url }}" target="_blank" rel="noopener">cv</a>
+          <a href="https://scholar.google.com/citations?user=HwoynR4AAAAJ&hl=en" target="_blank" rel="noopener">scholar</a>
+          <a href="https://github.com/saanviiyer" target="_blank" rel="noopener">github</a>
+          <a href="https://x.com/saanvisub" target="_blank" rel="noopener">x</a>
+          <a href="https://saanviss.substack.com/" target="_blank" rel="noopener">substack</a>
+        </div>
+      </div>
     </aside>
   </div>
 
+  <div class="home-selected">
+    <div class="home-selected-head">
+      <h2 class="home-selected-title">selected work</h2>
+      <a class="home-selected-all" href="{{ '/projects/' | relative_url }}">all project pages &rarr;</a>
+    </div>
+    <ul class="home-selected-list">
+      <li>
+        <a href="{{ '/projects/clinical-ml/' | relative_url }}">
+          <span class="hs-name">Clinical AI for brain lesions</span>
+          <span class="hs-desc">anatomical priors for missed epileptic lesions &amp; clinical evaluation audits</span>
+          <span class="hs-tag">eccv &middot; neurips 2026</span>
+        </a>
+      </li>
+      <li>
+        <a href="{{ '/projects/protein-design/' | relative_url }}">
+          <span class="hs-name">Auditing protein-design agents</span>
+          <span class="hs-desc">six computational audits of scorers, verifiers, and benchmarks under selection</span>
+          <span class="hs-tag">ieee cibcb &middot; neurips 2026</span>
+        </a>
+      </li>
+      <li>
+        <a href="{{ '/projects/representations/' | relative_url }}">
+          <span class="hs-name">What do learned representations actually do?</span>
+          <span class="hs-desc">steerable heading attractors, decoding vs. dynamical use, and delay recovery</span>
+          <span class="hs-tag">iros &middot; neurips 2026</span>
+        </a>
+      </li>
+      <li>
+        <a href="{{ '/writing/apical-dust/' | relative_url }}">
+          <span class="hs-name">Our brains don't run on backprop, so why do our models?</span>
+          <span class="hs-desc">local learning rules, matched forgetting baselines, and forward-only transformers</span>
+          <span class="hs-tag">writing</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+
   <ol class="home-foot">
-    <li id="fn1">huggingface-gate took me down many rabbit holes.</li>
-    <li id="fn2">current faves: ariana grande (the most soulful voice of our generation), adela, joji, doja cat, tame impala. i love a well-produced pop song with vocal stacks!</li>
-    <li id="fn3">my post-agi plan is to be a singer. i am trying to teach myself carnatic singing.</li>
-    <li id="fn4">i enjoy rallying more than playing full games. friendly matches are my jam.</li>
+    <li id="fn1">huggingface-gate took me down many rabbit holes. <a class="fn-back" href="#ref1" aria-label="Back to reference 1">&crarr;</a></li>
+    <li id="fn2">current faves: ariana grande (the most soulful voice of our generation), adela, joji, doja cat, tame impala. i love a well-produced pop song with vocal stacks! <a class="fn-back" href="#ref2" aria-label="Back to reference 2">&crarr;</a></li>
+    <li id="fn3">my post-agi plan is to be a singer. i am trying to teach myself carnatic singing. <a class="fn-back" href="#ref3" aria-label="Back to reference 3">&crarr;</a></li>
+    <li id="fn4">i enjoy rallying more than playing full games. friendly matches are my jam. <a class="fn-back" href="#ref4" aria-label="Back to reference 4">&crarr;</a></li>
   </ol>
 </section>
