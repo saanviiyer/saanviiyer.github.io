@@ -1,0 +1,197 @@
+---
+layout: project
+title: "Interpreting protein language models"
+permalink: /projects/protein-interpretability/
+redirect_from:
+  - /projects/protein-lm-interpretability/
+  - /projects/white-box-protein-eval/
+authors: "Saanvi S. Subramanian"
+affiliation: "California Institute of Technology"
+shorttitle: "Protein LM interpretability"
+summary: "A linear probe decodes residue contacts from ESM-2 650M at AUC 0.909 on unseen folds, yet projecting those directions out of the residual stream moves ESM-2's own contact head by at most 0.014. Across fold-split structural probing, functional activation steering, 16,384-feature sparse autoencoders, and null-model audits, we test what biological language models genuinely compute versus what probes merely read."
+venues:
+  - "Structural probing &amp; causal ablations (1,500 fold-split SCOPe domains, ESM-2 650M &amp; 8M)"
+  - "Functional interventions, top-k SAEs, and null-model audits (ESM-2 650M &amp; HyenaDNA)"
+links:
+  - label: "Full write-up"
+    url: "/writing/interpretability/"
+  - label: "Evaluations overview"
+    url: "/projects/evaluations/"
+provenance_note: "All experiments use benign, published structures and assays under a fixed biosecurity boundary (348 resistance/toxin domains excluded before download; no novel sequences generated, no wet-lab validation, and no fitted steering directions released)."
+provenance:
+  - label: "Structural corpus"
+    value: "1,500 SCOPe domains split strictly by SCOP fold (1,050 train / 151 val / 299 test across 494 / 69 / 135 folds; 55,817 test residues, 6.4M test pairs); confidence intervals bootstrapped over the 135 test folds"
+  - label: "Structural probes"
+    value: "ESM-2 650M (34 hidden states) &amp; 8M; multinomial logistic regression for per-residue targets and rank-64 bilinear probes for pairs; best layer chosen on validation for every model and control"
+  - label: "Functional panel"
+    value: "ProteinGym DMS fitness assays (initial 10 assays, 72–212 residues; expanded A100 depth sweep on 22 proteins, 11 train / 11 test across 15 layers; split-half ceiling 0.71–0.85)"
+  - label: "Sparse autoencoder"
+    value: "16,384-feature top-k SAE at ESM-2 650M layer 30 (12.8&times; overcomplete, k = 48 active/residue, 3 seeds; FVU 0.149, recon cosine 0.914, dead features 2.6–3.4%)"
+  - label: "Pooling &amp; nucleotide audits"
+    value: "Protein-disjoint 157/44 split (7,074 train / 1,994 test variants) vs. 20-seed Gaussian random projections; HyenaDNA reading-frame test on 24 coding sequences vs. order-0/order-2 Markov chains"
+---
+
+<div class="stat-row">
+  <div class="stat"><div class="n">0.909 vs 0.014</div><div class="l">Contact probe AUC on unseen folds vs. max shift on ESM-2's contact head when removing the probe's top 8 directions</div></div>
+  <div class="stat"><div class="n">0.75 cos &rarr; ~0</div><div class="l">Steering effect of attribution-selected SAE atoms (&minus;0.0035 to +0.0078) vs. 77–95% recovery by anti-aligned atoms</div></div>
+  <div class="stat"><div class="n">z = 16.24 &rarr; &minus;0.004</div><div class="l">Layer-32 functional claim under a random null vs. sign inversion against the generic mean-shift null</div></div>
+  <div class="stat"><div class="n">&minus;0.133 AUC</div><div class="l">Contact AUC lost by picking the intrinsic-dimension minimum (layer 23) instead of peak decodability (layers 32–33)</div></div>
+</div>
+
+<figure class="pp-fig">
+  <img src="{{ '/assets/images/protein-lm-interpretability/contact-by-depth.png' | relative_url }}" alt="Contact AUC against relative depth for ESM-2 650M, ESM-2 8M, untrained 650M, and shuffled sequence against the 0.695 length-and-separation baseline.">
+  <figcaption><strong>Figure 1. Contact decodability across network depth (1,500 fold-split SCOPe domains).</strong> Sequence separation and chain length alone reach AUC 0.695 (dotted). ESM-2 650M stays near that baseline through the first half of the network before climbing to 0.909 in late layers, while ESM-2 8M, an untrained 650M network, and shuffled sequences never clear the length-only floor. Reference lines mark ESM-2's attention contact head (0.922) and ESMFold (0.997, trained on PDB).</figcaption>
+</figure>
+
+<!-- ===================== 01: Structure decoding ===================== -->
+<section class="pp-thread" id="t1" data-nav="Structure">
+  <p class="pj-kicker"><span class="rq-pill">01</span> What protein structure is genuinely decodable beyond trivial baselines?</p>
+  <h3 class="pp-thread-title">ESM-2 650M clearly encodes 3D structure on unseen folds, well above strong controls</h3>
+  <p class="pp-thread-sub">1,500 SCOPe domains split by SCOP fold (135 held-out folds; 55,817 test residues; 6.4M residue pairs); layers selected on validation.</p>
+
+  <p>Splitting by SCOP fold ensures no test protein shares a fold, superfamily, or family with training data, blocking architecture memorization. Because sequence proximity alone yields AUC 0.695 on contacts and a &plusmn;5-residue one-hot window hits 0.780 on 3-state secondary structure, every probe is compared against the strongest baseline—including an untrained 650M network (which reaches 0.652 on binding sites from architecture alone) and composition-preserving shuffled sequences (0.645 on contacts).</p>
+
+  <div class="nv-table-wrap">
+    <p class="nv-table-cap">Table 1 &middot; Structural decodability on held-out SCOPe folds vs. strongest control</p>
+    <table class="nv-table">
+      <thead><tr><th>Target</th><th>ESM-2 650M</th><th>Strongest control</th><th>Control type</th></tr></thead>
+      <tbody>
+        <tr><td>Secondary structure (3-state)</td><td><strong>0.956</strong></td><td>0.780</td><td>&plusmn;5 one-hot window</td></tr>
+        <tr><td>Secondary structure (8-state)</td><td><strong>0.913</strong></td><td>0.745</td><td>&plusmn;5 one-hot window</td></tr>
+        <tr><td>Solvent accessibility</td><td><strong>0.906</strong></td><td>0.765</td><td>&plusmn;5 one-hot window</td></tr>
+        <tr><td>Ligand-binding site</td><td><strong>0.843</strong></td><td>0.652</td><td>Untrained ESM-2 650M</td></tr>
+        <tr><td>Residue contact</td><td><strong>0.909</strong></td><td>0.695</td><td>Length &amp; separation</td></tr>
+        <tr><td>7-bin distance (macro AUC)</td><td><strong>0.774</strong></td><td>0.680</td><td>Length &amp; separation</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>All six targets clear their controls cleanly, though linear residual probes still hit sharp limits: top-L/5 long-range contact precision is 0.533 versus 0.745 for ESM-2's attention contact head; 7-bin distance accuracy (0.640) sits below the 0.666 majority class (Spearman 0.501); and binding-site average precision is 0.396 (base rate 0.091 across 68 labeled test domains).</p>
+</section>
+
+<!-- ===================== 02: Redundancy & causal use ===================== -->
+<section class="pp-thread" id="t2" data-nav="Ablation &amp; use">
+  <p class="pj-kicker"><span class="rq-pill">02</span> Is contact structure localized—and does ESM-2's own contact head use it?</p>
+  <h3 class="pp-thread-title">Information is widely distributed, and removing probe directions barely moves the model</h3>
+
+  <p>Projecting out the single top direction of the rank-64 bilinear contact probe costs only 0.011 AUC (identical to removing the top PC at 0.012). Removing the top 8 directions drops the frozen probe from 0.909 to 0.854, yet refitting the probe on the ablated embeddings immediately recovers <strong>0.889</strong>—and removing all 64 probe directions and refitting still leaves <strong>0.847</strong> (far above the 0.695 floor).</p>
+
+  <p>More decisively, intervening inside the forward pass by projecting those top 8 probe directions out of the residual stream shifts ESM-2's own attention-based contact head by at most <strong>0.014</strong> (peaking at layer 29, vs. &le;0.0003 for 8 random directions). A positive control confirms the intervention machinery works: removing the top 8 principal components at the token embedding collapses the contact head from 0.922 to <strong>0.646</strong>.</p>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/protein-lm-interpretability/redundancy-and-edit.png' | relative_url }}" alt="Panel A: contact AUC before/after removing top-8 and all-64 probe directions with refitting. Panel B: ESM-2 contact-head AUC when projecting out top-8 probe directions vs. random directions across layers.">
+    <figcaption><strong>Figure 2. Ablating probe directions offline vs. inside the forward pass.</strong> Left (A): refitting dissolves most of the apparent localization drop (0.909 &rarr; 0.854 frozen &rarr; 0.889 refit; 0.847 even after deleting all 64 directions). Right (B): projecting the same 8 directions out of the residual stream dips ESM-2's contact head from 0.922 to 0.908 at layer 29.</figcaption>
+  </figure>
+
+  <div class="finding">
+    <div class="fn-label">Key Finding</div>
+    <p>Probing, refitting, and causal intervention answer three different questions. Contact information is genuinely encoded and redundantly distributed, but ESM-2's own contact prediction barely depends on the linear directions the probe selects.</p>
+  </div>
+</section>
+
+<!-- ===================== 03: Layer selection ===================== -->
+<section class="pp-thread" id="t3" data-nav="Layer choice">
+  <p class="pj-kicker"><span class="rq-pill">03</span> Does the intrinsic-dimension minimum identify the best layer for structure?</p>
+  <h3 class="pp-thread-title">The unsupervised ID minimum picks layer 23 while structure peaks at layers 32–33</h3>
+
+  <p>A widely used label-free heuristic selects the layer with minimum intrinsic dimension (ID) as the most abstract representation. Overlaid on the same SCOPe panel, whole-protein ID hits a flat minimum of 2.09 around layer 23 (four layers sit within 0.02), whereas contact, secondary-structure, and accessibility probes keep climbing through layers 32–33. Selecting layer 23 costs <strong>&minus;0.133 contact AUC</strong>, &minus;0.076 on 3-state secondary structure, and &minus;0.061 on solvent accessibility (overall layer correlation r &approx; &minus;0.57, turning positive over the final ten layers).</p>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/protein-lm-interpretability/id-vs-decodability.png' | relative_url }}" alt="Top: intrinsic dimension peaking at layer 5 and hitting a flat minimum near layer 23. Bottom: contact AUC, SS3 accuracy, and accessibility AUC peaking at layers 32 and 33.">
+    <figcaption><strong>Figure 3. Intrinsic dimension vs. structural decodability across depth.</strong> Dots mark each supervised probe's peak layer (32–33), well past the flat ID minimum near layer 23. (Caveat: ID is computed on whole-protein mean-pooled vectors, whereas probes are per-residue; direct remote-homology sweeps remain to be tested.)</figcaption>
+  </figure>
+</section>
+
+<!-- ===================== 04: Functional depth & controls ===================== -->
+<section class="pp-thread" id="t4" data-nav="Functional depth">
+  <p class="pj-kicker"><span class="rq-pill">04</span> Where is mutational fitness causally accessible—and when do controls invert the answer?</p>
+  <h3 class="pp-thread-title">The null model selects the layer: z = 16.24 at layer 32 inverts to &minus;0.0041</h3>
+  <p class="pp-thread-sub">Forward-hook interventions along within-protein centered fitness directions in ESM-2 650M across ProteinGym DMS assays.</p>
+
+  <p>Injecting a within-protein centered high-minus-low fitness direction via forward hooks initially pointed to an interior maximum near three-quarter depth (with a 95&times; architectural collapse from layer 32 to 33 caused by <code>emb_layer_norm_after</code>, and absolute recovery never exceeding 10% of true functional differences). Expanding the sweep to 22 proteins (11 train / 11 test across 15 layers) showed that the layer-24 point estimate (+0.0929 vs. +0.0933) carries a wide interval ([&minus;0.1393, +0.3922]) and is confounded with distance to readout (&rho; = &minus;0.873); under a dose-free paired-variant intervention, only depths 0.48 and 0.61 clear zero.</p>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/biology-lm-interpretability/fig_depth.png' | relative_url }}" alt="Directional margin over mean-shift null across relative depth for two independent fitness contrast definitions.">
+    <figcaption><strong>Figure 4. Directional margin across depth.</strong> Two independent high-vs-low fitness contrasts show interior positive margins and diverge near the output; wider 22-protein dose-free replication places the surviving margin nearer half depth (0.48–0.61).</figcaption>
+  </figure>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/biology-lm-interpretability/per-protein-margins.png' | relative_url }}" alt="Per-protein directional margins at layer 20 across 12 held-out proteins, spanning a 23x range.">
+    <figcaption><strong>Figure 5. Per-protein heterogeneity at layer 20 (12 held-out proteins).</strong> Mean margin is +0.1720 (95% CI [+0.1182, +0.2359]), but margins span 23&times;—and on TAT_HV1BR the fitted direction moves opposite to fitness, appearing positive only because the null moves farther wrong.</figcaption>
+  </figure>
+
+  <p>Most strikingly, conventional matched-norm random and orthogonal nulls on a distance-to-centroid readout crown depth 0.97 (layer 32) at <strong>z = 16.24</strong>—the single largest statistic in any sweep—because they miss the generic in-distribution shift. Switching to a generic mean-shift null on a directional readout flips the sign outright to <strong>&minus;0.0041</strong> (+0.0757 null vs. +0.0716 fitted). Across all 12 white-box claims tested, six invert once the stiff control is enforced.</p>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/biology-lm-interpretability/nulls-at-layer32.png' | relative_url }}" alt="Four directions at layer 32 under distance readout vs. directional readout showing the mean-shift null overtaking the fitted direction.">
+    <figcaption><strong>Figure 6. How the null selects your layer (layer 32).</strong> Left: distance readout makes the fitted direction tower over random/orthogonal nulls (z = 16.24), though the mean shift already explains two-thirds of the move. Right: on directional faithfulness, the mean-shift null (+0.0757) beats the fitted direction (+0.0716).</figcaption>
+  </figure>
+</section>
+
+<!-- ===================== 05: SAEs & pooling ===================== -->
+<section class="pp-thread" id="t5" data-nav="SAEs &amp; pooling">
+  <p class="pj-kicker"><span class="rq-pill">05</span> Do decoder-aligned SAE atoms or mean-pooled activations capture causal effects?</p>
+  <h3 class="pp-thread-title">Attribution-selected SAE atoms steer at ~0, while pooled activations score at chance</h3>
+
+  <p>We trained 16,384-feature top-k sparse autoencoders at ESM-2 650M layer 30 (3 seeds, k = 48, FVU 0.149, reconstruction cosine 0.914). In every seed, the most perturbation-responsive atom is also the most decoder-aligned (cosine 0.734–0.763)—yet steering it produces essentially zero causal effect (&minus;0.0035, +0.0037, +0.0078 vs. +0.0389 supervised). Conversely, single atoms that recover <strong>77–95%</strong> of the supervised effect are strongly <em>anti-aligned</em> (cosine &minus;0.68, &minus;0.39, &minus;0.67), and seven steering-capable candidates remain silent under activation attribution (rank &gt;15,000 of 16,384).</p>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/biology-lm-interpretability/alignment-vs-efficacy.png' | relative_url }}" alt="Decoder cosine vs. single-atom steering effect for 39 candidate atoms across 3 seeds showing high-cosine atoms near zero and best-steering atoms at negative cosine.">
+    <figcaption><strong>Figure 7. Decoder alignment vs. causal steering efficacy (39 candidate atoms, 3 seeds).</strong> Circled attribution-selected atoms sit at cosine ~0.75 with near-zero steering effect, while effective single atoms sit at negative cosine (overall r = +0.445).</figcaption>
+  </figure>
+
+  <p>On predicting whether an intervention altered model outputs (protein-disjoint 157/44 split; 7,074 train / 1,994 test variants), mean-pooled activations score <strong>AUC 0.4931</strong> (chance) and degrade an intervention-parameter predictor from 0.8338 to 0.6319. A 20-seed Gaussian random projection matches PCA at 2 components and outperforms it by 5 SD at 8 components—showing nuisance variance dominates pooled geometry (whereas two scalar boundary-margin features reach 0.8846).</p>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/biology-lm-interpretability/fig_pooling.png' | relative_url }}" alt="AUC vs. components retained for PCA of mean-pooled activations vs. 20-seed Gaussian random projection.">
+    <figcaption><strong>Figure 8. Mean-pooled activations lose to a random projection.</strong> Adding PCA components degrades outcome prediction, and a Gaussian random projection beats leading activation PCs from 4 to 16 components.</figcaption>
+  </figure>
+
+  <div class="nv-table-wrap">
+    <p class="nv-table-cap">Table 2 &middot; How biological LM SAE studies validate features</p>
+    <table class="nv-table">
+      <thead><tr><th>Study</th><th>Model</th><th>Validated against</th><th>Control reported</th></tr></thead>
+      <tbody>
+        <tr><td>InterPLM</td><td>ESM-2 8M–3B</td><td>Swiss-Prot annotations, LLM descriptions</td><td><span class="nv-chip">annotation overlap</span></td></tr>
+        <tr><td>Adams et al. / Gujral et al. / Parsan et al.</td><td>ESM-2 650M–3B</td><td>InterPro, GO enrichment, UniProt, contacts</td><td><span class="nv-chip">overlap / enrichment</span></td></tr>
+        <tr><td>Villegas Garcia &amp; Ansuini</td><td>ESM-2 8M</td><td>Zinc-finger motifs in generated sequences</td><td><span class="nv-chip">random latent</span></td></tr>
+        <tr><td>Guan et al.</td><td>HyenaDNA-small-32k</td><td>JASPAR motifs</td><td><span class="nv-chip">annotation overlap</span></td></tr>
+        <tr class="nv-ours"><td>This work</td><td>ESM-2 650M, HyenaDNA</td><td>Measured DMS fitness contrast &amp; SCOPe ablations</td><td><span class="nv-chip nv-chip-no">mean-shift null + ceiling</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===================== 06: Null-model checks ===================== -->
+<section class="pp-thread" id="t6" data-nav="Null models">
+  <p class="pj-kicker"><span class="rq-pill">06</span> Does a genomic interpretability probe actually require the concept in its name?</p>
+  <h3 class="pp-thread-title">An order-0 Markov chain passes a reading-frame test that HyenaDNA fails</h3>
+
+  <p>On 24 coding sequences, HyenaDNA sits at chance on a frame-anchored stop-codon contrast (+0.00058, 95% CI [&minus;0.00045, +0.00161], 14/24 signed, p = 0.54). Yet an order-0 periodic Markov chain—which models only base frequencies modulo 3 and cannot represent a codon—passes (+0.00092, 22/24), and an order-2 chain clears 6&times; HyenaDNA's effect (24/24). Removing period-3 structure collapses every estimate to zero or negative, showing the probe measures periodicity rather than reading frame. Separately, an entropy-steering direction in HyenaDNA looks specific (&minus;0.984 nats vs. +0.05 nulls), yet 0 of 250 steered cells lower entropy while preserving accuracy (dropping to 0.257 vs. 0.25 chance).</p>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/biology-lm-interpretability/fig_frame.png' | relative_url }}" alt="Reading-frame test across HyenaDNA, periodic Markov chains, and aperiodic controls showing aperiodic models collapsing to zero.">
+    <figcaption><strong>Figure 9. Null-model test of the reading-frame probe.</strong> Periodic Markov chains pass without representing codons, while aperiodic controls collapse to zero—demonstrating why interpretability probes require null models, not just null sequences.</figcaption>
+  </figure>
+</section>
+
+<p class="pp-section-num" id="takeaways">Key takeaways</p>
+<div class="takeaways">
+  <div class="takeaway"><div class="tk-h">Separate decoding, refit, and use</div>Contact structure decodes at 0.909 on unseen folds, recovers to 0.889 after ablating top-8 directions, and barely moves ESM-2's contact head (&le;0.014).</div>
+  <div class="takeaway"><div class="tk-h">Use stiff controls &amp; positive checks</div>Generic mean-shift nulls invert layer-32 functional claims (z = 16.24 &rarr; &minus;0.0041), while positive PC ablations (0.922 &rarr; 0.646) verify interventions can move the readout.</div>
+  <div class="takeaway"><div class="tk-h">Do not trust alignment alone</div>Attribution-selected SAE atoms (cosine ~0.75) steer at ~0, whereas anti-aligned atoms recover 77–95% of the supervised shift.</div>
+  <div class="takeaway"><div class="tk-h">Test probes on null models</div>An order-0 Markov chain passing a reading-frame probe exposes what the metric actually measures before attributing failure or success to the model.</div>
+</div>
+
+<p class="pp-section-num">Scope &amp; limitations</p>
+<div class="limitations">
+  <p>Structural ablations evaluate one model family (ESM-2 650M/8M), one probe class (rank-64 bilinear), and one internal readout (ESM-2's contact head); stronger nonlinear probes or alternative readouts could reveal larger causal pathways. Intrinsic dimension was computed on whole-protein mean-pooled vectors rather than per-residue activations and has not yet been compared on remote homology directly. Functional depth interventions apply to ESM-2 protein representations only (nucleotide interventions remain open), absolute functional recovery stays &le;10%, and all work adheres to a fixed biosecurity boundary using benign, published proteins with no released steering vectors.</p>
+</div>
+
+<p class="pp-section-num" id="cite">Cite</p>
+<div class="bibtex">@misc{subramanian2026proteininterp,
+  author = {Saanvi S. Subramanian},
+  title  = {Interpreting Protein Language Models: Decodability, Causal Use, and Null-Model Controls},
+  year   = {2026},
+  url    = {https://saanviiyer.github.io/projects/protein-interpretability/}
+}</div>

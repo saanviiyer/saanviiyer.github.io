@@ -87,6 +87,24 @@ permalink: /projects/
     </article>
 
     <article class="rx-item rx-card">
+      <a class="rx-thumb" href="{{ '/projects/protein-interpretability/' | relative_url }}" aria-label="Interpreting protein language models">
+        <img src="{{ '/assets/images/protein-lm-interpretability/contact-by-depth.png' | relative_url }}" alt="Contact AUC across relative depth showing ESM-2 650M climbing to 0.909 against the 0.695 length-and-separation baseline, 8M model, untrained network, and shuffled sequence" loading="lazy">
+        <span class="rx-badge">Protein Interp</span>
+      </a>
+      <div class="rx-card-body">
+        <h3 class="rx-title"><a href="{{ '/projects/protein-interpretability/' | relative_url }}">Interpreting protein language models</a></h3>
+        <p class="rx-meta">Fold-split SCOPe probing, functional steering, top-k SAEs &amp; null-model audits</p>
+        <p class="rx-desc">Linear probes decode contacts from ESM-2 at AUC 0.909 on unseen folds, yet ablating those directions moves the model's contact head by &le;0.014; attribution-selected SAE atoms steer at zero while mean-shift nulls invert 6 of 12 claims.</p>
+        <div class="rx-card-actions">
+          <a class="rx-cta" href="{{ '/projects/protein-interpretability/' | relative_url }}">Project page &rarr;</a>
+          <div class="rx-pills">
+            <a href="{{ '/writing/interpretability/' | relative_url }}">Writing</a>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="rx-item rx-card">
       <a class="rx-thumb" href="{{ '/projects/evaluations/' | relative_url }}" aria-label="When evaluations become objectives">
         <img src="{{ '/assets/images/wmdp-bio-audit/option-only.png' | relative_url }}" alt="Accuracy of two question-blind rules on WMDP-Bio against the 25 percent chance line: a longest-answer rule at 46.5 percent and a question-blind classifier at 34.6 percent" loading="lazy">
         <span class="rx-badge">Evaluations</span>
