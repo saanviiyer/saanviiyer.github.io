@@ -817,6 +817,8 @@ body.is-post #neural-bg { display: none; }
 /* width:0 with min-width:100% keeps a long caption from widening its tile. */
 .pf-cap { color: var(--muted); display: block; font-size: 0.78rem; line-height: 1.48; padding-top: 8px; width: 0; min-width: 100%; overflow-wrap: break-word; }
 .pf-item:hover .pf-cap { color: var(--ink); }
+.pf-sublink { color: var(--accent); text-decoration: none; font-weight: 500; }
+.pf-sublink:hover { text-decoration: underline; text-underline-offset: 2px; }
 .pf-play {
   align-items: center;
   background: rgba(33, 27, 24, 0.75);
