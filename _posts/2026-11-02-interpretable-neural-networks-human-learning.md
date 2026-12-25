@@ -44,7 +44,7 @@ My question is whether an interpretable neural network, fitted to people's choic
 
 ## The tasks
 
-The data are 487 people. Each person completed four <span class="ft-def" tabindex="0">bandit tasks<span class="ft-pop" role="tooltip">Repeated choices between options with unknown payoffs. The name comes from slot machines, the "one-armed bandits".</span></span> of 200 choices, so we have 800 choices per person. Task order is counterbalanced. The options are called <em>arms</em>, and they appear on screen as shapes.
+The data cover 487 people. Each person completed four <span class="ft-def" tabindex="0">bandit tasks<span class="ft-pop" role="tooltip">Repeated choices between options with unknown payoffs. The name comes from slot machines, the "one-armed bandits".</span></span> of 200 choices, giving 800 choices per person, with counterbalanced task order. We call the options <em>arms</em>, and they appear on screen as shapes.
 
 There are two families of task. In the four-armed <strong>drift</strong> tasks, each arm pays 1 to 100 points, and the payoffs wander by a median of 4 points per trial, with larger jumps at block changes. In the two-armed <strong>probabilistic</strong> tasks, an arm pays 100 points or nothing, by chance, and the better arm flips at block changes. Each family also has a <strong>cued</strong> version, where the arms change to new shapes at every block change, and an <strong>uncued</strong> version, where the shapes never change. The cue tells you that something changed. It does not tell you which arm is now best.
 
@@ -81,7 +81,7 @@ The disentangling comes from a bottleneck. Every connection pays a penalty for c
 
 <figure class="ft-fig">
   <div class="ft-card" data-ir="bottleneck"></div>
-  <figcaption><strong>The bottleneck.</strong> Slide the penalty. The diagram is schematic, and which latents close differs between fits. The penalties, mean open latents and held-out likelihoods are measured across the original fits.</figcaption>
+  <figcaption><strong>The bottleneck.</strong> Slide the penalty. The diagram is schematic, and which latents close differs between fits. I measured the penalties, mean open latents, and held-out likelihoods across the original fits.</figcaption>
 </figure>
 
 The original fits have 30 copies per penalty, with the same starting weights and different participants. The best fit has a penalty of 0.005 and three active latents, and that is where I started. On this fit, I set latent 3 to different values, left everything else as observed, and measured latent 2's learning rate. Moving latent 3 from its typical off value to its typical on value raises that learning rate from 0.45 to 0.72.
@@ -255,7 +255,7 @@ The probabilistic tasks give the same winner, at 0.5039, with a median decay of 
 
 ## Does any of this hold in other data?
 
-I added two public datasets to see what generalizes, and I validated each one before touching the real comparison. <a href="#ref-bahrami2020">Bahrami and Navajas (2020)</a> shared data from a four-armed drift task, in the paradigm of <a href="#ref-daw2006">Daw et al. (2006)</a>. <a href="#ref-beron2022">Beron et al. (2022)</a> shared data from mice on a two-armed task with sudden reversals.
+I added two public datasets to see what generalizes, and I validated each one before touching the real comparison. <a href="#ref-bahrami2020">Bahrami and Navajas (2020)</a> shared data from a four-armed drift task following <a href="#ref-daw2006">Daw et al. (2006)</a>. <a href="#ref-beron2022">Beron et al. (2022)</a> shared data from mice on a two-armed task with sudden reversals.
 
 <div class="ir-wrap">
 <table class="ir-table">
@@ -302,7 +302,7 @@ I found no evidence of a dynamic learning rate in our 487 participants. The arm 
 
 Fits differ inside, and learning rates agree least across fits, so I would not read a mechanism from a single fit. Q plus unchosen decay wins held out in our tasks and does not win in the Bahrami data. The finding that people learn more from losses repeats in two human datasets, but I hold it loosely, because asymmetry can be faked and it can be missed.
 
-The practical message is to <strong>treat a mechanism read from a disentangled RNN as a hypothesis, and check it with a targeted test that has been validated on known answers</strong>. The network is still useful in that role, since it pointed me to unchosen decay.
+The practical message is to <strong>treat a mechanism read from a disentangled RNN as a hypothesis, and check it with a targeted test you validate on known answers</strong>. The network stays useful in that role, since it pointed me to unchosen decay.
 
 ## What's next?
 

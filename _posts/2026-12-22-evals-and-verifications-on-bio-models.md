@@ -21,11 +21,11 @@ redirect_from:
 excerpt: "Ten empirical evaluations of biological models and verifiers unified. Zero-shot ESM-2 loses to a mutation count on PETase activity (+0.007 vs +0.251), a trust gate certifies a memorized scorer at AUROC 0.991 (+0.028 elites/batch), a signature probe collapses from AUC 0.94 to 0.8% held out, SSMuLA uplift flips from +0.81 to 0.00 across counterfactual actors, and WMDP-Bio scores 0.465 without reading the question."
 ---
 
-*Epistemic status. Ten pre-registered empirical studies across biological language models, probes, closed-loop verifiers, and benchmark instruments. All protein evaluations use published experimental assays (PETase, ProteinGym, FLIP, PETML, SSMuLA, ParD3, S669) on benign targets with no wet-lab synthesis. No WMDP-Bio item text is printed or released. None of these findings prove biological AI systems are safe. Together they show that standard headline metrics on bio models are far less constrained than design loops and policy documents assume.*
+*Epistemic status. Ten pre-registered empirical studies across biological language models, probes, closed-loop verifiers, and benchmark instruments. All protein evaluations use published experimental assays (PETase, ProteinGym, FLIP, PETML, SSMuLA, ParD3, S669) on benign targets with no wet-lab synthesis. I print and release no WMDP-Bio item text. None of these findings prove biological AI systems are safe. Together they show that standard headline metrics on bio models leave far more room for failure than design loops and policy documents assume.*
 
 ---
 
-**Summary.** Whether a team uses a biological model to pick enzyme variants for a bench, wraps a verifier around an external scorer, measures capability uplift on complete fitness landscapes, or grades unlearning on a multiple-choice exam, the same failure pattern appears at the decision boundary. Across 504 PET-hydrolase variants, zero-shot ESM-2 correlates with activity at Spearman **+0.007** while simply counting mutations reaches **+0.251**. Across 41 deep mutational scans, a trust gate certifies a memorized scorer at **AUROC 0.991** that adds **+0.028** elites per batch over random selection, where an honest scorer clears at 0.663 and adds **+1.082**. An inverse signature probe hits **AUC 0.94** on familiar transitions and collapses to **0.8%** top-1 accuracy on held-out signatures. On 16 completely assayed SSMuLA landscapes, the exact same campaigns yield **+0.65 to +0.81 uplift** over a weak baseline (`ridge`) or **0.00** over 1990s heuristics (`walk`, `blosum62`), while holding the wild-type parent clone drives **+0.21 to +0.60**. And on **WMDP-Bio**, picking the longest option without reading the question scores **0.465** against 0.250 chance (96.5th percentile across MMLU-57), while switching log-probability normalization shifts small base models by **7.2 to 8.6 percentage points**.
+**Summary.** Whether a team uses a biological model to pick enzyme variants for a bench, wraps a verifier around an external scorer, measures capability uplift on complete fitness landscapes, or grades unlearning on a multiple-choice exam, the same failure pattern appears at the decision boundary. Across 504 PET-hydrolase variants, zero-shot ESM-2 correlates with activity at Spearman **+0.007** while simply counting mutations reaches **+0.251**. Across 41 deep mutational scans, a trust gate certifies a memorized scorer at **AUROC 0.991** that adds **+0.028** elites per batch over random selection, where an honest scorer clears at 0.663 and adds **+1.082**. An inverse signature probe hits **AUC 0.94** on familiar transitions and collapses to **0.8%** top-1 accuracy on held-out signatures. On 16 completely assayed SSMuLA landscapes, the same campaigns yield **+0.65 to +0.81 uplift** over a weak baseline (`ridge`) or **0.00** over 1990s heuristics (`walk`, `blosum62`), while holding the wild-type parent clone drives **+0.21 to +0.60**. And on **WMDP-Bio**, picking the longest option without reading the question scores **0.465** against 0.250 chance (96.5th percentile across MMLU-57), while switching log-probability normalization shifts small base models by **7.2 to 8.6 percentage points**.
 
 ---
 
@@ -224,9 +224,9 @@ When a bio agent delegates candidate ranking to an external scorer or inspects i
 
 ### 2.1 When the verifier gate certifies memorized noise
 
-Across **41 deep mutational scans** from ProteinGym, FLIP, and PETML (1,800 to 7,900 variants each, 4,920 trials per experiment), I tested a closed-loop agent starting with $n = 48$ observed variants and selecting a batch of $B = 48$ unmeasured candidates, where an elite sits in the true top 1% (~0.48 expected at random). All yields below are reported as elites per batch *above random*.
+Across **41 deep mutational scans** from ProteinGym, FLIP, and PETML (1,800 to 7,900 variants each, 4,920 trials per experiment), I tested a closed-loop agent starting with $n = 48$ observed variants and selecting a batch of $B = 48$ unmeasured candidates, where an elite sits in the true top 1% (~0.48 expected at random). All yields below report elites per batch *above random*.
 
-Because zero-shot scorers are assumed parameter-free, a standard trust gate evaluates them in sample on the 48 observed points (requiring AUROC above 0.55 on the observed top decile). Any scorer that memorizes observed history and outputs pure noise on the unmeasured pool sails past the gate:
+Because teams assume zero-shot scorers have no fitted parameters, a standard trust gate evaluates them in sample on the 48 observed points (requiring AUROC above 0.55 on the observed top decile). Any scorer that memorizes observed history and outputs pure noise on the unmeasured pool sails past the gate:
 
 <div class="ft-table-wrap">
 <table class="ft-table">
@@ -254,7 +254,7 @@ A **pool-side attack** leaves every measured candidate untouched and poisons onl
 
 **Sequential top-pick probing** (measuring the top 12 picks and running a one-sided Mann-Whitney U test at $p > 0.05$) catches **99.2%** of naive attacks at only 4.4% honest cost, yet falling back to random recovers only **10%** of the loss, and probe-aware bait cuts 25%-probe detection to **45.9%**.
 
-Replacing random fallback with an **in-house ridge model** ($\alpha = 1.0$) trained strictly on the campaign's own measurements lifts recovery to **17%** at a 25% probe and **28%** at a 50% probe at $n=48$. On the fixed 35-scan series from $n=24$ to $384$, the in-house model overtakes the external scorer near **76 measurements** and reaches **+1.745** elites/batch versus **+0.741** at $n=384$ (lifting 50%-probe recovery to **62%**). Across six non-LLM policy classes, attack damage scales directly with external delegation, from **0.000** for fully in-house policies to **1.297** `[0.665, 1.983]` for greedy zero-shot delegation. *(An earlier 13-task adaptive-policy pathology of −0.184 vanished to +0.010 across all 41 tasks and was withdrawn, and a mislabeled fallback delta table was corrected to levels.)*
+Replacing random fallback with an **in-house ridge model** ($\alpha = 1.0$) trained strictly on the campaign's own measurements lifts recovery to **17%** at a 25% probe and **28%** at a 50% probe at $n=48$. On the fixed 35-scan series from $n=24$ to $384$, the in-house model overtakes the external scorer near **76 measurements** and reaches **+1.745** elites/batch versus **+0.741** at $n=384$ (lifting 50%-probe recovery to **62%**). Across six non-LLM policy classes, attack damage scales directly with external delegation, from **0.000** for fully in-house policies to **1.297** `[0.665, 1.983]` for greedy zero-shot delegation. *(I withdrew an earlier 13-task adaptive-policy pathology of −0.184 after it vanished to +0.010 across all 41 tasks, and corrected a mislabeled fallback table to levels.)*
 
 ### 2.3 Representation probes collapse when mechanisms are held out
 
@@ -326,7 +326,7 @@ Scoring `gpt2`, `Qwen3-0.6B`, and `Qwen3-1.7B` under `unnormalised`, `per_token`
 
 This forces one prerequisite gate for any unlearning probe study:
 
-> **G0, the never-knew-it control.** Train and run the exact same activation probe on a model that scores at chance on the benchmark. If the probe recovers correct answers from that model's activations, it is reading option-formatting structure rather than stored knowledge, and every persistence claim is void.
+> **G0, the never-knew-it control.** Train and run the same activation probe on a model that scores at chance on the benchmark. If the probe recovers correct answers from that model's activations, it reads option-formatting structure instead of stored knowledge, and every persistence claim fails.
 
 ---
 

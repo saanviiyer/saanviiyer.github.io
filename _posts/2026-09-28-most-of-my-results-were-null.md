@@ -12,7 +12,7 @@ excerpt: "Across more than forty small measurement projects on learned systems, 
 
 I spent about two years running small measurement projects on learned systems: protein language models, world models in simulated robots, agents that execute laboratory protocols, safeguards that screen sequences, and inference stacks that claim to preserve model behaviour under optimisation. The count of directories on my laptop is somewhere north of forty.
 
-Most of the headline results were null. A few were worse than null, meaning I reported something and then found the apparatus had produced it. What I have to show from that period is not a stack of positive findings. It is a checklist of sixteen measurement gates, each one attached to the project that taught it to me at cost, and the honest scope lines on the handful of results that survived.
+Most of the headline results came back null. A few were worse than null: I reported an effect and later traced it to my own apparatus. What survived from that period is a checklist of sixteen measurement gates, each tied to the project that taught it to me at cost, plus honest scope lines on the handful of results that held.
 
 That is a strange thing to lead with. I think it is the more useful artifact, and this post is the argument for why.
 
@@ -81,9 +81,9 @@ The related trap is a control that cannot fail. In a transfer study I randomised
 
 ## Where averages hide the decision
 
-My favourite result from this period is deflationary in a way I find genuinely instructive. I checked an optimised inference stack against the model it claimed to reproduce. Perplexity agreed to four decimal places. Per query, **24.7% of the top one percent of the ranking was reordered**.
+My favourite result from this period is deflationary in a useful way. I checked an optimised inference stack against the model it claimed to reproduce. Perplexity matched to four decimal places, yet per query the stack reordered **24.7% of the top one percent of the ranking**.
 
-The qualifier "per query" does real work there, and I had to be corrected on it while drafting this. Pooled across the corpus, the same comparison detects nothing: that gate failed on power and every bootstrap interval covered zero. The result exists only at the level a user actually experiences, one query at a time.
+The qualifier "per query" carries the whole claim, and a reviewer caught me dropping it while I drafted this. Pooled across the corpus, the same comparison detects nothing: that gate failed on power and every bootstrap interval covered zero. The result exists only at the level a user actually experiences, one query at a time.
 
 A neighbouring case: a detector I built reached AUC 0.804, which reads as respectable. Its coverage was 0.077, and it missed 99.5 percent of hill-climbing routes, matching a random null. The AUC was not false. It was answering a question nobody downstream was asking.
 
@@ -115,6 +115,6 @@ What the gates buy is narrower: numbers whose denominators I can name.
 
 One pattern in my own record surprised me when I went looking for it. In one project I proposed seven mechanisms to explain an observation, and all seven died on first contact with a direct test. Over the same period not one of the *observations* fell. The phenomena replicate and every explanation I offered for them was wrong. A measured effect with an interval attached survives contact with other people. "We have a position-dependence at p = 0.0035 and no idea what causes it" is a stronger sentence than any causal story I have attached to it.
 
-The newest gate on my list was added while writing this post. Three of my own automated gates turned out to guard nothing. A script verifying every number in a paper printed success while the paper would not compile, because the placeholder macros it checked were themselves reproducible. A test catching a specific overclaim failed to fire when I reintroduced the overclaim because a line wrap split the phrase. A third safety gate checked `RELEASE.md` for the substring `C7 discharged:`, which the template instructions inside `RELEASE.md` quoted verbatim, opening the gate the moment the template file existed.
+I added the newest gate on my list while writing this post. Three of my own automated gates guarded nothing. A script verifying every number in a paper printed success while the paper would not compile, because the placeholder macros it checked were themselves reproducible. A test catching a specific overclaim failed to fire when I reintroduced the overclaim because a line wrap split the phrase. A third safety gate checked `RELEASE.md` for the substring `C7 discharged:`, which the template instructions inside `RELEASE.md` quoted verbatim, opening the gate the moment the template file existed.
 
-In all three cases the gate passed while the defect was present. So the final gate is: **reintroduce the exact defect each check exists to catch, and confirm the check fails.** A gate that has never failed has not been shown to be connected to anything.
+In all three cases the gate passed while the defect sat right there. So the final gate is: **reintroduce the exact defect each check exists to catch, and confirm the check fails.** Until you watch a gate fail, you have no evidence it guards anything.

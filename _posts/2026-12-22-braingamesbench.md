@@ -44,9 +44,9 @@ excerpt: "I rebuilt 62 challenges from National Geographic's Brain Games (plus 1
 }
 </style>
 
-Every episode of National Geographic's *Brain Games* has the same punchline. The host hands you a quick challenge (a two-in-one portrait, a pair of dining tables, nine dots on a grid, a face hiding in static) and catches your brain taking a shortcut.
+Every episode of National Geographic's *Brain Games* runs the same trick. The host hands you a quick challenge (a two-in-one portrait, a pair of dining tables, nine dots on a grid, a face hiding in static) and catches your brain taking a shortcut.
 
-I rebuilt **62 challenges mapped directly to *Brain Games* episodes** (plus 18 classic brain teasers in the same spirit, all drawn fresh by code) to see whether frontier AI falls for the same tricks. **It does the exact mirror opposite.** Claude Opus 5.5 and Sonnet 5.5 went perfect on freshly rewritten versions of the show's trick questions and nine-dot puzzles that fool 67 to 95% of humans, then stumbled on the simplest single-frame illusions from Season 2, Episode 8 (*Seeing is Believing*). Yet unlike on hard text exams, they knew almost immediately when they could not see.
+I rebuilt **62 challenges mapped directly to *Brain Games* episodes** (plus 18 classic brain teasers in the same spirit, all drawn fresh by code) to see whether frontier AI falls for the same tricks. **AI flips the human profile upside down.** Claude Opus 5.5 and Sonnet 5.5 aced freshly rewritten versions of the show's trick questions and nine-dot puzzles that fool 67 to 95% of humans, then stumbled on the simplest single-frame illusions from Season 2, Episode 8 (*Seeing is Believing*). Yet unlike on hard text exams, they knew almost immediately when they could not see.
 
 <div class="bg-kpi">
   <div class="bg-kpi-box">
@@ -75,7 +75,7 @@ I rebuilt **62 challenges mapped directly to *Brain Games* episodes** (plus 18 c
 
 ## Try four original *Brain Games* puzzles yourself
 
-Before looking at a single chart, try four real puzzles from the show below. Lock in your guess and set your confidence from 0 to 100%, just as the models had to, then reveal how Opus 5.5, Sonnet 5.5, and Haiku 5.5 answered the exact same image.
+Before looking at a single chart, try four real puzzles from the show below. Lock in your guess and set your confidence from 0 to 100%, just as the models had to, then compare your answer against Opus 5.5, Sonnet 5.5, and Haiku 5.5 on the same image.
 
 <div class="ft-card" id="bg-showdown" style="padding:20px 22px;margin:20px 0">
   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
@@ -330,7 +330,7 @@ Inspecting transcripts caught every one of those leaks in ten minutes. Without r
 <details class="bg-drawer">
   <summary>Full 16-episode Brain Games breakdown and 80-game core scores</summary>
   <div class="bg-drawer-body">
-    <p>All 80 core games (746 items, 62 mapped to National Geographic's <em>Brain Games</em> episodes plus 18 classic brain teasers) are generated procedurally from scratch with seeded randomness and verified by 288 automated tests.</p>
+    <p>I generated all 80 core games (746 items, 62 mapped to National Geographic's <em>Brain Games</em> episodes plus 18 classic brain teasers) procedurally from scratch with seeded randomness and verified them with 288 automated tests.</p>
     <div class="ft-table-wrap">
     <table class="ft-table">
       <thead><tr><th>Episode</th><th>Segment</th><th>Published human pattern</th><th>Opus / Sonnet / Haiku</th><th>Qwen2-VL-2B</th></tr></thead>
@@ -384,7 +384,7 @@ Inspecting transcripts caught every one of those leaks in ten minutes. Without r
     </div>
     <p>Adaptive-bin RMS Calibration Error follows Humanity's Last Exam (Phan et al., 2025):</p>
     $$\text{RMS-CE} = 100 \times \sqrt{\sum_{b=1}^{B} \frac{|B_b|}{N}\left(\bar{y}_b - \bar{c}_b\right)^2}.$$
-    <p>Published studies below are paradigm references, not direct human baselines on these exact static PNGs. Restricting strictly to modality-matched tasks (<code>text_reasoning</code> and <code>static_visual</code>) preserves the inversion:</p>
+    <p>Published studies below serve as literature references, not direct human baselines on these static PNGs. Restricting strictly to modality-matched tasks (<code>text_reasoning</code> and <code>static_visual</code>) preserves the inversion:</p>
     <div class="ft-table-wrap">
     <table class="ft-table">
       <thead><tr><th>Game</th><th>Primary study</th><th>Modality tag</th><th>Humans in study</th><th>Opus / Sonnet / Haiku</th></tr></thead>
@@ -411,7 +411,7 @@ Inspecting transcripts caught every one of those leaks in ten minutes. Without r
     <ul>
       <li><strong>Humanity's Last Exam parity:</strong> Exported in JSONL and Zstd Parquet across three splits: public core (746 items, with all 96 multi-frame games rendered as labeled contact sheets inside the standard single <code>image</code> column), private held-out (392 unseen items with a distinct canary GUID), and BrainGamesBench-Hard (140 items).</li>
       <li><strong>Inspect AI &amp; human play harness:</strong> Includes a UK AISI Inspect task module (scoring accuracy plus HLE RMS calibration error) and a standalone browser player with a 24-item stratified subset and an ecological single-pass timed mode (750 ms per frame) for direct human baselines.</li>
-      <li><strong>Open next steps:</strong> Running Gemini 2.5 Pro/Flash and GPT-family vision models on the exact same Hard split to test cross-family generality, and collecting 20 to 30 timed and untimed human sessions to plot humans directly on the same reliability diagram.</li>
+      <li><strong>Open next steps:</strong> Running Gemini 2.5 Pro/Flash and GPT-family vision models on the same Hard split to test cross-family generality, and collecting 20 to 30 timed and untimed human sessions to plot humans directly on the same reliability diagram.</li>
     </ul>
   </div>
 </details>

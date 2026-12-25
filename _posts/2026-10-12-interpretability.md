@@ -35,7 +35,7 @@ In this piece I argue that these are one failure, not four. An evaluation define
 
 ### 1.1 Scope
 
-I make no claim here that behavioral evaluation should be replaced, and none that interpretability is more trustworthy than it is. The claim is about complementarity and about where the burden of proof sits. Nothing below is a statement about whether a model understands anything, and every number comes from a run of mine or from a cited source.
+I make no claim that interpretability should replace behavioral evaluation, or that it is more trustworthy on its own. The claim is about complementarity and about where the burden of proof sits. Nothing below is a statement about whether a model understands anything, and every number comes from a run of mine or from a cited source.
 
 ### 1.2 What an evaluation would have to survive
 
@@ -265,7 +265,7 @@ the mean shift, at z = 16.24.</p>
 
 The third piece is the proposal those two case studies argue for. I want a white-box evaluation for protein models in three parts. Rank fixed sets of already-measured benign variants, recover the assay property with linear probes on internal activations, and hold out whole families to check that the signal transfers. People usually judge a protein model by whether its score correlates with a measured property across a benchmark, and that test can pass for the wrong reason, because the model can rank sequences using a feature that happens to line up with the property on familiar data. A white-box evaluation looks inside the model, and asks whether the property is recoverable from the model's internal activations and whether that recovery survives a shift to unfamiliar proteins.
 
-The evaluation has three parts that build on each other. First, I assemble fixed sets of protein variants whose properties were already measured in published deep mutational scanning assays, so every label comes from measurement and the design reuses existing sequences only. Second, I train a linear probe, a simple classifier or regressor on a protein model's internal activations, to recover the assay property, which tests whether the information is present in the representation itself, beyond what the output score shows. Third, I hold out whole protein families, defined by family or clan, during probe training and test on them, so the evaluation measures whether the recovered signal transfers to families new to the probe.
+The evaluation has three parts that build on each other. First, I assemble fixed sets of protein variants whose properties published deep mutational scanning assays already measured, so every label comes from measurement and the design reuses existing sequences only. Second, I train a linear probe, a simple classifier or regressor on a protein model's internal activations, to recover the assay property, which tests whether the information is present in the representation itself, beyond what the output score shows. Third, I hold out whole protein families, defined by family or clan, during probe training and test on them, so the evaluation measures whether the recovered signal transfers to families new to the probe.
 
 <img src="/assets/images/white-box-protein-eval/eval-schematic.png" alt="Schematic of the evaluation, from fixed sets of measured benign variants, to linear probes on internal activations, to a held-out-family test that blocks shortcut scoring">
 

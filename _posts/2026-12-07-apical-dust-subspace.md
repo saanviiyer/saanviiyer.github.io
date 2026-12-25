@@ -174,7 +174,7 @@ The table below shows the full change in validation loss against Apical Dust, wh
 </table>
 </div>
 
-Ranks from 8 to 32 help whenever at least a quarter of the draws stay outside the subspace, and my original choice is not the best one. Rank 64 loses the gain, and the 0.9 split is the worst at ranks 8 and 16, doing worse than no split at all because it leaves only 2 draws for everything outside. The even split is ahead at ranks 8 through 32 and is also the only one with equal scales. The differences between 1/2 and 3/4 are about the size of the variation between seeds, so more seeds are needed before reading much into them.
+Ranks from 8 to 32 help whenever at least a quarter of the draws stay outside the subspace, and my original choice is not the best one. Rank 64 loses the gain, and the 0.9 split is the worst at ranks 8 and 16, doing worse than no split at all because it leaves only 2 draws for everything outside. The even split is ahead at ranks 8 through 32 and is also the only one with equal scales. The differences between 1/2 and 3/4 sit near the variation between seeds, so I need more seeds before reading much into them.
 
 ## What comes next
 
