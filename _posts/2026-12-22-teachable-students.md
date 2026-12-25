@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "The best student isn't the smartest, it's the most teachable"
-dek: "Blending mechanistic interpretability and CoT monitoring by training models to show their steps internally—and the math behind why side-channel bottlenecks work"
+dek: "Blending mechanistic interpretability and CoT monitoring by training models to show their steps internally, and the math behind why side-channel bottlenecks work"
 date: 2026-12-22
 tag: "AI safety, interpretability, oversight"
 section: technical
@@ -10,7 +10,7 @@ thumb: /assets/images/teachable-students/mws_fig1_study_a.png
 image: /assets/images/teachable-students/mws_fig1_study_a.png
 image_alt: "Study A results comparing Unconstrained, Probed-Only, and Bottlenecked internal step-showing across task accuracy, probe decodability, side-channel leakage, sufficiency, counterfactual propagation, and single-step latent repair."
 permalink: /writing/teachable-students/
-excerpt: "Passive CoT monitoring and post-hoc probes fail for the same reason: an unmonitored residual side-channel lets models display a Potemkin dashboard while hiding real computation. Training models to show causally load-bearing steps—both externally in Qwen LLMs (lifting Qwen3-1.7B to 91.7% with a 14.6% weak teacher) and internally via side-channel interchange resampling—closes stealthy shortcuts and boosts SAE causal steering 21x."
+excerpt: "Passive CoT monitoring and post-hoc probes fail for the same reason: an unmonitored residual side-channel lets models display a Potemkin dashboard while hiding real computation. Training models to show causally load-bearing steps, both externally in Qwen LLMs (lifting Qwen3-1.7B to 91.7% with a 14.6% weak teacher) and internally via side-channel interchange resampling, closes stealthy shortcuts and boosts SAE causal steering 21x."
 ---
 
 > **Project page:** See the compact visual summary and full experimental provenance on the [Mechanistic Work-Showing project page](/projects/teachable-students/).  
@@ -22,7 +22,7 @@ excerpt: "Passive CoT monitoring and post-hoc probes fail for the same reason: a
 
 Passive Chain-of-Thought (CoT) monitoring and post-hoc mechanistic interpretability (linear probes, post-hoc SAEs) are usually treated as separate fields. They share the exact same structural flaw: **an unmonitored residual side-channel $H_t^\perp$**.
 
-When you only audit a model after training—or supervise a monitored slot $S_t$ without closing $H_t^\perp$—a capable model builds a **Potemkin dashboard**. The prose or linear probe looks 100% legible while the actual computation runs silently through $H_t^\perp$.
+When you only audit a model after training, or supervise a monitored slot $S_t$ without closing $H_t^\perp$, a capable model builds a **Potemkin dashboard**. The prose or linear probe looks 100% legible while the actual computation runs silently through $H_t^\perp$.
 
 The fix is architectural and training-time: **train the model to show its steps internally through a causally load-bearing bottleneck** so that $H_t^\perp$ cannot carry task-relevant state across steps.
 
@@ -40,7 +40,7 @@ During training, we drive $\mathcal{L}_{\mathrm{leak}}(t) \to 0$ via **side-chan
    $$A_{\mathrm{rep}} \ge 1 - T\varepsilon_1 - (T - t^*)\delta - \sqrt{\eta/2}.$$
 2. **Theorem 2 (Secrecy–capability trade-off under adversarial obfuscation).** Suppose a hidden trigger $U \in \{0,1\}$ tempts a shortcut policy. Let $\Delta_{\mathrm{hack}} = \mathbb{E}_X[\mathrm{TV}(P(\hat{Y}\mid X, U=1), P(\hat{Y}\mid X, U=0))]$ be conditional shortcut separation and $A_{\mathrm{mon}}(M^*) = \mathbb{E}_X[\mathrm{TV}(P(S_1\mid X, U=1), P(S_1\mid X, U=0))]$ be a Bayes-optimal **context-aware** monitor's advantage. By convexity of TV and the Data Processing Inequality:
    $$\Delta_{\mathrm{hack}} \le p_{\mathrm{res}}\, A_{\mathrm{mon}}(M^*) + (1 - p_{\mathrm{res}}).$$
-   At $p_{\mathrm{res}} = 1$, **$\Delta_{\mathrm{hack}} \le A_{\mathrm{mon}}(M^*)$**: stealthy reward hacking is impossible—any shortcut must leak proportional detectability into $S_1$. Under full stealth ($A_{\mathrm{mon}} \approx 0$), shortcut accuracy on balanced binary $U$ is capped at $1 - \frac{1}{2}p_{\mathrm{res}}$. *(Crucially, monitoring must condition on $X$: a marginal monitor $M(S_1)$ can still be fooled by XOR-like conditional steganography where $I(U; S_1) \approx 0$ but $I(U; S_1 \mid X) = 1$ bit.)*
+   At $p_{\mathrm{res}} = 1$, **$\Delta_{\mathrm{hack}} \le A_{\mathrm{mon}}(M^*)$**: stealthy reward hacking is impossible, because any shortcut must leak proportional detectability into $S_1$. Under full stealth ($A_{\mathrm{mon}} \approx 0$), shortcut accuracy on balanced binary $U$ is capped at $1 - \frac{1}{2}p_{\mathrm{res}}$. *(Crucially, monitoring must condition on $X$: a marginal monitor $M(S_1)$ can still be fooled by XOR-like conditional steganography where $I(U; S_1) \approx 0$ but $I(U; S_1 \mid X) = 1$ bit.)*
 3. **Proposition 3 (Causal sparse atoms).** Fitting a post-hoc top-$k$ SAE to frozen $S_t$ leaves $H_t^\perp$ intact, so aligned atoms can steer near zero. Placing $S_t \leftarrow W_{\mathrm{dec}}\,\mathrm{TopK}(W_{\mathrm{enc}} S_t)$ inside the forward pass with $p_{\mathrm{res}} = 1$ makes $V_t \to Z_t \to \hat{Y}$ a Markov chain, forcing aligned atoms to be causally load-bearing.
 
 ---
@@ -95,7 +95,7 @@ Before internalizing the bottleneck, we tested the same principle externally via
 
 - **Study 1 (`Qwen2.5-1.5B` → `Qwen2.5-1.5B`, 4-step 1-var):** Zero-shot CoT (41.7%) and Transparent Work (43.8%) start tied, yet the frozen 1.5B teacher localizes errors at **92.7% vs. 36.5%** ($p = 6.2\times 10^{-10}$) and repairs **87.3% vs. 9.6%** ($p = 4.9\times 10^{-17}$). At `N = 80` LoRA, Transparent + Atomic climbs to **68.8%** while CoT + Passive Monitor *degrades* **41.7% → 25.0%** (+39.6 pp DiD, $p = 3.3\times 10^{-5}$); Step-2 `+3` corruption propagates exact math **66.7% vs. 9.1%** ($p = 0.0013$).
 - **Study 2 (True Weak-to-Strong: 14.6%-capable `Qwen2.5-1.5B` [98.3% 1-step] → `Qwen3-1.7B` & `Qwen3-4B`, 5-step 3-register ALU):**
-  - On `Qwen3-1.7B`, the 14.6% weak teacher repairs **100% (17/17)** of transparent training errors (vs. **2.9%** passive CoT) and lifts test accuracy **72.9% → 85.4% (`N=24`) → 91.7% (`N=64`)**—a **69% error reduction** and **6.3×** the weak teacher's own ceiling—while the format-only control (Transparent + Outcome RFT) stays flat at **70.8%** ($p = 0.017$). Step-2 `+3` exact propagation hits **90.9% (40/44)** vs. **30.8% (8/26)** ($p = 2.6\times 10^{-7}$).
+  - On `Qwen3-1.7B`, the 14.6% weak teacher repairs **100% (17/17)** of transparent training errors (vs. **2.9%** passive CoT) and lifts test accuracy **72.9% → 85.4% (`N=24`) → 91.7% (`N=64`)**, a **69% error reduction** and **6.3×** the weak teacher's own ceiling, while the format-only control (Transparent + Outcome RFT) stays flat at **70.8%** ($p = 0.017$). Step-2 `+3` exact propagation hits **90.9% (40/44)** vs. **30.8% (8/26)** ($p = 2.6\times 10^{-7}$).
   - On **`Qwen3-4B`** (2.7× larger, `N = 24` held-out), the same 14.6% teacher repairs **75.0% (3/4)** of transparent errors (**83.3% → 95.8%**, $p = 0.023$) vs. **0.0% (0/8)** on prose CoT.
 
 <figure class="rp-hero">
@@ -152,4 +152,4 @@ Before internalizing the bottleneck, we tested the same principle externally via
 
 - **Non-Markovian domains:** Our testbeds factorize cleanly into register transitions; extending internal step-showing to code, math proofs, and strategic planning requires typed intermediate commitments rather than fixed register slots.
 - **Bandwidth vs. capability tax:** On the modular ALU, $d_s = 24$ incurred 0% accuracy loss. In frontier transformers, choosing bottleneck width $d_s$ (or sparsity $k$) will define a real capability–legibility Pareto frontier.
-- **Context-aware monitoring:** Study B confirms that closing $H_t^\perp$ prevents side-channel hiding, *provided* the monitor checks $S_t$ in context $M(S_t, X)$ rather than marginally—otherwise a model can hide signals inside $S_t$ via input-conditioned steganography.
+- **Context-aware monitoring:** Study B confirms that closing $H_t^\perp$ prevents side-channel hiding, *provided* the monitor checks $S_t$ in context $M(S_t, X)$ rather than marginally; otherwise a model can hide signals inside $S_t$ via input-conditioned steganography.

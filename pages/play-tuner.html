@@ -15,7 +15,7 @@ description: "A chromatic tuner in your browser. Listens through your microphone
   <div class="tn-dial">
     <canvas id="tn-canvas" aria-label="Tuning meter showing how many cents sharp or flat the detected pitch is"></canvas>
     <div class="tn-readout">
-      <div class="tn-note" id="tn-note">&mdash;</div>
+      <div class="tn-note" id="tn-note">-</div>
       <div class="tn-cents" id="tn-cents">play a note</div>
     </div>
   </div>
@@ -232,7 +232,7 @@ description: "A chromatic tuner in your browser. Listens through your microphone
     if (haveSignal && performance.now() - lastSeen > 900) {
       haveSignal = false;
       targetCents = 0;
-      noteEl.textContent = '—';
+      noteEl.textContent = '-';
       centsEl.textContent = running ? 'listening' : 'play a note';
       hzEl.textContent = '';
       clearStrings();
@@ -268,7 +268,7 @@ description: "A chromatic tuner in your browser. Listens through your microphone
     targetCents = 0;
     btn.textContent = 'Start listening';
     root.classList.remove('tn-live');
-    noteEl.textContent = '—';
+    noteEl.textContent = '-';
     centsEl.textContent = 'play a note';
     hzEl.textContent = '';
     clearStrings();

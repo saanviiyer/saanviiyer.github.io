@@ -55,13 +55,13 @@ provenance:
   <p class="pp-thread-sub"><a href="https://assets-eu.researchsquare.com/files/rs-10781100/v1_covered_c4e41a01-c529-4c4c-9f29-4a2239e4a388.pdf?c=1788849251" target="_blank" rel="noopener noreferrer">Recovering Failures in Brain Lesion Detection: Multimodal EEG-MRI Approach for Epilepsy</a> &middot; Oral at AI4M3D, ECCV 2026<br>
   <strong>Subramanian</strong>, Esmeraldo, Ikedo, Gatidis, Chambers, Holland, Kumar, Vasanawala, Soares.</p>
 
-  <p>Focal cortical dysplasia (FCD) lesions are often small and low-contrast. A single global threshold on a 3D nnU-Net either misses faint lesions or floods the output with false positives. Without retraining the detector, we condition its threshold on SynthSeg anatomical parcels—lowering the threshold inside the suspected lobe, raising it to 0.90 outside, and searching for multiple candidate peaks rather than a single global maximum.</p>
+  <p>Focal cortical dysplasia (FCD) lesions are often small and low-contrast. A single global threshold on a 3D nnU-Net either misses faint lesions or floods the output with false positives. Without retraining the detector, we condition its threshold on SynthSeg anatomical parcels, lowering the threshold inside the suspected lobe, raising it to 0.90 outside, and searching for multiple candidate peaks rather than a single global maximum.</p>
 
-  <p>On 175 confirmed-FCD FLAIR scans, the baseline detector misses 25 lesions completely (24 frontal or temporal). Under oracle lobe localization, lobe-restricted multi-peak search recovers 14 of 25 (56%)—all within the top four candidate peaks—against 1.4 expected by probability shuffle and 4.0 for a size-matched random cluster (P &lt; 0.001). Only 8 of the 14 clear the per-case threshold on their own, so the gain comes directly from narrowing the search region.</p>
+  <p>On 175 confirmed-FCD FLAIR scans, the baseline detector misses 25 lesions completely (24 frontal or temporal). Under oracle lobe localization, lobe-restricted multi-peak search recovers 14 of 25 (56%), all within the top four candidate peaks, against 1.4 expected by probability shuffle and 4.0 for a size-matched random cluster (P &lt; 0.001). Only 8 of the 14 clear the per-case threshold on their own, so the gain comes directly from narrowing the search region.</p>
 
   <div class="finding">
     <div class="fn-label">Key Finding</div>
-    <p>Granularity and accuracy both matter: tightening the zone from lobe to subregion adds no gain and drops 2 recovered cases, while pointing the prior at the wrong (contralateral) lobe drops recovery from 14/25 to 1/25—worse than the 9/25 recovered with no prior at all. Reaching this ceiling from measured EEG remains the open deployment problem.</p>
+    <p>Granularity and accuracy both matter: tightening the zone from lobe to subregion adds no gain and drops 2 recovered cases, while pointing the prior at the wrong (contralateral) lobe drops recovery from 14/25 to 1/25, worse than the 9/25 recovered with no prior at all. Reaching this ceiling from measured EEG remains the open deployment problem.</p>
   </div>
 </section>
 
@@ -73,7 +73,7 @@ provenance:
 
   <p>Forcing a clinical model to predict on every case guarantees confident errors on ambiguous recordings. On an offline replay of 166 patients (10-second EEG segments arriving sequentially; thresholds tuned strictly on training patients), we compared routing policies that decide at each step whether to predict the hemisphere, observe another segment, or defer.</p>
 
-  <p>At 40% coverage, routing on cross-segment self-agreement (how consistently separate segments predict the same hemisphere) reaches 88.4% accuracy, compared to 70.0% for the model's own confidence, 67.3% for random routing, and 68.7% for answering every patient—a bootstrap gap of +18.7 points (95% CI [+7.3, +30.6], 4,000 resamples). The sequential policy uses ~7.9 segments per answered patient; reading every segment raises accuracy only to 89.0% at triple the observation cost.</p>
+  <p>At 40% coverage, routing on cross-segment self-agreement (how consistently separate segments predict the same hemisphere) reaches 88.4% accuracy, compared to 70.0% for the model's own confidence, 67.3% for random routing, and 68.7% for answering every patient, a bootstrap gap of +18.7 points (95% CI [+7.3, +30.6], 4,000 resamples). The sequential policy uses ~7.9 segments per answered patient; reading every segment raises accuracy only to 89.0% at triple the observation cost.</p>
 
   <figure class="pp-fig">
     <picture>
@@ -105,7 +105,7 @@ provenance:
   <p class="pj-kicker"><span class="rq-pill">04</span> Do medical video encoders rely on temporal motion?</p>
   <h3 class="pp-thread-title">A single still frame matches full 16-frame clips on initial medical video checks</h3>
 
-  <p>Video foundation models used to score medical movement are presumed to read dynamics across frames. Across the encoders tested so far, a single static frame matches the full 16-frame clip. Because a tie does not by itself prove temporal features are unused—only that the benchmark does not require them—ongoing experiments isolate frame order, motion change, and static appearance directly.</p>
+  <p>Video foundation models used to score medical movement are presumed to read dynamics across frames. Across the encoders tested so far, a single static frame matches the full 16-frame clip. Because a tie does not by itself prove temporal features are unused (only that the benchmark does not require them), ongoing experiments isolate frame order, motion change, and static appearance directly.</p>
 </section>
 
 <!-- ===================== 05: Seven failures ===================== -->

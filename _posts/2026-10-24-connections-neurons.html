@@ -170,7 +170,7 @@ excerpt: "If HAIL, RAIN, SLEET and SNOW light up the same neurons, a puzzle solv
     <div><b class="num">0.74</b><span>shared neurons, Qwen3.8-27B</span></div>
     <div><b class="num">1.12</b><span>plain cosine similarity, Qwen3.8-27B</span></div>
   </div>
-  <p>Shared neurons easily beat random chance by over a hundredfold. Even so, standard cosine similarity performs much better. In practice, mean cosine similarity of the same MLP activations&#8212;or of the residual stream at the same layer&#8212;outscores shared neurons at every model size. Model scale only widens that gap: from 0.6B up to Qwen3.8-27B, residual cosine similarity climbs to 1.12, whereas shared neurons stall around 0.78 at 1.7B and fall to 0.74 at 27B. At the 27B scale, cosine similarity beats shared neurons by 0.38 groups per puzzle (95% CI 0.32 to 0.44).</p>
+  <p>Shared neurons easily beat random chance by over a hundredfold. Even so, standard cosine similarity performs much better. In practice, mean cosine similarity of the same MLP activations (or of the residual stream at the same layer) outscores shared neurons at every model size. Model scale only widens that gap: from 0.6B up to Qwen3.8-27B, residual cosine similarity climbs to 1.12, whereas shared neurons stall around 0.78 at 1.7B and fall to 0.74 at 27B. At the 27B scale, cosine similarity beats shared neurons by 0.38 groups per puzzle (95% CI 0.32 to 0.44).</p>
 
 <figure class="chart">
     <svg viewBox="0 0 700 300" role="img" aria-label="Groups solved per puzzle by model size for four methods, Qwen3-0.6B to Qwen3.8-27B">

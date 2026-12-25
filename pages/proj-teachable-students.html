@@ -9,7 +9,7 @@ authors: "Saanvi S. Subramanian"
 affiliation: "California Institute of Technology"
 shorttitle: "Mechanistic work-showing"
 math: true
-summary: "Passive CoT monitoring and post-hoc probes fail for the same reason: an unmonitored residual side-channel lets a model display a plausible Potemkin dashboard while routing real computation elsewhere. By training models to show causally load-bearing steps—externally in Qwen LLMs and internally via side-channel interchange resampling—we prove and empirically verify weak-to-strong repair, a hard secrecy–capability frontier against obfuscation, and 21&times; stronger SAE causal steering."
+summary: "Passive CoT monitoring and post-hoc probes fail for the same reason: an unmonitored residual side-channel lets a model display a plausible Potemkin dashboard while routing real computation elsewhere. By training models to show causally load-bearing steps (externally in Qwen LLMs and internally via side-channel interchange resampling), we prove and empirically verify weak-to-strong repair, a hard secrecy–capability frontier against obfuscation, and 21&times; stronger SAE causal steering."
 venues:
   - "Formal theory (Theorems 1–2, Proposition 3) &amp; multi-seed PyTorch prototype (Studies A–C)"
   - "Weak-to-strong LLM LoRA studies: Qwen2.5-1.5B &rarr; Qwen3-1.7B &amp; Qwen3-4B (Studies 1–2)"
@@ -41,7 +41,7 @@ provenance:
 
 <figure class="pp-fig">
   <img src="{{ '/assets/images/teachable-students/mws_fig1_study_a.png' | relative_url }}" alt="Study A: grouped bars across Unconstrained, Probed-Only, and Bottlenecked showing all three solve the task and decode Step 2, while only Bottlenecked achieves 0.5% leakage and 100.0% sufficiency, counterfactual propagation, and latent repair.">
-  <figcaption><strong>Figure 1. Study A — Linear probing builds a Potemkin dashboard; side-channel resampling makes internal steps load-bearing (5 seeds).</strong> Unconstrained (98.4% probe), Probed-Only (100.0% probe), and Bottlenecked (100.0% probe) all reach ~100.0% task accuracy. Yet only closing the residual side-channel ($p_{\mathrm{res}} = 1$) eliminates leakage (0.5%) and lifts exposed-state sufficiency, exact counterfactual propagation, and 1-step latent repair to 100.0%.</figcaption>
+  <figcaption><strong>Figure 1. Study A: Linear probing builds a Potemkin dashboard; side-channel resampling makes internal steps load-bearing (5 seeds).</strong> Unconstrained (98.4% probe), Probed-Only (100.0% probe), and Bottlenecked (100.0% probe) all reach ~100.0% task accuracy. Yet only closing the residual side-channel ($p_{\mathrm{res}} = 1$) eliminates leakage (0.5%) and lifts exposed-state sufficiency, exact counterfactual propagation, and 1-step latent repair to 100.0%.</figcaption>
 </figure>
 
 <!-- ===================== 01: Formal framework ===================== -->
@@ -89,7 +89,7 @@ provenance:
 
   <figure class="pp-fig">
     <img src="{{ '/assets/images/teachable-students/mws_fig2_obfuscation_frontier.png' | relative_url }}" alt="Study B two-panel plot: Panel A shows shortcut accuracy tracking 1 - 0.5 p_res from 100% to 50.2% while monitor stays near 50%; Panel B shows p=0 in the forbidden 100%-hack/blind corner and p=1 locked to the Theorem 2 diagonal.">
-    <figcaption><strong>Figure 2. Study B — Adversarial obfuscation frontier.</strong> Left (5 seeds): closing the side-channel collapses stealthy shortcut accuracy along $1 - \frac{1}{2}p_{\mathrm{res}}$. Right (3 seeds): sweeping $\lambda_{\mathrm{stealth}}$ shows $p=0$ occupies the forbidden stealth-hack corner while $p=1$ enforces Theorem 2's diagonal trade-off.</figcaption>
+    <figcaption><strong>Figure 2. Study B: Adversarial obfuscation frontier.</strong> Left (5 seeds): closing the side-channel collapses stealthy shortcut accuracy along $1 - \frac{1}{2}p_{\mathrm{res}}$. Right (3 seeds): sweeping $\lambda_{\mathrm{stealth}}$ shows $p=0$ occupies the forbidden stealth-hack corner while $p=1$ enforces Theorem 2's diagonal trade-off.</figcaption>
   </figure>
 </section>
 
@@ -103,7 +103,7 @@ provenance:
 
   <figure class="pp-fig">
     <img src="{{ '/assets/images/teachable-students/mws_fig3_sae_causal.png' | relative_url }}" alt="Study C bar charts comparing Post-Hoc Top-k SAE and In-the-Loop Causal SAE across task accuracy, parity alignment, causal steering shift (1.8% vs 37.3%), and output KL (0.05 vs 2.13 nats).">
-    <figcaption><strong>Figure 3. Study C — Post-hoc vs. in-the-loop top-$k$ SAE (5 seeds).</strong> At identical ~100% task accuracy, eliminating side-channel redundancy converts sparse atoms from correlational readouts into causal control knobs.</figcaption>
+    <figcaption><strong>Figure 3. Study C: Post-hoc vs. in-the-loop top-$k$ SAE (5 seeds).</strong> At identical ~100% task accuracy, eliminating side-channel redundancy converts sparse atoms from correlational readouts into causal control knobs.</figcaption>
   </figure>
 </section>
 
@@ -117,7 +117,7 @@ provenance:
 
   <figure class="pp-fig">
     <img src="{{ '/assets/images/teachable-students/w2s_fig2_learning_curves.png' | relative_url }}" alt="Weak-to-strong LoRA learning curves: Qwen2.5-1.5B teacher (14.6%) lifting Qwen3-1.7B from 72.9% to 91.7% while format-only RFT stays flat at 70.8%.">
-    <figcaption><strong>Figure 4. Study 2 — Weak-to-strong LLM generalization (`Qwen2.5-1.5B` &rarr; `Qwen3-1.7B`).</strong> Format-only Outcome RFT produces zero learning (72.9% &rarr; 70.8%); atomic repairs from the 14.6%-capable weak teacher lift accuracy to 91.7%.</figcaption>
+    <figcaption><strong>Figure 4. Study 2: Weak-to-strong LLM generalization (`Qwen2.5-1.5B` &rarr; `Qwen3-1.7B`).</strong> Format-only Outcome RFT produces zero learning (72.9% &rarr; 70.8%); atomic repairs from the 14.6%-capable weak teacher lift accuracy to 91.7%.</figcaption>
   </figure>
 </section>
 

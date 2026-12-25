@@ -8,26 +8,28 @@ redirect_from:
 authors: "Saanvi S. Subramanian"
 affiliation: "California Institute of Technology &middot; Yue Lab"
 shorttitle: "Video compression"
-summary: "Can features read from a frozen video foundation model tell a standard H.264 encoder when to transmit frames and where to spend bits? Across 15 controlled studies on FineDiving and first-person laboratory pipetting, dynamic frame timing ties sending all frames blurry, hard binary ROI cliffs collapse on probe misses, and continuous probability-calibrated soft QP on native 16&times;16 V-JEPA 2 tokens breaks through to 3.37&times; byte savings at 768&times;432 color and preserves end-to-end 1080p 96-well identification down to 4 KB/frame."
+summary: "Can features read from frozen vision foundation models tell a standard H.264 encoder when to transmit frames and where to spend bits? Across 17 controlled studies spanning FineDiving, laboratory FPV pipetting, and 11 unseen TED speakers, dynamic frame timing ties sending all frames blurry, hard binary ROI cliffs collapse on probe misses, and continuous probability-calibrated soft QP scales to 3.1&times;–5.4&times; byte savings across V-JEPA 2, DINOv2-Large, and SigLIP2-Base while preserving end-to-end 1080p 96-well identification and unmodified MediaPipe lip geometry."
 venues:
-  - "Technical report (Phase 1 routing &amp; H.264 codec studies, Runs 1–15) &middot; December 2026"
+  - "Technical report (Phase 1 routing &amp; H.264 codec studies, Runs 1–17) &middot; December 2026"
 links:
   - label: "Technical report (PDF)"
     url: "/assets/pdfs/interp-guided-video-compression.pdf"
-provenance_note: "Every reported metric comes directly from frozen-protocol runs with held-out recordings or held-out plates and paired cluster/clip bootstrap confidence intervals (seed 418, 1,000–4,000 draws). One interactive figure below (Figure 5) is a live mechanism schematic of hard-cliff vs. soft-QP sensitivity rather than a plot of raw codec logs (noted in its caption)."
+provenance_note: "Every reported metric comes directly from frozen-protocol runs with held-out recordings, held-out plates, or held-out speakers and paired cluster/clip bootstrap confidence intervals (seed 418, 1,000–4,000 draws). One interactive figure below (Figure 5) is a live mechanism schematic of hard-cliff vs. soft-QP sensitivity rather than a plot of raw codec logs (noted in its caption)."
 provenance:
-  - label: "Frozen backbone"
-    value: "V-JEPA 2 ViT-L (facebook/vjepa2-vitl-fpc64-256), Layer-24 patch tokens at 128 px (8&times;8 grid, Runs 1–13) and native 256 px (16&times;16 grid, Runs 14–15)"
+  - label: "Frozen backbones"
+    value: "V-JEPA 2 ViT-L (128 px 8&times;8 in Runs 1–13; native 256 px 16&times;16 in Runs 14–17), DINOv2-Large (224 px 16&times;16, ~296 ms/clip on MPS, Runs 16–17), and SigLIP2-Base (224 px 14&times;14, ~70 ms/clip on MPS, Runs 16–17)"
   - label: "Custom H.264 encoders"
     value: "mbq264 / mbq264_env (greyscale) and mbq264_yuv (full-color I420 up to 1920&times;1088) calling libx264 (veryfast, High Profile, 1 thread) with per-frame float32 macroblock QP offsets via prop.quant_offsets; zero offsets reproduce ffmpeg libx264 byte-for-byte"
   - label: "FineDiving benchmark"
     value: "345 held-out test dives across 77 recordings strictly disjoint from 75 training dives; 6 KB exact packets (Runs 1–4, 9A, 12) and matched-token suites without a codec (Runs 10, 10b, 13)"
   - label: "FPV pipetting tip ROI"
-    value: "18 blindly labelled moving-camera clips across 7 plates (137 marked moments), evaluated both original and horizontally mirrored (left-handed OOD view) under strict leave-one-plate-out probes at 128&times;128 grey, 512&times;288 color, and 768&times;432 color (Runs 5–8, 9B, 11–11b, 14)"
+    value: "18 blindly labelled moving-camera clips across 7 plates (137 marked moments), evaluated original and horizontally mirrored (left-handed OOD view) under strict leave-one-plate-out probes at 128&times;128 grey, 512&times;288 color, and 768&times;432 color across 3 backbones (Runs 5–8, 9B, 11–11b, 14, 16)"
   - label: "End-to-end 1080p well ID"
     value: "36 bench clips stratified evenly across all 6 bench plates (Plates 1, 2, 3, 4, 5, 9; 3 frames @ 1920&times;1080 color; 12–100 KB budgets) decoded directly into the unmodified fpvgrid + wide/narrow 96-well CNN reader scored clip-by-clip without sequence-order priors (Run 15)"
+  - label: "TED 11-speaker lip ROI"
+    value: "22 medium-shot 768&times;432 color clips across 11 genuinely distinct TED speakers (2 off-center clips/speaker, strict 11-fold leave-one-speaker-out + speaker-clustered bootstrap), evaluated on mouth-ROI MSE (8–135 KB) and unmodified MediaPipe FaceLandmarker 40-point lip geometry at 8–27 KB (Run 17)"
   - label: "Baselines audited"
-    value: "Uniform 8–32 frames at matched bytes, x264 AQ-off (MBQ_AQ=0), spectral-residual saliency, pixel-motion maps, fixed centre/mean-position priors, top-p foreground patch pruning, and non-learned block-averaged frame differences"
+    value: "Uniform 8–32 frames at matched bytes, x264 AQ-off (MBQ_AQ=0), spectral-residual saliency, pixel-motion maps, fixed centre/mean-position priors, hard &plusmn;12 cliffs across all backbones, top-p foreground patch pruning, and non-learned block-averaged frame differences"
 ---
 
 <style>
@@ -51,10 +53,10 @@ provenance:
 <div class="vcx">
 
 <div class="stat-row">
-  <div class="stat"><div class="n">3.37&times; / 2.80&times;</div><div class="l">Equivalent plain-codec bytes at 768&times;432 color via soft QP on native 16&times;16 V-JEPA 2 tokens (original / mirrored)</div></div>
-  <div class="stat"><div class="n">16.7% &rarr; 52.8%</div><div class="l">End-to-end 1080p exact 96-well accuracy at 4 KB/frame: plain H.264 vs. leave-one-plate-out V-JEPA 2 soft QP (+36.1 pts)</div></div>
-  <div class="stat"><div class="n">0.97&times; &rarr; 3.37&times;</div><div class="l">Rescuing the cliff wall at 768&times;432: hard binary &plusmn;12 QP cliffs vs. continuous probability-calibrated soft QP</div></div>
-  <div class="stat"><div class="n">69.3 &rarr; 72.1 ms</div><div class="l">FineDiving entry error under 16&times; token reduction (1024 &rarr; 64) via full-rate spatial mean pooling</div></div>
+  <div class="stat"><div class="n">5.33&times; / 5.40&times;</div><div class="l">Soft-QP byte savings with DINOv2-Large on 768&times;432 FPV pipetting (5.25&times; mirror) and 11 unseen TED speakers (97.5% of oracle)</div></div>
+  <div class="stat"><div class="n">16.7% &rarr; 52.8%</div><div class="l">End-to-end 1080p exact 96-well accuracy at 4 KB/frame: plain H.264 vs. LOPO V-JEPA 2 soft QP (+36.1 pts; clean by 18 KB)</div></div>
+  <div class="stat"><div class="n">+37 to +49 pts</div><div class="l">Unmodified MediaPipe sub-2px 40-point lip recovery across 11 unseen TED speakers at 8–12 KB (0.50–0.75 KB/frame)</div></div>
+  <div class="stat"><div class="n">70 ms / 3.1–4.6&times;</div><div class="l">Lightweight SigLIP2-Base sender latency per clip on MPS, matching V-JEPA 2 at ~8&times; lower compute across both domains</div></div>
 </div>
 
 <figure class="pp-fig">
@@ -68,7 +70,7 @@ provenance:
   <h3 class="pp-thread-title">Sending all 32 frames at lower quality ties model-picked timing</h3>
   <p class="pp-thread-sub">Runs 1–3, 9A, and 12 &middot; FineDiving entry timing (N = 345 held-out dives across 77 disjoint recordings, exact 6 KB packets).</p>
 
-  <p>In token space, unsupervised V-JEPA 2 signals missed the 0.70 chunk-AUC bar on OpenTTGames (0.583–0.677), while supervised Layer-24 heads achieved high transition AUCs across OpenTTGames (0.871), FineDiving (0.967; 90.0% recall at 25% budget), FineGym (0.996), and FPV pipetting (0.844)—yet higher recall did not improve coarse dive accuracy (38% vs. 40%).</p>
+  <p>In token space, unsupervised V-JEPA 2 signals missed the 0.70 chunk-AUC bar on OpenTTGames (0.583–0.677), while supervised Layer-24 heads achieved high transition AUCs across OpenTTGames (0.871), FineDiving (0.967; 90.0% recall at 25% budget), FineGym (0.996), and FPV pipetting (0.844), yet higher recall did not improve coarse dive accuracy (38% vs. 40%).</p>
 
   <p>Inside a real H.264 byte cap (custom C wrapper <code>mbq264</code> over <code>libx264</code>, exact 6 KB packets across 345 held-out FineDiving dives), variable Layer-24 timing beat 16 uniform frames by 20.0 ms [&minus;29.8, &minus;10.4] on a pixel-ridge reader, but tied plain pixel differences (0.0 ms) and lost to sending <strong>all 32 frames uniformly</strong> (94.5 ms vs. 102.4 ms, 0.75&times; bytes; Run 9A). Switching to a frozen V-JEPA 2 neural reader (Run 12; clean floor 69.3 ms) put model-guided <code>l24_var_subj</code> first (73.6 ms, indistinguishable from uncompressed at +4.3 ms [&minus;2.1, +10.1]), though headroom over uniform 32 (76.5 ms) remained too narrow to resolve pairwise gains.</p>
 
@@ -81,7 +83,7 @@ provenance:
 <!-- ===================== 02: Where & confounds ===================== -->
 <section class="pp-thread" id="t2" data-nav="Where &amp; confounds">
   <p class="pj-kicker"><span class="rq-pill">02</span> Can frozen video features decide where to spend bits inside a frame?</p>
-  <h3 class="pp-thread-title">Catching two spatial confounds—and hitting the accuracy–aggressiveness wall</h3>
+  <h3 class="pp-thread-title">Catching two spatial confounds and hitting the accuracy–aggressiveness wall</h3>
   <p class="pp-thread-sub">Runs 4–8, 9B, and 11–11b &middot; Broadcast diving vs. moving-camera FPV pipetting (18 clips, 7 held-out plates, 137 marked moments).</p>
 
   <p>Per-macroblock QP maps work mechanically (&minus;6 QP on 8 of 64 blocks cuts block MSE 2.3&times;, 90 &rarr; 39), but auditing learned maps against simple priors exposed two spatial confounds:</p>
@@ -123,7 +125,7 @@ provenance:
     <figcaption><strong>Figure 5 (Interactive mechanism schematic). Why hard binary cliffs break learned probes while soft QP stays resilient.</strong> Drag the probe localization offset relative to the true tip (dashed line). As soon as the true tip slips past a hard binary boundary, its macroblock jumps discontinuously from &minus;<em>A</em> to +<em>A</em> QP (a 16&times; jump in quantization MSE at &plusmn;12). Continuous probability-calibrated soft QP degrades smoothly across the uncertainty envelope.</figcaption>
   </figure>
 
-  <p>Across 128p grey, 512&times;288 color, and 768&times;432 color (8-budget sweeps), soft QP reversed the Run 11 collapse: at 768&times;432, hard &plusmn;12 cliffs stayed at <strong>0.97&times;</strong> (0.78&times; mirrored), while soft &plusmn;12 QP reached <strong>3.37&times; [2.75, 4.12]</strong> original (2.86&times; BD-rate; 2.53&times; vs. AQ-off) and <strong>2.80&times; [2.10, 3.77]</strong> mirrored (2.41&times; BD-rate; 2.09&times; vs. AQ-off)—against 1.27–1.30&times; for pixel motion and 0.68&times; for the fixed prior mirrored (soft-QP oracle: 7.66–7.88&times; BD-rate).</p>
+  <p>Across 128p grey, 512&times;288 color, and 768&times;432 color (8-budget sweeps), soft QP reversed the Run 11 collapse: at 768&times;432, hard &plusmn;12 cliffs stayed at <strong>0.97&times;</strong> (0.78&times; mirrored), while soft &plusmn;12 QP reached <strong>3.37&times; [2.75, 4.12]</strong> original (2.86&times; BD-rate; 2.53&times; vs. AQ-off) and <strong>2.80&times; [2.10, 3.77]</strong> mirrored (2.41&times; BD-rate; 2.09&times; vs. AQ-off), against 1.27–1.30&times; for pixel motion and 0.68&times; for the fixed prior mirrored (soft-QP oracle: 7.66–7.88&times; BD-rate).</p>
 
   <figure class="pp-fig">
     <img src="{{ '/assets/images/projects/video-compression/fig_run14_scaling.png' | relative_url }}" alt="Two-panel resolution scaling chart across 128x128 grey, 512x288 color, and 768x432 color for original and mirrored FPV pipetting showing soft QP V-JEPA 2 probe scaling to 3.37x and 2.80x while hard cliffs stay below 1x.">
@@ -193,9 +195,59 @@ provenance:
   </table>
 </section>
 
-<!-- ===================== 05: Matched-token baselines ===================== -->
-<section class="pp-thread" id="t5" data-nav="Token baselines">
-  <p class="pj-kicker"><span class="rq-pill">05</span> Without a codec, how should a fixed token budget split across space and time?</p>
+<!-- ===================== 05: Cross-backbone & second domain ===================== -->
+<section class="pp-thread" id="t5" data-nav="Backbones &amp; TED">
+  <p class="pj-kicker"><span class="rq-pill">05</span> Does soft-QP semantic compression depend on V-JEPA 2, or on a single lab domain?</p>
+  <h3 class="pp-thread-title">DINOv2-Large hits 5.33&times;–5.40&times;, SigLIP2 runs in 70 ms, and gains transfer across 11 unseen TED speakers</h3>
+  <p class="pp-thread-sub">Runs 16 &amp; 17 &middot; Cross-backbone ablation (V-JEPA 2 vs. DINOv2-Large vs. SigLIP2-Base) on FPV pipetting and a second independent talking-head domain (22 clips, 11 distinct TED speakers, strict LOSO + unmodified MediaPipe FaceLandmarker).</p>
+
+  <p><strong>Backbone ablation (Run 16):</strong> Comparing identical leave-one-plate-out logistic probes across three frozen encoders on 768&times;432 FPV pipetting shows that dense self-distilled patch correspondence beats video pretraining for spatial ROI coding. <strong>DINOv2-Large</strong> (16&times;16, ~296 ms/clip on MPS) lifts held-out tip localization from 71.5% to <strong>89.8%</strong> original (<strong>92.0%</strong> mirrored) and reaches <strong>5.33&times; [4.84, 5.95]</strong> original / <strong>5.25&times; [4.68, 6.02]</strong> mirrored (BD-rate 3.99&times; / 3.98&times;), while <strong>SigLIP2-Base</strong> (14&times;14, <strong>70 ms/clip</strong>) matches V-JEPA 2 (3.10&times; / 3.44&times;) at ~8&times; lower compute. Soft QP beats hard &plusmn;12 cliffs by 2&times;–3&times; on every backbone.</p>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/projects/video-compression/fig_run16_backbones.png' | relative_url }}" alt="Two-panel cross-backbone ablation bar chart comparing DINOv2-Large, V-JEPA 2, and SigLIP2-Base on original and mirrored 768x432 FPV pipetting under hard binary cliffs versus continuous soft QP.">
+    <figcaption><strong>Figure 8. Cross-backbone spatial probe ablation at 768&times;432 color (Run 16, ref 54 KB).</strong> DINOv2-Large reaches 5.33&times; original and 5.25&times; mirrored (nearly mirror-invariant, closing two-thirds of the gap to the 8.0&times; oracle) at half V-JEPA 2's latency; SigLIP2-Base matches V-JEPA 2 at 70 ms/clip. Soft QP outperforms hard cliffs across all three backbones.</figcaption>
+  </figure>
+
+  <p><strong>Second independent domain across 11 genuinely unseen TED speakers (Run 17):</strong> To move beyond synthetic mirroring of one lab bench, we tested 22 off-center medium-shot clips across 11 distinct TED speakers (strict 11-fold leave-one-speaker-out, speaker-clustered bootstrap; mouth bounding box = 0.28% of frame). Both cheap baselines fail worse than plain x264: the fixed LOSO prior drops to <strong>0.92&times;</strong> and pixel motion drops to <strong>0.88&times;</strong> (distracted by hand gestures). Soft-QP probes reach <strong>4.44&times;</strong> (V-JEPA 2), <strong>4.61&times;</strong> (SigLIP2-B), and <strong>5.40&times; [4.60, 6.23]</strong> (DINOv2-L, BD-rate 4.51&times;, <strong>97.5%</strong> of the 5.54&times; oracle). Fed into unmodified <strong>MediaPipe FaceLandmarker</strong> at 8–12 KB (0.50–0.75 KB/frame), all three soft-QP backbones lift 40-point sub-2px lip-landmark recovery by <strong>+37 to +49 pts</strong> over plain x264 (73.7–74.8% vs. 36.6% at 12 KB, matching plain x264 at 27 KB).</p>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/projects/video-compression/fig_run17_ted_lips.png' | relative_url }}" alt="Two-panel Run 17 TED talking-head chart: left panel shows mouth-ROI equivalent byte savings across 11 unseen speakers reaching 5.40x for DINOv2-Large while fixed prior and pixel motion fall below 1x; right panel shows unmodified MediaPipe sub-2px lip-landmark recovery jumping +37 to +49 points at 8 to 12 KB.">
+    <figcaption><strong>Figure 9. Second independent domain: TED talking heads across 11 unseen speakers (Run 17, N = 22 clips, speaker-clustered 95% CIs).</strong> Left: fixed prior (0.92&times;) and pixel motion (0.88&times;) both hurt relative to plain x264, while soft-QP backbones reach 4.44&times;–5.40&times;. Right: unmodified MediaPipe 40-point lip recovery jumps +37 to +49 pts at 8–12 KB, with SigLIP2-Base's slightly broader 14&times;14 envelope leading at 8 KB (66.4%) by preserving more facial context for upstream face detection.</figcaption>
+  </figure>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/projects/video-compression/fig_run17_ted_visual.png' | relative_url }}" alt="Side-by-side decoded mouth crops at identical 12 KB H.264 budget on an off-center unseen TED speaker comparing uncompressed reference, plain x264 at 28.4 dB, V-JEPA 2 soft QP at 35.6 dB, and DINOv2-Large soft QP at 34.9 dB.">
+    <figcaption><strong>Figure 10. Decoded mouth crops at 12 KB (0.75 KB/frame @ 768&times;432) on an off-center unseen TED speaker (<em>c<sub>x</sub></em> = 0.74, Run 17).</strong> Plain x264 smears lip contours (MSE 95.0, 28.4 dB); V-JEPA 2 and DINOv2-Large soft &plusmn;12 QP keep lip edges and aperture sharp (MSE 18.1–21.2, 34.9–35.6 dB).</figcaption>
+  </figure>
+
+  <table class="armtab">
+    <thead>
+      <tr>
+        <th>Codec arm (TED 11 unseen speakers, 768&times;432)</th>
+        <th class="num">Mouth MSE @27K</th>
+        <th class="num">Equiv. bytes [Speaker CI]</th>
+        <th class="num">BD-rate</th>
+        <th class="num">MP sub-2px @8 KB</th>
+        <th class="num">MP sub-2px @12 KB</th>
+        <th class="num">MP lip err @12 KB</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Plain x264 (<code>none</code>)</td><td class="num">39.8</td><td class="num">1.00&times;</td><td class="num">1.00&times;</td><td class="num">17.0%</td><td class="num">36.6%</td><td class="num">3.73 px</td></tr>
+      <tr><td>Fixed LOSO prior (soft &plusmn;12)</td><td class="num">44.3</td><td class="num">0.92&times; [0.77, 1.13]</td><td class="num">0.95&times;</td><td class="num">21.0%</td><td class="num">32.5%</td><td class="num">3.57 px</td></tr>
+      <tr><td>Pixel motion (soft &plusmn;12)</td><td class="num">47.0</td><td class="num">0.88&times; [0.75, 1.12]</td><td class="num">0.96&times;</td><td class="num">24.0%</td><td class="num">42.9%</td><td class="num">2.99 px</td></tr>
+      <tr><td>V-JEPA 2 hard &plusmn;12 cliff</td><td class="num">14.8</td><td class="num">2.62&times; [2.32, 3.10]</td><td class="num">2.37&times;</td><td class="num">48.1%</td><td class="num">65.3%</td><td class="num">1.93 px</td></tr>
+      <tr class="hi"><td>V-JEPA 2 soft &plusmn;12 (AQ0)</td><td class="num">9.4</td><td class="num">4.44&times; [3.62, 5.52]</td><td class="num">3.83&times;</td><td class="num">57.9%</td><td class="num">73.9%</td><td class="num">1.56 px</td></tr>
+      <tr class="hi"><td>SigLIP2-Base soft &plusmn;12 (AQ0, 70 ms)</td><td class="num">9.1</td><td class="num">4.61&times; [3.83, 5.60]</td><td class="num">3.97&times;</td><td class="num">66.4%</td><td class="num">74.8%</td><td class="num">1.63 px</td></tr>
+      <tr class="hi"><td>DINOv2-Large soft &plusmn;12 (AQ0, 296 ms)</td><td class="num">8.1</td><td class="num">5.40&times; [4.60, 6.23]</td><td class="num">4.51&times;</td><td class="num">55.4%</td><td class="num">73.7%</td><td class="num">1.61 px</td></tr>
+      <tr><td>Oracle mouth (soft &plusmn;12)</td><td class="num">7.9</td><td class="num">5.54&times; [4.95, 6.25]</td><td class="num">4.55&times;</td><td class="num">58.4%</td><td class="num">76.0%</td><td class="num">1.68 px</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ===================== 06: Matched-token baselines ===================== -->
+<section class="pp-thread" id="t6" data-nav="Token baselines">
+  <p class="pj-kicker"><span class="rq-pill">06</span> Without a codec, how should a fixed token budget split across space and time?</p>
   <h3 class="pp-thread-title">Full-rate spatial mean pooling beats frame subsampling, patch pruning, and frame diffs</h3>
   <p class="pp-thread-sub">Runs 10, 10b, and 13 &middot; FineDiving matched-token benchmark (N = 345 held-out dives, 77 recordings, interpolating 0.5-crossing ridge readout).</p>
 
@@ -203,27 +255,27 @@ provenance:
 
   <figure class="pp-fig">
     <img src="{{ '/assets/images/projects/video-compression/fig_token_baselines.png' | relative_url }}" alt="Log-scale plot of FineDiving entry-time error against total V-JEPA 2 tokens showing 32-frame spatial mean pooling cleanly dominating 16- and 8-frame subsampling, top-p foreground patch selection, and non-learned frame differences across every budget.">
-    <figcaption><strong>Figure 8. FineDiving matched-token benchmark (Runs 10b &amp; 13, N = 345 dives).</strong> Entry timing depends on global scene geometry (diver relative to water surface) sampled densely in time: uniform spatial pooling preserves that geometry while hard foreground patch pruning discards it.</figcaption>
+    <figcaption><strong>Figure 11. FineDiving matched-token benchmark (Runs 10b &amp; 13, N = 345 dives).</strong> Entry timing depends on global scene geometry (diver relative to water surface) sampled densely in time: uniform spatial pooling preserves that geometry while hard foreground patch pruning discards it.</figcaption>
   </figure>
 </section>
 
 <p class="pp-section-num" id="takeaways">Key takeaways</p>
 <div class="takeaways">
   <div class="takeaway"><div class="tk-h">Where beats When on standard H.264</div>Inter-frame prediction already packs all 32 uniform frames cheaply; dynamic temporal dropping does not beat sending all frames blurry, and full-rate spatial pooling dominates in token space too.</div>
-  <div class="takeaway"><div class="tk-h">Never put a learned probe on a hard cliff</div>Hard binary QP cliffs punish localization boundary misses so severely that learned maps fall below plain x264 (0.78–1.05&times;); continuous probability-calibrated soft QP flips the same probe to 2.80–3.37&times;.</div>
-  <div class="takeaway"><div class="tk-h">Resolution geometry governs ROI headroom</div>At 128p, a 48&times;48 crop is 14.1% of the frame; scaling to 768&times;432 color with native 16&times;16 tokens shrinks target fraction and pushes learned savings past 3&times; (oracle 7.7–7.9&times; BD-rate).</div>
-  <div class="takeaway"><div class="tk-h">Gains live in the low-bitrate regime</div>On full-HD 1080p pipetting, V-JEPA 2 soft QP prevents 96-well collapse at 4–9 KB/frame (+36.1 pts at 12 KB; clean accuracy by 18 KB), while above 14 KB/frame plain H.264 suffices.</div>
+  <div class="takeaway"><div class="tk-h">Never put a learned probe on a hard cliff</div>Hard binary QP cliffs punish localization misses across every backbone; continuous probability-calibrated soft QP doubles or triples byte savings and preserves surrounding context needed by multi-stage readers like MediaPipe.</div>
+  <div class="takeaway"><div class="tk-h">Dense image features beat video models on space</div>DINOv2-Large reaches 5.33&times; on pipetting and 5.40&times; on 11 unseen TED speakers (97.5% of oracle) at half V-JEPA 2's latency, while SigLIP2-Base delivers 3.1&times;–4.6&times; in 70 ms/clip.</div>
+  <div class="takeaway"><div class="tk-h">Real downstream gains live at low bitrates</div>Soft QP lifts 1080p 96-well accuracy +36.1 pts at 4 KB/frame (matching clean video by 6 KB/frame) and lifts MediaPipe lip recovery +37 to +49 pts at 0.50–0.75 KB/frame, before plain H.264 catches up at higher bitrates.</div>
 </div>
 
 <p class="pp-section-num">Scope &amp; limitations</p>
 <div class="limitations">
-  <p>Spatial ROI savings require three conditions: a small detail-critical region (&lesssim;10% of frame area), tight bitrate pressure (4–10 KB/frame at 1080p), and a camera or scene where fixed spatial priors fail. Our out-of-distribution pipetting test uses horizontally mirrored held-out plates (simulating left-handed views); recordings from genuinely different operators, benches, and camera mounts remain stronger future validation. Encoding uses a sender-side V-JEPA 2 preview pass (meaning compute is shifted to the sender to save bandwidth/storage, not end-to-end encoding wall-clock time). External downloaded baselines for the group's action-code benchmark (CoTracker point tracks, hand segmenters, DINOv2/SigLIP, and Wan backbone ablations) are scoped separately.</p>
+  <p>Spatial ROI savings require three conditions: a small detail-critical region (&lesssim;10% of frame area), tight bitrate pressure (4–10 KB/frame at 1080p or 0.5–1.1 KB/frame at 768&times;432), and varied subject/camera framing where fixed spatial priors fail (confirmed via mirrored pipetting and 11 genuinely distinct TED speakers). Encoding uses a sender-side vision preview pass (shifting compute to the sender to save bandwidth/storage, down to ~70 ms/clip with SigLIP2-Base on Apple MPS). On pipetting, recordings from genuinely different operators and benches remain stronger OOD validation than mirroring, and external downloaded baselines for the group's action-code benchmark (CoTracker point tracks, hand segmenters, Wan backbone ablations) are scoped separately.</p>
 </div>
 
 <p class="pp-section-num" id="cite">Cite</p>
 <div class="bibtex">@techreport{subramanian2026interpcompression,
   author      = {Saanvi S. Subramanian},
-  title       = {Interpretability-Guided Video Compression: Phase 1 Token Routing and H.264 Codec Studies (Runs 1--15)},
+  title       = {Interpretability-Guided Video Compression: Phase 1 Token Routing and H.264 Codec Studies (Runs 1--17)},
   institution = {California Institute of Technology},
   year        = {2026},
   month       = {December},

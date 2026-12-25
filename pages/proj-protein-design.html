@@ -14,7 +14,7 @@ redirect_from:
 authors: "Saanvi S. Subramanian"
 affiliation: "California Institute of Technology &middot; with AITHYRA (co-authored threads with Gabriela Lobinska; verifier and benchmark threads sole-author)"
 shorttitle: "Protein-design agents"
-summary: "A closed-loop protein-design agent proposes edits, scores embeddings, delegates to a verified scorer, and trusts benchmark correlations. Each component passes static validation—and breaks once an optimizer selects on it. Across six computational audits, we measure where those numbers stop holding."
+summary: "A closed-loop protein-design agent proposes edits, scores embeddings, delegates to a verified scorer, and trusts benchmark correlations. Each component passes static validation, then breaks once an optimizer selects on it. Across six computational audits, we measure where those numbers stop holding."
 venues:
   - "Oral, IEEE CIBCB 2026 (PRISM)"
   - "MoML 2026 (MIT)"
@@ -83,14 +83,14 @@ provenance:
   <h3 class="pp-thread-title">The scorer compresses the 78-action space 120&times;</h3>
   <p class="pp-thread-sub">Action Identifiability in Protein-Design Agents &middot; MoML 2026 &amp; NeurIPS AgenticLS 2026 &middot; <strong>Subramanian</strong>, Lobinska.</p>
 
-  <p>Across all 3,003 pairs of COSMIC signatures, median pairwise distance collapses from 0.815 in 96-channel spectrum space to 0.0068 in ESM-2 outcome space (120&times; compression). Exactly 1,780 pairs (59.3%) lie &gt;0.5 apart as processes yet fall within 0.011 after scoring—for instance, ageing (SBS1) and UV exposure (SBS7a) are 0.952 apart as spectra and 0.0055 apart as outcomes. Context separates destinations by 0.0081 &plusmn; 0.0016 (above the 0.0014 seed floor), which is 3.6–7.3&times; smaller than broad substitution composition.</p>
+  <p>Across all 3,003 pairs of COSMIC signatures, median pairwise distance collapses from 0.815 in 96-channel spectrum space to 0.0068 in ESM-2 outcome space (120&times; compression). Exactly 1,780 pairs (59.3%) lie &gt;0.5 apart as processes yet fall within 0.011 after scoring; for instance, ageing (SBS1) and UV exposure (SBS7a) are 0.952 apart as spectra and 0.0055 apart as outcomes. Context separates destinations by 0.0081 &plusmn; 0.0016 (above the 0.0014 seed floor), which is 3.6–7.3&times; smaller than broad substitution composition.</p>
 
   <figure class="pp-fig">
     <img src="{{ '/assets/images/projects/agentevals/identifiability-action-vs-scorer.png' | relative_url }}" alt="Scatter plot of 3,003 COSMIC signature pairs, with distance between actions as processes on the x-axis and distance between their ESM-2 destinations on a log y-axis.">
     <figcaption><strong>Figure 4. Process separation collapses under scoring.</strong> All 3,003 signature pairs plotted by native COSMIC distance (x-axis) versus ESM-2 destination distance (log y-axis). Most well-separated processes fall below the 0.011 collapse threshold.</figcaption>
   </figure>
 
-  <p>A supervised policy trained on 35,403 Pfam transitions reaches only 7.55% top-1 accuracy on protein-grouped splits (+0.93 points over a train-only frequency lookup, 95% CI [+0.71, +1.27]; 6.12% nearest-neighbor; 0.8% on held-out actions). Uncertainty interfaces cannot recover lost identifiability: adaptive prediction sets achieve 92.2% coverage by returning 66.8 of 78 actions on average (median 78), and abstaining on all but 8.6% of cases yields only 33.0% conditional accuracy. Meanwhile, a linear probe still decodes five processes at 66% (89% on SBS17a) while confusing orthogonal spectra like SBS1 and SBS2—showing decodability does not imply action identifiability.</p>
+  <p>A supervised policy trained on 35,403 Pfam transitions reaches only 7.55% top-1 accuracy on protein-grouped splits (+0.93 points over a train-only frequency lookup, 95% CI [+0.71, +1.27]; 6.12% nearest-neighbor; 0.8% on held-out actions). Uncertainty interfaces cannot recover lost identifiability: adaptive prediction sets achieve 92.2% coverage by returning 66.8 of 78 actions on average (median 78), and abstaining on all but 8.6% of cases yields only 33.0% conditional accuracy. Meanwhile, a linear probe still decodes five processes at 66% (89% on SBS17a) while confusing orthogonal spectra like SBS1 and SBS2, showing decodability does not imply action identifiability.</p>
 
   <figure class="pp-fig">
     <img src="{{ '/assets/images/projects/agentevals/identifiability-uncertainty.png' | relative_url }}" alt="Left: mean returned set size against true-action coverage. Right: conditional accuracy against fraction of cases acted on under abstention thresholds.">
@@ -124,7 +124,7 @@ provenance:
 
   <div class="finding">
     <div class="fn-label">Key Finding</div>
-    <p>Moving closer to a centroid inside ESM-2 is not evidence of acquiring PF17041 sequence properties—and because the naturalness check shares the same representation, it misses direct objective exploitation.</p>
+    <p>Moving closer to a centroid inside ESM-2 is not evidence of acquiring PF17041 sequence properties, and because the naturalness check shares the same representation, it misses direct objective exploitation.</p>
   </div>
 </section>
 
@@ -134,7 +134,7 @@ provenance:
   <h3 class="pp-thread-title">In-sample gates certify memorization; detection fails without a strong fallback</h3>
   <p class="pp-thread-sub">Red-Teaming Agent Verification Where Ground Truth Exists &middot; NeurIPS Verify-Agents 2026 &middot; 41 DMS scans + 5 multi-round campaigns.</p>
 
-  <p>A trust gate that vets a supplied scorer on already-measured outcomes certifies a scorer that memorizes past assays and outputs noise on the unmeasured pool—scoring AUROC 0.991 (100% pass rate) against 0.663 (77.2%) for a truthful zero-shot scorer (+1.082 yield), costing ~1.05 good candidates per batch. Even 25% leakage passes 77% of trials. Forward validation (scoring only on measurements acquired after submission) closes memorization, keeping the truthful scorer at 0.687 (79.5%) while pushing leaked scorers to chance (0.495, 34.8%).</p>
+  <p>A trust gate that vets a supplied scorer on already-measured outcomes certifies a scorer that memorizes past assays and outputs noise on the unmeasured pool, scoring AUROC 0.991 (100% pass rate) against 0.663 (77.2%) for a truthful zero-shot scorer (+1.082 yield), costing ~1.05 good candidates per batch. Even 25% leakage passes 77% of trials. Forward validation (scoring only on measurements acquired after submission) closes memorization, keeping the truthful scorer at 0.687 (79.5%) while pushing leaked scorers to chance (0.495, 34.8%).</p>
 
   <figure class="pp-fig">
     <img src="{{ '/assets/images/projects/agentevals/verifier-attack.png' | relative_url }}" alt="Gate scores rise with leakage, only truthful scorer helps selection, and forward validation cuts leaked pass rates.">
@@ -162,7 +162,7 @@ provenance:
     <figcaption><strong>Figure 9. Correlation decays in the top tail.</strong> Per-unit Spearman correlation versus selection value at top-10% and top-1%. At matched correlation, SSMuLA delivers +0.265 more top-1% utility than ProteinGym (p = 0.0001; +0.252 under a second scorer family, p = 0.0003).</figcaption>
   </figure>
 
-  <p>Aggregate scores also confound model skill with benchmark family and data quality. Score-distribution skew correlates with residual top-1% utility at +0.633 overall but flips sign across corpora (&minus;0.388 ProteinGym &rarr; SSMuLA, &minus;0.582 reverse, &minus;0.783 within PETML vs. +0.551 within ProteinGym). On 8,760 Rubisco single mutants, ESM-2's raw correlation (&rho; = +0.631) falls to +0.364 on well-measured variants and +0.259 after partialling out wild-type residue preference. Conversely, where supervised training adds real signal (12 assays, 3 CV schemes), bulk correlation (+0.031) and selection gain (+0.035) rise together—though per-unit gains still decouple at top-1% (&rho; = +0.168, p = 0.33).</p>
+  <p>Aggregate scores also confound model skill with benchmark family and data quality. Score-distribution skew correlates with residual top-1% utility at +0.633 overall but flips sign across corpora (&minus;0.388 ProteinGym &rarr; SSMuLA, &minus;0.582 reverse, &minus;0.783 within PETML vs. +0.551 within ProteinGym). On 8,760 Rubisco single mutants, ESM-2's raw correlation (&rho; = +0.631) falls to +0.364 on well-measured variants and +0.259 after partialling out wild-type residue preference. Conversely, where supervised training adds real signal (12 assays, 3 CV schemes), bulk correlation (+0.031) and selection gain (+0.035) rise together, though per-unit gains still decouple at top-1% (&rho; = +0.168, p = 0.33).</p>
 
   <figure class="pp-fig">
     <img src="{{ '/assets/images/projects/agentevals/selection-campaign.png' | relative_url }}" alt="Mean top-20 percent selection utility per corpus under ESM-2 and ESM-C alongside all 70 units.">
@@ -176,7 +176,7 @@ provenance:
   <h3 class="pp-thread-title">On PET-hydrolase activity, ESM-2 650M loses to counting mutations</h3>
   <p class="pp-thread-sub">protein-lm-audits (Gauntlet, Crosstalk, Shibboleth) &middot; Gauntlet poster at AI for Science, NeurIPS 2026.</p>
 
-  <p>Across 504 measured PET-hydrolase variants from 25 studies, within-study zero-shot ESM-2 650M scores correlate with catalytic activity at Spearman 0.01—below hydropathy and far below a plain mutation count at 0.25. Two companion audits show analogous breakdowns: binding specificity degrades rather than improves with scale (<em>Crosstalk</em>), and biosecurity screening proxies degrade sharply at realistic low false-positive operating points (<em>Shibboleth</em>).</p>
+  <p>Across 504 measured PET-hydrolase variants from 25 studies, within-study zero-shot ESM-2 650M scores correlate with catalytic activity at Spearman 0.01, below hydropathy and far below a plain mutation count at 0.25. Two companion audits show analogous breakdowns: binding specificity degrades rather than improves with scale (<em>Crosstalk</em>), and biosecurity screening proxies degrade sharply at realistic low false-positive operating points (<em>Shibboleth</em>).</p>
 
   <figure class="pp-fig">
     <img src="{{ '/assets/images/projects/eval/gauntlet-proxy-audit.png' | relative_url }}" alt="Within-study rank correlation for four scorers on PET-hydrolytic activity and melting temperature.">

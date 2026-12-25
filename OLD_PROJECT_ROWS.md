@@ -25,9 +25,9 @@ The richest version was `413ffce^`. Here is each row as it stood then.
 
 **Papers listed under it:**
 
-- "Structural-Functional Integration for Enhanced Detection of Subtle Epileptogenic Lesions: A Region-Localized, Clinically-Informed Multimodal EEG-MRI Framework" — oral, AI4M3D @ ECCV 2026
-- "Right Number, Wrong Conclusion: Seven Failures in Clinical ML Evaluation" — oral, RCMLR @ NeurIPS 2026
-- "Wait, Predict, or Defer? Evaluating an Offline Sequential Routing Policy for EEG Localization" — HAIC @ NeurIPS 2026
+- "Structural-Functional Integration for Enhanced Detection of Subtle Epileptogenic Lesions: A Region-Localized, Clinically-Informed Multimodal EEG-MRI Framework" - oral, AI4M3D @ ECCV 2026
+- "Right Number, Wrong Conclusion: Seven Failures in Clinical ML Evaluation" - oral, RCMLR @ NeurIPS 2026
+- "Wait, Predict, or Defer? Evaluating an Offline Sequential Routing Policy for EEG Localization" - HAIC @ NeurIPS 2026
 
 **Links:** project page → `/projects/clinical-ml/`
 

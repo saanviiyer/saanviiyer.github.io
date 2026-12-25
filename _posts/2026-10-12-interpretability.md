@@ -342,7 +342,7 @@ The shared question across all of it, protein design, world models, alignment, i
 <li><b>Interpreting Bio-Foundation Models with Sparse Autoencoders.</b>
 Wilber, J. and Shimko, T. NVIDIA Research, 2026.
 <a href="https://research.nvidia.com/labs/dbr/blog/bio-sae/">research.nvidia.com</a>
-&mdash; the survey table this post's Table 1 draws its catalogue from.</li>
+(the survey table this post's Table 1 draws its catalogue from).</li>
 <li><b>InterPLM: Discovering interpretable features in protein language models via sparse autoencoders.</b>
 Simon, E. and Zou, J. Nature Methods, 2025.</li>
 <li><b>Interpreting and steering protein language models through sparse autoencoders.</b>

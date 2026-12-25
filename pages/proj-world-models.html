@@ -66,7 +66,7 @@ provenance:
   <a href="{{ '/assets/pdfs/delaybench-neurreps-poster.pdf' | relative_url }}" target="_blank" rel="noopener">
     <img src="{{ '/assets/images/projects/wm/delaybench-neurreps-poster.png' | relative_url }}" alt="The DELAYBENCH poster: a controlled language benchmark where response-generating features and delays are known, showing r = 0.970 encoding correlation against 54.2% exact delay recovery.">
   </a>
-  <figcaption><strong>Figure 1. DELAYBENCH poster (NeurReps 2026).</strong> A trained GRU matches oracle encoding (r = 0.970) while recovering exact planted delays in only 54.2% of channel-seed pairs—illustrating how strong linear decodability diverges from mechanistic identifiability. <a href="{{ '/assets/pdfs/delaybench-neurreps-poster.pdf' | relative_url }}" target="_blank" rel="noopener">Open full poster (PDF)</a>.</figcaption>
+  <figcaption><strong>Figure 1. DELAYBENCH poster (NeurReps 2026).</strong> A trained GRU matches oracle encoding (r = 0.970) while recovering exact planted delays in only 54.2% of channel-seed pairs, illustrating how strong linear decodability diverges from mechanistic identifiability. <a href="{{ '/assets/pdfs/delaybench-neurreps-poster.pdf' | relative_url }}" target="_blank" rel="noopener">Open full poster (PDF)</a>.</figcaption>
 </figure>
 
 <!-- ===================== 01: Heading ===================== -->
@@ -75,7 +75,7 @@ provenance:
   <h3 class="pp-thread-title">A steerable heading attractor emerges only under partial observability</h3>
   <p class="pp-thread-sub">Lightning talk &amp; poster at RoBoWoMo (IEEE IROS 2026); poster at Robotics World Modeling (NeurIPS 2026).</p>
 
-  <p>We trained 36 action-conditioned world models on egocentric range scans from a planar robot with no pose information in the inputs or loss. Persistent homology detects a topological ring in nearly every condition—including 7 of 8 always-observed models and 7 of 8 shuffled-action controls that cannot integrate heading—showing that ring geometry alone is not evidence of path integration.</p>
+  <p>We trained 36 action-conditioned world models on egocentric range scans from a planar robot with no pose information in the inputs or loss. Persistent homology detects a topological ring in nearly every condition, including 7 of 8 always-observed models and 7 of 8 shuffled-action controls that cannot integrate heading, showing that ring geometry alone is not evidence of path integration.</p>
 
   <p>The separating test is ring-coordinate fidelity during observation blackouts. Training with blackouts raises fidelity by +0.421 on average over matched shuffled-action nulls (12/12 positive pairs, minimum +0.293), with zero overlap across all 36 models: the lowest blackout model reaches 0.860 versus 0.613 for the best control. Perturbations off the ring decay back to the manifold while shifts along it persist (0.83 rad of a 1.0 rad rotation retained after 30 dark steps vs. 0.37 for always-on), and rotating the ring plane causally shifts predicted observations (gain 0.897, R&sup2; = 0.998; shuffled-action null also steers at 0.735, so fidelity rather than steering alone separates conditions).</p>
 
@@ -104,14 +104,14 @@ provenance:
   <p class="pj-kicker"><span class="rq-pill">02</span> Does decodability tell us which latent coordinates drive transition dynamics?</p>
   <h3 class="pp-thread-title">Decoding and dynamical use diverge by 69–83&deg;, governed by observation structure</h3>
 
-  <p>To test whether a network's transition dynamics actually act on a decodable coordinate, we built a label-free criterion using only actions and the frozen model's predictions: rotating the latent state within a candidate plane is scored by how faithfully it reproduces an action step against a variance-matched null. In shuffled-action controls, heading decodes to within 20–24&deg;, yet the dynamically conjugate plane sits 69–83&deg; away—the decoded variable is a decaying sensory echo rather than a dynamical coordinate.</p>
+  <p>To test whether a network's transition dynamics actually act on a decodable coordinate, we built a label-free criterion using only actions and the frozen model's predictions: rotating the latent state within a candidate plane is scored by how faithfully it reproduces an action step against a variance-matched null. In shuffled-action controls, heading decodes to within 20–24&deg;, yet the dynamically conjugate plane sits 69–83&deg; away: the decoded variable is a decaying sensory echo rather than a dynamical coordinate.</p>
 
   <figure class="pp-fig">
     <img src="{{ '/assets/images/projects/latent/criterion.png' | relative_url }}" alt="Label-free criterion separating decodable-but-unused coordinates from coordinates driven by transition dynamics.">
     <figcaption><strong>Figure 5. Separating decoding from dynamical use.</strong> Rotating a latent state within a candidate plane clears the variance-matched null only when the model's transition operator acts along that plane.</figcaption>
   </figure>
 
-  <p>Training the identical convolutional GRU on three 2-joint arms that differ solely in how the rendered image depends on the joints (holding dynamics, actions, noise, and budget fixed) shows that observation separability—not actuator count—determines which coordinates emerge (both angles decode in every arm; proximal conjugacy margin is 6&times; larger than distal):</p>
+  <p>Training the identical convolutional GRU on three 2-joint arms that differ solely in how the rendered image depends on the joints (holding dynamics, actions, noise, and budget fixed) shows that observation separability (not actuator count) determines which coordinates emerge (both angles decode in every arm; proximal conjugacy margin is 6&times; larger than distal):</p>
 
   <table class="armtab">
     <thead><tr><th>Environment</th><th>Observation dependence</th><th>Dynamical coordinates built</th></tr></thead>
@@ -129,9 +129,9 @@ provenance:
   <h3 class="pp-thread-title">Near-oracle prediction (r = 0.970) yields near-chance delay recovery (54.2%)</h3>
   <p class="pp-thread-sub">DELAYBENCH: a synthetic language benchmark with known generating features and planted token delays &middot; NeurReps 2026.</p>
 
-  <p>Lagged neural encoding studies often treat the highest-predicting lag as the time a computation occurred—an inference impossible to verify in human data where ground-truth delays are unknown. DELAYBENCH generates 480 eight-token sentences per run with four synthetic response channels at known delays (0, 1, 2, 2 tokens; &sigma; = 0.15) and evaluates ridge readouts (&lambda; = 10, candidate lags 0–3, 12 seeds) on a 48-unit GRU.</p>
+  <p>Lagged neural encoding studies often treat the highest-predicting lag as the time a computation occurred, an inference impossible to verify in human data where ground-truth delays are unknown. DELAYBENCH generates 480 eight-token sentences per run with four synthetic response channels at known delays (0, 1, 2, 2 tokens; &sigma; = 0.15) and evaluates ridge readouts (&lambda; = 10, candidate lags 0–3, 12 seeds) on a 48-unit GRU.</p>
 
-  <p>The trained GRU matches oracle encoding (r = 0.970 &plusmn; 0.001 vs. 0.972 oracle; untrained GRU 0.906; context-free embeddings 0.835; shuffled null 0.028; while correlated controls alone reach 0.836 for lexical one-hot and 0.645 for token position). Yet selecting the peak-encoding lag recovers the exact planted delay in only 54.2% &plusmn; 8.2% of channel-seed pairs (26/48), barely above always guessing 2 (50.0%, 24/48; MAE 0.71 &plusmn; 0.17 tokens)—recovering 12/12 seeds on the semantic channel but only 2/12 on syntax.</p>
+  <p>The trained GRU matches oracle encoding (r = 0.970 &plusmn; 0.001 vs. 0.972 oracle; untrained GRU 0.906; context-free embeddings 0.835; shuffled null 0.028; while correlated controls alone reach 0.836 for lexical one-hot and 0.645 for token position). Yet selecting the peak-encoding lag recovers the exact planted delay in only 54.2% &plusmn; 8.2% of channel-seed pairs (26/48), barely above always guessing 2 (50.0%, 24/48; MAE 0.71 &plusmn; 0.17 tokens), recovering 12/12 seeds on the semantic channel but only 2/12 on syntax.</p>
 
   <figure class="pp-fig">
     <div class="anim-wrap"><canvas id="db-bars"></canvas></div>
