@@ -64,24 +64,38 @@ permalink: /writing/
     <button type="button" data-f="projects" aria-pressed="false">projects</button>
   </div>
 
-  {% comment %} site.posts is newest-first, so the most recent post leads. Each entry carries the
-  topics it belongs to, read from its own tag, and the filter row above hides the rest. {% endcomment %}
+  {% comment %} All technical & Substack posts are driven by the synced Substack feed
+  (_data/substack.json, maintained by scripts/fetch_substack.py). Draft posts not yet
+  published on Substack (currently teachable-students) fall back to their on-site page
+  until published and synced. {% endcomment %}
   <ul class="wlist wsec">
-    {% assign tech = site.posts | where: "section", "technical" %}
-    {% for post in tech %}
-    {% assign t = post.tag | default: '' %}
-    {% capture topics %}technical {% if post.featured %}first {% endif %}{% unless t contains 'Book' or t contains 'Guide' or t contains 'Essay' %}projects{% endunless %}{% endcapture %}
-    <li class="witem" data-date="{{ post.date | date: "%Y-%m-%d" }}" data-topics="{{ topics | strip }}">
-      <div class="witem-head">
-        <a class="witem-title" href="{{ post.url | relative_url }}">{{ post.title }}</a>
-        <span class="witem-date">{{ post.date | date: "%B %Y" }}</span>
-        {% if post.x_url %}<a class="witem-x" href="{{ post.x_url }}" target="_blank" rel="noopener" aria-label="Thread on X"><svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true" style="fill: currentColor; vertical-align: -1px;"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>{% endif %}
-      </div>
-    </li>
+    {% assign has_teachable = false %}
+    {% for p in site.data.substack %}
+      {% if p.url contains 'teachable-students' or p.url contains 'best-student' %}{% assign has_teachable = true %}{% endif %}
+      {% assign sec = p.section | default: 'nontechnical' %}
+      {% capture topics %}{{ sec }}{% if p.featured %} first{% endif %}{% if p.project %} projects{% endif %}{% endcapture %}
+      <li class="witem" data-date="{{ p.date | date: "%Y-%m-%d" }}" data-topics="{{ topics | strip }}">
+        <div class="witem-head">
+          <a class="witem-title" href="{{ p.url }}" target="_blank" rel="noopener">{{ p.title }}</a>
+          <span class="witem-date">{{ p.date | date: "%B %Y" }}</span>
+          {% if p.x_url %}<a class="witem-x" href="{{ p.x_url }}" target="_blank" rel="noopener" aria-label="Thread on X"><svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true" style="fill: currentColor; vertical-align: -1px;"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>{% endif %}
+          <span class="witem-tag">Substack</span>
+        </div>
+      </li>
     {% endfor %}
 
-    {% comment %} The Blood on the Clocktower paper lives at /botc/ and is deliberately not
-    linked from here. Do not add it back to this list. {% endcomment %}
+    {% unless has_teachable %}
+    {% for post in site.posts %}
+      {% if post.url contains 'teachable-students' %}
+      <li class="witem" data-date="{{ post.date | date: "%Y-%m-%d" }}" data-topics="technical projects first">
+        <div class="witem-head">
+          <a class="witem-title" href="{{ post.url | relative_url }}">{{ post.title }}</a>
+          <span class="witem-date">{{ post.date | date: "%B %Y" }}</span>
+        </div>
+      </li>
+      {% endif %}
+    {% endfor %}
+    {% endunless %}
 
     {% comment %} guide written for alphaXiv, hosted there rather than on this site {% endcomment %}
     <li class="witem" data-date="2026-12-02" data-topics="technical">
@@ -99,27 +113,8 @@ permalink: /writing/
         <span class="witem-date">Spring 2026</span>
       </div>
     </li>
-  </ul>
 
-  <ul class="wlist wsec">
-    <!-- Substack posts: auto-synced from the RSS feed by scripts/fetch_substack.py
-         (run on a schedule by .github/workflows/substack.yml). -->
-    {% comment %} Substack pieces pinned to "things to look at first". Add a slug to this list
-    to pin another one. {% endcomment %}
-    {% assign pinned = "hobby-maxxing,the-brain-isnt-an-llm" | split: "," %}
-    {% for p in site.data.substack %}
-    {% assign is_first = false %}
-    {% for slug in pinned %}{% if p.url contains slug %}{% assign is_first = true %}{% endif %}{% endfor %}
-    <li class="witem" data-date="{{ p.date | date: "%Y-%m-%d" }}" data-topics="nontechnical{% if is_first %} first{% endif %}">
-      <div class="witem-head">
-        <a class="witem-title" href="{{ p.url }}" target="_blank" rel="noopener">{{ p.title }}</a>
-        <span class="witem-date">{{ p.date | date: "%B %Y" }}</span>
-        <span class="witem-tag">Substack</span>
-      </div>
-    </li>
-    {% endfor %}
-
-    {% comment %} on-site essays (philosophy + older personal essays), newest first {% endcomment %}
+    {% comment %} on-site non-technical essays (philosophy + older personal essays), newest first {% endcomment %}
     {% assign nt = site.posts | where: "section", "nontechnical" %}
     {% for post in nt %}
     <li class="witem" data-date="{{ post.date | date: "%Y-%m-%d" }}" data-topics="nontechnical{% if post.featured %} first{% endif %}">

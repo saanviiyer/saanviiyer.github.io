@@ -1,79 +1,275 @@
 [
   {
+    "title": "Evals and Verifications on Bio Models",
+    "title_full": "Evals and Verifications on Bio Models",
+    "url": "https://saanviss.substack.com/p/bio-model-evals",
+    "date": "2026-12-22",
+    "description": "Epistemic status.",
+    "section": "technical",
+    "project": true,
+    "featured": false
+  },
+  {
+    "title": "Brain Games for AI",
+    "title_full": "Brain Games for AI",
+    "url": "https://saanviss.substack.com/p/braingamesbench",
+    "date": "2026-12-22",
+    "description": "Every episode of National Geographic's Brain Games has the same punchline.",
+    "section": "technical",
+    "project": true,
+    "featured": true
+  },
+  {
     "title": "let’s recap neurips",
     "title_full": "let’s recap neurips",
     "url": "https://saanviss.substack.com/p/lets-recap-neurips",
     "date": "2026-12-21",
-    "description": "my first, hopefully not last big ai conference (tbc)"
+    "description": "my first, hopefully not last big ai conference (tbc)",
+    "section": "nontechnical",
+    "project": false,
+    "featured": false
   },
   {
     "title": "Life is Programmable",
     "title_full": "Life is Programmable",
     "url": "https://saanviss.substack.com/p/life-is-programmable",
     "date": "2026-12-16",
-    "description": "Logic gates and Mexican food"
+    "description": "Logic gates and Mexican food",
+    "section": "nontechnical",
+    "project": false,
+    "featured": false
+  },
+  {
+    "title": "Apical Dust, part 2: aim the noise where the feedback points",
+    "title_full": "Apical Dust, part 2: aim the noise where the feedback points",
+    "url": "https://saanviss.substack.com/p/apical-dust-subspace",
+    "date": "2026-12-07",
+    "description": "In my first Apical Dust post, I added a top-down feedback pathway to Dust, Q Labs' method for training transformers with forward passes only.",
+    "section": "technical",
+    "project": true,
+    "featured": false
+  },
+  {
+    "title": "The Word Game! Directing evolution through language",
+    "title_full": "The Word Game! Directing evolution through language",
+    "url": "https://saanviss.substack.com/p/word-game",
+    "date": "2026-11-28",
+    "description": "Originally published with interactive visualizations at https://saanviiyer.github.io/writing/word-game/.",
+    "section": "technical",
+    "project": false,
+    "featured": false
   },
   {
     "title": "the brain isn’t an LLM",
     "title_full": "the brain isn’t an LLM: Introducing the Concept Model",
     "url": "https://saanviss.substack.com/p/the-brain-isnt-an-llm-introducing",
     "date": "2026-11-25",
-    "description": "we think beyond language in so many ways: vision, imagination, audio, emotion, etc. but what do these modalities all have in common?"
+    "description": "we think beyond language in so many ways: vision, imagination, audio, emotion, etc. but what do these modalities all have in common?",
+    "section": "nontechnical",
+    "project": false,
+    "featured": true
   },
   {
     "title": "the power of the subconscious, and the mysterious workings of the universe",
     "title_full": "the power of the subconscious, and the mysterious workings of the universe",
     "url": "https://saanviss.substack.com/p/the-power-of-the-subconscious-and",
     "date": "2026-11-10",
-    "description": "everything is playing out exactly as it was supposed to."
+    "description": "everything is playing out exactly as it was supposed to.",
+    "section": "nontechnical",
+    "project": false,
+    "featured": false
+  },
+  {
+    "title": "If a model reads about a trap, does the trap still work?",
+    "title_full": "If a model reads about a trap, does the trap still work?",
+    "url": "https://saanviss.substack.com/p/honeypot-durability",
+    "date": "2026-11-07",
+    "description": "People have started proposing honeypots for AI agents.",
+    "section": "technical",
+    "project": true,
+    "featured": false
+  },
+  {
+    "title": "RLing Qwen to Write Better",
+    "title_full": "RLing Qwen to Write Better",
+    "url": "https://saanviss.substack.com/p/qwen-by-my-rules",
+    "date": "2026-11-05",
+    "description": "I saw a funny comment on X that LLMs have become good at everything except writing.",
+    "section": "technical",
+    "project": true,
+    "featured": false,
+    "x_url": "https://x.com/saanvisub/status/2119706287999242681"
+  },
+  {
+    "title": "Can language models find the Demon? LLMs playing Blood on the Clocktower",
+    "title_full": "Can language models find the Demon? LLMs playing Blood on the Clocktower",
+    "url": "https://saanviss.substack.com/p/botc-llms",
+    "date": "2026-11-05",
+    "description": "On 1 November 2026, Distributed Cognition reported that VINCO, a reinforcement learning agent with about 0.5M parameters, reached first place on the colonist.io 1v1 Catan ladder after less than a day of training on two GPUs (Lass, 2026).",
+    "section": "technical",
+    "project": true,
+    "featured": false
+  },
+  {
+    "title": "Interpretable neural networks to understand human behavior and learning",
+    "title_full": "Interpretable neural networks to understand human behavior and learning",
+    "url": "https://saanviss.substack.com/p/interpretable-neural-networks",
+    "date": "2026-11-02",
+    "description": "People adapt when their world changes, so we would expect them to adjust how fast they learn.",
+    "section": "technical",
+    "project": true,
+    "featured": false
+  },
+  {
+    "title": "Our brains don’t run on backprop, so why do our models?",
+    "title_full": "Our brains don’t run on backprop, so why do our models?",
+    "url": "https://saanviss.substack.com/p/our-brains-dont-run-on-backprop-so",
+    "date": "2026-10-26",
+    "description": "Training without backprop with local learning rules & forward-only transformers",
+    "section": "technical",
+    "project": true,
+    "featured": true,
+    "x_url": "https://x.com/saanvisub/status/2114823062227132447"
+  },
+  {
+    "title": "Can a language model's neurons solve Connections?",
+    "title_full": "Can a language model's neurons solve Connections?",
+    "url": "https://saanviss.substack.com/p/connections",
+    "date": "2026-10-24",
+    "description": "TL;DR I was inspired by a comment on X to test how LLMs play Connections!",
+    "section": "technical",
+    "project": true,
+    "featured": false,
+    "x_url": "https://x.com/saanvisub/status/2113919721519387122"
   },
   {
     "title": "on the role of college and imagining the future of education",
     "title_full": "on the role of college and imagining the future of education",
     "url": "https://saanviss.substack.com/p/the-role-of-college-and-imagining",
     "date": "2026-10-20",
-    "description": "every day, the idea of leaving university tantalizes me. but education is important, right?"
+    "description": "every day, the idea of leaving university tantalizes me. but education is important, right?",
+    "section": "nontechnical",
+    "project": false,
+    "featured": false
+  },
+  {
+    "title": "Building a water salinity detector for Science Olympiad",
+    "title_full": "Building a water salinity detector for Science Olympiad",
+    "url": "https://saanviss.substack.com/p/salinity-detector",
+    "date": "2026-10-16",
+    "description": "For Science Olympiad Detector Building, the event hands you a measurable quantity and asks you to build something that reads it.",
+    "section": "technical",
+    "project": true,
+    "featured": false
+  },
+  {
+    "title": "We need to think outside the (black)box",
+    "title_full": "We need to think outside the (black)box",
+    "url": "https://saanviss.substack.com/p/interpretability",
+    "date": "2026-10-12",
+    "description": "Originally published with interactive visualizations at https://saanviiyer.github.io/writing/interpretability/.",
+    "section": "technical",
+    "project": false,
+    "featured": true
+  },
+  {
+    "title": "Scientific superintelligence, what would it take to enhance model reasoning?",
+    "title_full": "Scientific superintelligence, what would it take to enhance model reasoning?",
+    "url": "https://saanviss.substack.com/p/scientific-superintelligence",
+    "date": "2026-10-12",
+    "description": "Originally published with interactive visualizations at https://saanviiyer.github.io/writing/scientific-superintelligence/.",
+    "section": "technical",
+    "project": false,
+    "featured": false
+  },
+  {
+    "title": "Reading the brain, a guide to neural interfaces and clinical decoding",
+    "title_full": "Reading the brain, a guide to neural interfaces and clinical decoding",
+    "url": "https://saanviss.substack.com/p/reading-the-brain",
+    "date": "2026-10-12",
+    "description": "Originally published with interactive visualizations at https://saanviiyer.github.io/writing/reading-the-brain/.",
+    "section": "technical",
+    "project": false,
+    "featured": true
+  },
+  {
+    "title": "How to evaluate AI models for biology",
+    "title_full": "How to evaluate AI models for biology",
+    "url": "https://saanviss.substack.com/p/evaluating-ai-for-biology",
+    "date": "2026-10-12",
+    "description": "Originally published with interactive visualizations at https://saanviiyer.github.io/writing/evaluating-ai-for-biology/.",
+    "section": "technical",
+    "project": false,
+    "featured": true
   },
   {
     "title": "hobby-maxxing is the most ROI thing i’ve ever done",
     "title_full": "hobby-maxxing is the most ROI thing i’ve ever done: why we should all invest in producing art & seek personal pride",
     "url": "https://saanviss.substack.com/p/hobby-maxxing-is-the-most-roi-thing",
     "date": "2026-10-10",
-    "description": "investing time into hobbies makes us more passionate? who knew! (a personal introspection and general imploration)"
-  },
-  {
-    "title": "a manifesto for caltechneuro",
-    "title_full": "a manifesto for caltechneuro",
-    "url": "https://saanviss.substack.com/p/a-manifesto-for-caltechneuro",
-    "date": "2026-10-08",
-    "description": "i&#8217;m proud of this design and writing on the @caltechneuro account"
+    "description": "investing time into hobbies makes us more passionate? who knew! (a personal introspection and general imploration)",
+    "section": "nontechnical",
+    "project": false,
+    "featured": true
   },
   {
     "title": "i think i figured out my life’s purpose",
     "title_full": "i think i figured out my life’s purpose",
     "url": "https://saanviss.substack.com/p/i-think-i-figured-out-my-lifes-purpose",
     "date": "2026-10-08",
-    "description": "Personal statement (10/08/2026)"
+    "description": "Personal statement (10/08/2026)",
+    "section": "nontechnical",
+    "project": false,
+    "featured": false
+  },
+  {
+    "title": "a manifesto for caltechneuro",
+    "title_full": "a manifesto for caltechneuro",
+    "url": "https://saanviss.substack.com/p/a-manifesto-for-caltechneuro",
+    "date": "2026-10-08",
+    "description": "i&#8217;m proud of this design and writing on the @caltechneuro account",
+    "section": "nontechnical",
+    "project": false,
+    "featured": false
   },
   {
     "title": "interpreting interpretability",
     "title_full": "interpreting interpretability",
     "url": "https://saanviss.substack.com/p/interpreting-interpretability",
     "date": "2026-10-06",
-    "description": "a deep dive into tech&#8217;s latest buzzword"
+    "description": "a deep dive into tech&#8217;s latest buzzword",
+    "section": "nontechnical",
+    "project": false,
+    "featured": false
   },
   {
     "title": "cns -> cs+n, and what even is neuro-ai?",
     "title_full": "cns -> cs+n, and what even is neuro-ai?",
     "url": "https://saanviss.substack.com/p/cns-csn-and-what-even-is-neuro-ai",
     "date": "2026-09-29",
-    "description": "the reason for my decomposition reaction."
+    "description": "the reason for my decomposition reaction.",
+    "section": "nontechnical",
+    "project": false,
+    "featured": false
+  },
+  {
+    "title": "Most of my results were null, and that is what I have to show you",
+    "title_full": "Most of my results were null, and that is what I have to show you",
+    "url": "https://saanviss.substack.com/p/most-of-my-results-were-null",
+    "date": "2026-09-28",
+    "description": "Lessons from two years of null results and rigorous controls across ML and biology.",
+    "section": "technical",
+    "project": false,
+    "featured": false
   },
   {
     "title": "saanvi’s surf summer in sf before starting smore szn",
     "title_full": "saanvi’s surf summer in sf before starting smore szn",
     "url": "https://saanviss.substack.com/p/saanvis-surf-summer-in-sf-before",
     "date": "2026-09-22",
-    "description": "timed write tuesday 1 #noaijustvibes #ihashtagthingsthatarecliche"
+    "description": "timed write tuesday 1 #noaijustvibes #ihashtagthingsthatarecliche",
+    "section": "nontechnical",
+    "project": false,
+    "featured": false
   }
 ]
