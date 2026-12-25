@@ -63,6 +63,14 @@ I rebuilt **62 challenges mapped directly to *Brain Games* episodes** (plus 18 c
   </div>
 </div>
 
+<figure class="rp-hero" style="margin:24px 0 28px">
+  <video controls playsinline preload="metadata" poster="/assets/images/braingamesbench/demo_poster.png" style="width:100%;border-radius:10px;border:1px solid rgba(140,149,159,0.28);background:#0c0e13;display:block">
+    <source src="/assets/videos/braingames-demo.mp4" type="video/mp4">
+    Your browser does not support embedded video. <a href="/assets/videos/braingames-demo.mp4">Download the 56-second demo (MP4)</a>.
+  </video>
+  <figcaption><strong>Watch the 56-second demo (sound on).</strong> Four live optical challenges from National Geographic's <em>Brain Games</em>, Claude Opus 5.5's verbatim transcripts, and the mirror-image twist on rewritten mind tricks.</figcaption>
+</figure>
+
 ---
 
 ## Try four original *Brain Games* puzzles yourself
