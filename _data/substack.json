@@ -1,10 +1,60 @@
 [
   {
+    "title": "Who Wants Free Cookies?",
+    "title_full": "Who Wants Free Cookies?",
+    "url": "https://saanviss.substack.com/p/who-wants-free-cookies",
+    "date": "2026-12-27",
+    "description": "\"Who wants free cookies?\" I exclaimed in a last-ditch attempt.",
+    "section": "nontechnical",
+    "project": false,
+    "featured": false
+  },
+  {
+    "title": "The Other Side of Fear Is 400°C",
+    "title_full": "The Other Side of Fear Is 400°C",
+    "url": "https://saanviss.substack.com/p/the-other-side-of-fear-is-400c",
+    "date": "2026-12-27",
+    "description": "In one hand, I hold a 400&#176;C burning blade.",
+    "section": "nontechnical",
+    "project": false,
+    "featured": false
+  },
+  {
+    "title": "The Electron",
+    "title_full": "The Electron",
+    "url": "https://saanviss.substack.com/p/the-electron",
+    "date": "2026-12-27",
+    "description": "I am an optimist, yet the negatively charged electron is my favorite subatomic particle.",
+    "section": "nontechnical",
+    "project": false,
+    "featured": false
+  },
+  {
+    "title": "J'N B DPEFCVTUFS",
+    "title_full": "J'N B DPEFCVTUFS",
+    "url": "https://saanviss.substack.com/p/jn-b-dpefcvtufs",
+    "date": "2026-12-27",
+    "description": "J'N B DPEFCVTUFS (a Caesar cipher: each letter is shifted by +1 letter).",
+    "section": "nontechnical",
+    "project": false,
+    "featured": false
+  },
+  {
+    "title": "How Choir Changed the Way I Hear the World",
+    "title_full": "How Choir Changed the Way I Hear the World",
+    "url": "https://saanviss.substack.com/p/how-choir-changed-the-way-i-hear",
+    "date": "2026-12-27",
+    "description": "When I joined my school's choir in 9th grade, I thought it would just be a class to fulfill a required arts credit.",
+    "section": "nontechnical",
+    "project": false,
+    "featured": false
+  },
+  {
     "title": "Evals and Verifications on Bio Models",
     "title_full": "Evals and Verifications on Bio Models",
     "url": "https://saanviss.substack.com/p/bio-model-evals",
     "date": "2026-12-22",
-    "description": "Across ten empirical studies on protein models, probes, verifiers, and bio benchmarks, headline scores collapse at the selection boundary",
+    "description": "Why standard biological benchmarks, probes, verifiers, and uplift metrics break at the decision boundary",
     "section": "technical",
     "project": true,
     "featured": false
