@@ -174,7 +174,7 @@
     const st = trace.steps[idx];
     $('#aes-range').value = String(idx);
     $('#aes-prev').disabled = idx === 0; $('#aes-next').disabled = idx === trace.steps.length - 1;
-    $('#aes-round').textContent = st.op === 'Input' ? 'Start' : `Round ${st.round} of 10 · step ${idx} of ${trace.steps.length - 1}`;
+    $('#aes-round').textContent = st.op === 'Input' ? 'Start' : `Round ${st.round} of 10, step ${idx} of ${trace.steps.length - 1}`;
     $('#aes-op').innerHTML = st.op === 'Input' ? 'The state' : `${g(st.op.toLowerCase(), st.op)}${st.round === 10 && st.op === 'AddRoundKey' ? ', final' : ''}${st.round === 10 && st.op === 'ShiftRows' ? ' (round 10 skips MixColumns)' : ''}`;
     $('#aes-plain').textContent = OPS[st.op].plain;
     $('#aes-math').innerHTML = OPS[st.op].math;

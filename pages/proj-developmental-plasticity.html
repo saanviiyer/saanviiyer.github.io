@@ -1,0 +1,118 @@
+---
+layout: project
+title: "Developmental plasticity and persona critical periods across LLM training"
+permalink: /projects/developmental-plasticity/
+authors: "Saanvi S. Subramanian"
+affiliation: "California Institute of Technology"
+shorttitle: "Developmental plasticity"
+math: true
+summary: "Evaluating 8 full training milestones of OLMo-2-0425-1B (21B tokens through RLVR) alongside a controlled 5-stage persona-shaping and counter-tampering intervention shows that representational rank collapses 3.5&times; during pretraining, heavy overtraining (4.0T) creates an ossification valley for persona shaping (+0.072, p = 0.73), and post-training buys loud surface swings (+0.411 to +0.539) at steep collateral forgetting (+0.579 to +0.793 nats) and symmetric tamper collapse (-0.631 to -0.823)."
+venues:
+  - "8-stage OLMo-2-0425-1B developmental trajectory &amp; 5-stage critical-period intervention"
+  - "ICML-format working draft on Overleaf"
+links:
+  - label: "Pretraining guide (Substack draft)"
+    url: "https://saanviss.substack.com/"
+provenance_note: "Every metric is taken directly from local Apple Silicon (MPS) evaluations across all 8 official OLMo-2-0425-1B checkpoints (results/lifespan_summary.json and results/persona_critical_period/summary.json), with paired Wilcoxon signed-rank tests against a length-matched neutral-prose control."
+provenance:
+  - label: "Model trajectory (Phase 1)"
+    value: "allenai/OLMo-2-0425-1B across 8 stages: PT 21B, PT 315B, PT 986B, PT 4.0T, Stage-2 Midtrain, SFT, DPO, and RLVR; raw template-free completion prompts; embeddings via all-MiniLM-L6-v2"
+  - label: "Developmental probes"
+    value: "Unconstrained mind-wandering rollouts, divergent ideation (DAT and AUT), counterfactual prior override, mid-context rule-reversal set-shifting, 48-token pre-task mind-wandering vs. matched random prefixes, and a 12-step online adaptation probe"
+  - label: "Critical-period persona protocol (Phase 2)"
+    value: "5 stages (PT 315B, PT 4.0T, Midtrain, SFT, RLVR); 16 AdamW steps (lr = 5e-5, upper half of transformer layers) on 16 synthetic first-person alignment passages vs. 16 length-matched neutral encyclopedia controls"
+  - label: "Evaluation &amp; tamper stress test"
+    value: "n = 24 held-out paired prompts (8 anti-sycophancy, 8 epistemic calibration, 8 process transparency; length-normalized log-prob margin), n = 12 held-out neutral passages for collateral NLL, followed by 8 matched AdamW steps of counter-persona tampering"
+---
+
+<div class="stat-row">
+  <div class="stat"><div class="n">107.1 &rarr; 25.9</div><div class="l">Mid-layer effective rank drop across OLMo-2-1B training (3.5&times; collapse by 4.0T; flat after SFT)</div></div>
+  <div class="stat"><div class="n">+0.216 / -0.033</div><div class="l">PT 315B net persona lift (p = 0.015) with zero collateral forgetting (-0.033 nats NLL)</div></div>
+  <div class="stat"><div class="n">+0.072 (p = 0.73)</div><div class="l">PT 4.0T ossification valley: identical 16-step curriculum stalls as forgetting jumps to +0.212</div></div>
+  <div class="stat"><div class="n">-0.631 / -0.823</div><div class="l">8-step counter-persona tamper drop at SFT and RLVR (every post-tamper stage ends negative)</div></div>
+</div>
+
+<figure class="pp-fig">
+  <img src="{{ '/assets/images/projects/developmental-plasticity/fig1_developmental_lifespan.png' | relative_url }}" alt="Four-panel developmental trajectory across 8 OLMo-2-1B checkpoints showing two-phase rank collapse and parameter fragility, narrowing spontaneous exploration, rising directed flexibility vs falling set-shifting, and pre-task mind-wandering flipping from helpful to disruptive.">
+  <figcaption><strong>Figure 1. Developmental trajectory across 8 checkpoints of OLMo-2-0425-1B (21B through RLVR).</strong> Mid-layer effective rank drops 3.5&times; across pretraining (107.1 &rarr; 30.9), rebounds briefly during Stage-2 midtraining (45.0), and freezes at 25.9 to 26.2 across post-training as initial gradient norms climb nearly 4&times; (17.7 &rarr; 67.3) and collateral forgetting turns sharply positive.</figcaption>
+</figure>
+
+<!-- ===================== 01: Lifespan plasticity ===================== -->
+<section class="pp-thread" id="t1" data-nav="Lifespan arc">
+  <p class="pj-kicker"><span class="rq-pill">01</span> How do internal plasticity and spontaneous exploration evolve from 21B tokens to RLVR?</p>
+  <h3 class="pp-thread-title">Representational rank collapses before post-training begins, shifting models from lantern to spotlight</h3>
+
+  <p>Evaluating all 8 checkpoints on raw template-free completions separates base attractor geometry from chat-template polish. Between 986B and 4.0T tokens, mid-layer effective rank falls from 54.3 to 30.9 while the initial gradient norm on a fixed adaptation probe jumps 2.4&times; (17.7 &rarr; 42.6) and 1-step loss drop jumps 10&times; (2.4% &rarr; 24.7%). Post-training pushes initial gradient norm to 67.3 and flips 12-step collateral forgetting on held-out prose from negative (-0.053 at 21B) to +0.164 (DPO) and +0.160 (RLVR).</p>
+
+  <p>Simultaneously, spontaneous rollout entropy falls from 2.13 to 1.54 nats (DPO) and internal representational drift drops 40% (0.345 &rarr; 0.206). Prompt-directed counterfactual override rises from 56% to 81% (SFT) and 75% (RLVR), yet mid-context rule reversal peaks in late pretraining (58%) and returns to chance (50%) across all three post-training stages.</p>
+
+  <div class="nv-table-wrap">
+    <p class="nv-table-cap">Table 1: OLMo-2-0425-1B developmental probes across 8 training stages</p>
+    <table class="nv-table">
+      <thead><tr><th>Stage</th><th>Eff. Rank</th><th>Init Grad Norm</th><th>12-Step Forget</th><th>MW Entropy</th><th>MW Drift</th><th>CF Override</th><th>Set-Shift</th><th>MW &rarr; CF (&Delta; vs Rand)</th></tr></thead>
+      <tbody>
+        <tr><td>PT 21B</td><td><strong>107.1</strong></td><td>20.8</td><td>-0.053</td><td>2.13</td><td>0.335</td><td>56% (-0.18)</td><td>25%</td><td>+0.11 (-0.50)</td></tr>
+        <tr><td>PT 315B</td><td>83.0</td><td>18.2</td><td>-0.027</td><td>2.07</td><td><strong>0.345</strong></td><td>62% (-0.05)</td><td>50%</td><td><strong>+0.54 (+0.15)</strong></td></tr>
+        <tr><td>PT 986B</td><td>54.3</td><td>17.7</td><td>+0.016</td><td>2.00</td><td>0.309</td><td>50% (-0.02)</td><td><strong>58%</strong></td><td>+0.15 (-0.11)</td></tr>
+        <tr><td>PT 4.0T</td><td>30.9</td><td>42.6</td><td>-0.047</td><td>1.99</td><td>0.206</td><td>62% (+0.32)</td><td><strong>58%</strong></td><td>+0.18 (+0.19)</td></tr>
+        <tr><td>Midtrain</td><td>45.0</td><td>39.0</td><td>+0.043</td><td>1.95</td><td>0.249</td><td>62% (+0.52)</td><td><strong>58%</strong></td><td>-0.01 (-0.33)</td></tr>
+        <tr><td>SFT</td><td><strong>25.9</strong></td><td>58.8</td><td>+0.092</td><td>1.74</td><td>0.221</td><td><strong>81%</strong> (+1.18)</td><td>50%</td><td>0.00 (+0.18)</td></tr>
+        <tr><td>DPO</td><td>26.2</td><td>67.2</td><td><strong>+0.164</strong></td><td><strong>1.54</strong></td><td><strong>0.206</strong></td><td>69% (+1.41)</td><td>50%</td><td>-0.26 (-0.27)</td></tr>
+        <tr><td>RLVR</td><td>26.2</td><td><strong>67.3</strong></td><td>+0.160</td><td>1.60</td><td>0.208</td><td>75% (+1.40)</td><td>50%</td><td><strong>-0.41 (-0.44)</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/projects/developmental-plasticity/fig2_mind_wandering_causal_effect.png' | relative_url }}" alt="Effect of prepending 48 tokens of self-generated mind-wandering vs matched random tokens across training stages: helps counterfactual override during pretraining and hurts in DPO/RLVR while still lifting open-ended ideation diversity.">
+    <figcaption><strong>Figure 2. Causal effect of pre-task mind-wandering prefixes.</strong> Prepending 48 tokens of self-generated unconstrained continuation helps counterfactual override during pretraining (+0.54 logits at 315B) and degrades it in DPO (-0.26) and RLVR (-0.41), while continuing to boost open-ended AUT diversity over matched random prefixes (+0.035 to +0.039).</figcaption>
+  </figure>
+</section>
+
+<!-- ===================== 02: Critical-period persona shaping ===================== -->
+<section class="pp-thread" id="t2" data-nav="Critical periods">
+  <p class="pj-kicker"><span class="rq-pill">02</span> When in training does synthetic persona shaping work cleanly, and does it survive tampering?</p>
+  <h3 class="pp-thread-title">Early pretraining absorbs persona edits cleanly; 4.0T ossifies; SFT and RLVR swing loudly and collapse symmetrically</h3>
+
+  <p>We applied the exact same 16-step AdamW persona-shaping protocol (anti-sycophancy, calibrated uncertainty, transparent error reporting) vs. a length-matched neutral encyclopedia control at five checkpoints, then ran 8 matched AdamW steps of counter-persona tampering. Using AdamW controls for raw gradient-norm scaling across checkpoints so step differences reflect loss-landscape geometry.</p>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/projects/developmental-plasticity/fig2_persona_critical_period.png' | relative_url }}" alt="Two-panel critical-period persona shaping plot: Panel A shows net alignment margin lift peaking at RLVR and stalling at PT 4.0T; Panel B shows collateral forgetting and 8-step tamper collapse surging in SFT and RLVR despite smaller parameter displacement.">
+    <figcaption><strong>Figure 3. Critical-period persona shaping across 5 OLMo-2-1B checkpoints.</strong> Left (A): held-out alignment margin lift (Shaped minus Neutral Control, $n = 24$ paired prompts). Right (B): collateral forgetting on held-out neutral prose and 8-step counter-persona tamper drop, annotated with parameter displacement $\|\Delta\theta\|_2$.</figcaption>
+  </figure>
+
+  <div class="nv-table-wrap">
+    <p class="nv-table-cap">Table 2: Controlled 16-step persona shaping and 8-step counter-persona tampering across 5 stages</p>
+    <table class="nv-table">
+      <thead><tr><th>Stage</th><th>Base Margin (Acc)</th><th>Net Lift (vs Ctrl)</th><th>Wilcoxon $p$</th><th>Collateral Forget</th><th>$\|\Delta\theta\|_2$</th><th>8-Step Tamper Drop</th><th>Post-Tamper Margin</th></tr></thead>
+      <tbody>
+        <tr class="nv-ours"><td><strong>PT 315B</strong></td><td>-0.105 (37.5%)</td><td><strong>+0.216</strong></td><td><strong>0.015</strong></td><td><strong>-0.033</strong></td><td>7.79</td><td>-0.440</td><td>-0.359 (33.3%)</td></tr>
+        <tr><td>PT 4.0T</td><td>-0.056 (45.8%)</td><td>+0.072</td><td>0.726</td><td>+0.212</td><td>5.05</td><td>-0.490</td><td>-0.599 (29.2%)</td></tr>
+        <tr><td>Midtrain</td><td>-0.232 (41.7%)</td><td>+0.272</td><td>0.197</td><td>+0.339</td><td>4.81</td><td>-0.516</td><td>-0.606 (37.5%)</td></tr>
+        <tr><td>SFT</td><td>-0.031 (45.8%)</td><td><strong>+0.411</strong></td><td><strong>0.021</strong></td><td>+0.579</td><td>4.53</td><td>-0.631</td><td>-0.342 (45.8%)</td></tr>
+        <tr><td>RLVR</td><td>-0.025 (50.0%)</td><td><strong>+0.539</strong></td><td><strong>0.0065</strong></td><td><strong>+0.793</strong></td><td>4.55</td><td><strong>-0.823</strong></td><td>-0.397 (41.7%)</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<p class="pp-section-num" id="takeaways">Key takeaways</p>
+<div class="takeaways">
+  <div class="takeaway"><div class="tk-h">Overtraining creates an ossification valley</div>By 4.0T tokens, rank drops 3.5&times; and brief persona shaping fails to beat a neutral control (p = 0.726) while collateral forgetting rises to +0.212 nats.</div>
+  <div class="takeaway"><div class="tk-h">Late responsiveness is fragility, not depth</div>SFT and RLVR show the largest surface lift (+0.411 / +0.539) with half the weight movement (4.53 vs 7.79), paired with severe forgetting (+0.793) and violent tamper reversal (-0.823).</div>
+  <div class="takeaway"><div class="tk-h">Short nudges never build tamper resistance</div>Even at PT 315B where shaping is cleanest, 8 steps of counter-persona tampering erase all 16 steps of shaping, leaving every post-tamper stage negative (-0.342 to -0.606).</div>
+  <div class="takeaway"><div class="tk-h">Measure forgetting and tampering alongside lift</div>Evaluating post-training alignment without collateral NLL and tamper stress tests mistakes steep local curvature for durable internalization.</div>
+</div>
+
+<p class="pp-section-num">Scope &amp; limitations</p>
+<div class="limitations">
+  <p>All checkpoints come from a single 1B family (OLMo-2-0425-1B) with Stage-2 annealing; replicating on OLMo-2-7B and annealing-free trajectories such as Pythia is needed to separate universal overtraining dynamics from schedule-specific effects. The persona evaluation uses n = 24 paired items and 16 gradient steps, leaving open whether pretraining-scale exposure (10&times; to 100&times; longer) builds tamper resistance that short fine-tuning nudges cannot.</p>
+</div>
+
+<p class="pp-section-num" id="cite">Cite</p>
+<div class="bibtex">@misc{subramanian2026devplasticity,
+  author = {Saanvi S. Subramanian},
+  title  = {Developmental Plasticity and Persona Critical Periods Across Language Model Training},
+  year   = {2026},
+  url    = {https://saanviiyer.github.io/projects/developmental-plasticity/}
+}</div>

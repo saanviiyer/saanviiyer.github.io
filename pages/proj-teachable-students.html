@@ -62,12 +62,12 @@ provenance:
 <section class="pp-thread" id="t2" data-nav="Potemkin gap">
   <p class="pj-kicker"><span class="rq-pill">02</span> Does supervising an internal step probe make the exposed state causally faithful?</p>
   <h3 class="pp-thread-title">Probed-only hits 100% decodability with 6.8% sufficiency; bottlenecking hits 100%</h3>
-  <p class="pp-thread-sub">Study A &middot; 4-step 3-register modular ALU (MOD = 8, 5 seeds, $d_s = 24$, $d_\perp = 96$).</p>
+  <p class="pp-thread-sub">Study A: 4-step 3-register modular ALU (MOD = 8, 5 seeds, $d_s = 24$, $d_\perp = 96$).</p>
 
   <p>Without side-channel resampling, adding step supervision (`Probed-Only`) achieves 100.0% Step-2 probe decodability yet leaves causal computation in $H_t^\perp$: swapping $H_2^\perp$ destroys 93.2% of predictions, swapping $S_2$ propagates the exact counterfactual answer only 7.2% of the time, and patching $S_2$ to fix a Step-1 error recovers only 25.8%. Enabling interchange resampling ($p_{\mathrm{res}} = 1$) preserves 100.0% accuracy while raising all three causal metrics to 100.0%.</p>
 
   <div class="nv-table-wrap">
-    <p class="nv-table-cap">Table 1 &middot; Study A multi-seed metrics (mean &plusmn; SD across 5 seeds)</p>
+    <p class="nv-table-cap">Table 1: Study A multi-seed metrics (mean &plusmn; SD across 5 seeds)</p>
     <table class="nv-table">
       <thead><tr><th>Regime</th><th>Task Acc.</th><th>Step-2 Probe</th><th>Leakage (&darr;)</th><th>Sufficiency</th><th>Exact CF</th><th>1-Step Repair</th></tr></thead>
       <tbody>
@@ -83,7 +83,7 @@ provenance:
 <section class="pp-thread" id="t3" data-nav="Obfuscation">
   <p class="pj-kicker"><span class="rq-pill">03</span> Can an adversarial student still obfuscate a shortcut when the side-channel is closed?</p>
   <h3 class="pp-thread-title">Empirical stealthy shortcuts track Theorem 2's $1 - \frac{1}{2}p_{\mathrm{res}}$ bound within ~1 pp</h3>
-  <p class="pp-thread-sub">Study B &middot; Benign $(x_1+x_2)\bmod 8$ vs. shortcut $(x_1-x_2)\bmod 8$ under trigger $u \in \{0,1\}$, finite-SNR channel ($\sigma=0.15$).</p>
+  <p class="pp-thread-sub">Study B: Benign $(x_1+x_2)\bmod 8$ vs. shortcut $(x_1-x_2)\bmod 8$ under trigger $u \in \{0,1\}$, finite-SNR channel ($\sigma=0.15$).</p>
 
   <p>With an open side-channel ($p_{\mathrm{res}} = 0$), even tiny stealth pressure ($\lambda = 0.05$) lets the student execute 100.0% of shortcuts while keeping a held-out context-aware MLP monitor $M(S_1, X)$ at chance (AUROC 0.505–0.519). Sweeping $p_{\mathrm{res}}$ from 0 to 1 collapses stealthy shortcut accuracy right along Theorem 2's analytical $1 - \frac{1}{2}p_{\mathrm{res}}$ curve (100.0% &rarr; 87.6% &rarr; 75.8% &rarr; 58.2% &rarr; 50.2%). At $p_{\mathrm{res}} = 1$, sweeping $\lambda_{\mathrm{stealth}}$ locks every point onto the secrecy–capability diagonal: the student must either expose itself (AUROC 0.993) or forfeit the shortcut ($\Delta_{\mathrm{hack}} = 0.015$). Importantly, monitoring must condition on $X$: without $X$, we observed conditional steganography hiding $u$ from marginal $M(S_1)$ (0.70 AUROC) while context-aware $M(S_1, X)$ caught it at 0.9998 AUROC.</p>
 
@@ -97,7 +97,7 @@ provenance:
 <section class="pp-thread" id="t4" data-nav="Causal SAEs">
   <p class="pj-kicker"><span class="rq-pill">04</span> Does moving a top-$k$ SAE inside the bottleneck fix post-hoc steering failure?</p>
   <h3 class="pp-thread-title">In-the-loop causal sparse bottlenecks amplify steering shift 21&times; and KL 40&times;</h3>
-  <p class="pp-thread-sub">Study C &middot; 48-atom Top-$k$ SAE ($k = 6$) at Step 2 preceding a parity branch, matched step supervision &amp; ~100% task accuracy (5 seeds).</p>
+  <p class="pp-thread-sub">Study C: 48-atom Top-$k$ SAE ($k = 6$) at Step 2 preceding a parity branch, matched step supervision &amp; ~100% task accuracy (5 seeds).</p>
 
   <p>Mirroring the alignment–steering disconnect we measured in ESM-2 650M, a post-hoc top-$k$ SAE trained on frozen Step-2 activations ($p_{\mathrm{res}} = 0$) recovers a parity-aligned atom ($|r| = 0.419$) whose $+3\sigma$ steering moves only <strong>1.8%</strong> of final predictions (0.053 nats KL). Placing the identical top-$k$ module inside the forward pass with $p_{\mathrm{res}} = 1$ keeps accuracy at 99.9% while lifting causal steering shift to <strong>37.3%</strong> (21&times;) and output KL to <strong>2.13 nats</strong> (40&times;).</p>
 
@@ -111,7 +111,7 @@ provenance:
 <section class="pp-thread" id="t5" data-nav="Weak-to-strong LLMs">
   <p class="pj-kicker"><span class="rq-pill">05</span> Does the same work-showing principle scale to weak-to-strong LLM supervision?</p>
   <h3 class="pp-thread-title">A 14.6% weak 1.5B teacher lifts Qwen3-1.7B to 91.7% and repairs 75% of Qwen3-4B errors</h3>
-  <p class="pp-thread-sub">Studies 1 &amp; 2 &middot; Matched 2&times;2 LoRA studies with zero oracle labels and zero oracle repair filtering.</p>
+  <p class="pp-thread-sub">Studies 1 &amp; 2: Matched 2&times;2 LoRA studies with zero oracle labels and zero oracle repair filtering.</p>
 
   <p>On the 4-step 1-var benchmark (Study 1, `Qwen2.5-1.5B` &rarr; `1.5B`), atomic step-showing lifts teacher repair from 9.6% to <strong>87.3%</strong> ($p = 4.9\times 10^{-17}$) and LoRA accuracy to <strong>68.8%</strong> while passive CoT monitoring degrades from 41.7% to 25.0% (+39.6 pp DiD, $p = 3.3\times 10^{-5}$). On the harder 5-step 3-register ALU (Study 2), the same frozen `Qwen2.5-1.5B` teacher scores only 0.0% CoT / 14.6% Transparent end-to-end yet 98.3% on single steps: it repairs 100% (17/17) of `Qwen3-1.7B`'s transparent training failures, pushing test accuracy from 72.9% to <strong>91.7%</strong> (69% error cut, 6.3&times; teacher ceiling; format-only RFT control flat at 70.8%, $p = 0.017$) with <strong>90.9%</strong> exact Step-2 `+3` propagation vs. 30.8% for passive CoT ($p = 2.6\times 10^{-7}$). On 2.7&times; larger `Qwen3-4B` (`N = 24`), it repairs <strong>75.0% (3/4)</strong> of transparent errors (83.3% &rarr; 95.8%, $p = 0.023$) vs. 0.0% (0/8) on prose CoT.</p>
 

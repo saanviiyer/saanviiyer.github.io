@@ -20,7 +20,7 @@ Same idea, in `_data/projects.yml`:
 
 ```yaml
 - title: "New Project Name"
-  tags: "Tech · Stack · Here"
+  tags: "Tech, Stack, Here"
   link: "https://github.com/yourname/repo"
   bullets:
     - "What it does / what you built."

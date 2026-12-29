@@ -6,7 +6,7 @@
 - title: "A Steerable Heading Variable Emerges in Predictive World Models Only Under Partial Observability"
   featured: true
   theme: "neuro"
-  tags: "Python · World Models · Topology"
+  tags: "Python, World Models, Topology"
   status: "Under review, ICLR 2027. Lightning talk and poster, RoBoWoMo 2026 at IEEE IROS. Also a poster at the Robotics World Modeling workshop at NeurIPS 2026. Code public, MIT licensed."
   link: "https://github.com/saanviiyer/robowomo-attractors"
   cats: ["ai", "neuro"]
@@ -21,7 +21,7 @@
 - title: "plimsoll"
   featured: true
   theme: "safety"
-  tags: "Python · LLM Systems · Research Tooling"
+  tags: "Python, LLM Systems, Research Tooling"
   status: "Public release, MIT licensed. CI green on Python 3.11–3.13."
   link: "https://github.com/saanviiyer/plimsoll"
   cats: ["ai", "eng"]
@@ -34,7 +34,7 @@
 - title: "CortSeer"
   featured: true
   theme: "neuro"
-  tags: "Python · AI/ML"
+  tags: "Python, AI/ML"
   status: "In active development. Accepted for oral presentation at the ECCV Artificial Intelligence for Medical 3D Vision Workshop, 2026."
   link: ""
   cats: ["ai", "neuro"]
@@ -45,7 +45,7 @@
 - title: "PRISM: Protein Residue Impact and Signature Modeling"
   featured: true
   theme: "biodesign"
-  tags: "Python · AI/ML"
+  tags: "Python, AI/ML"
   status: "Accepted for oral presentation at IEEE CIBCB 2026. Additional papers in preparation."
   link: "https://github.com/saanviiyer/PRISM"
   cats: ["ai", "compbio"]
@@ -55,7 +55,7 @@
 - title: "Engram: Biologically Plausible Continual Learning"
   featured: true
   theme: "neuro"
-  tags: "Python · NeuroAI"
+  tags: "Python, NeuroAI"
   status: "Controlled evaluation in active development. (Independent project, no affiliation with any company.)"
   link: "https://github.com/saanviiyer/engram"
   cats: ["ai", "neuro"]
@@ -65,7 +65,7 @@
 - title: "Gauntlet"
   featured: true
   theme: "biodesign"
-  tags: "Protein Design · AI/ML"
+  tags: "Protein Design, AI/ML"
   status: "In development."
   link: ""
   cats: ["ai", "compbio"]
@@ -76,7 +76,7 @@
 - title: "Self-Defeating Surrogates"
   featured: true
   theme: "biodesign"
-  tags: "Protein Design · AI/ML"
+  tags: "Protein Design, AI/ML"
   status: "Early-stage research."
   link: ""
   cats: ["ai", "compbio"]
@@ -86,7 +86,7 @@
 
 - title: "Microlearning in Neural Networks"
   featured: false
-  tags: "NeuroAI · Deep Learning"
+  tags: "NeuroAI, Deep Learning"
   status: "Built at the Neuromatch NeuroAI advanced course."
   link: ""
   cats: ["ai", "neuro"]
@@ -95,7 +95,7 @@
 
 - title: "Steeling CO2: Sequestering CO2 through Steel Byproduct Processing"
   featured: false
-  tags: "Integrated Core · Chemistry"
+  tags: "Integrated Core, Chemistry"
   status: "Integrated Core team project (Team SLAGC)."
   link: ""
   cats: ["eng"]
@@ -104,7 +104,7 @@
 
 - title: "The Sandozer"
   featured: false
-  tags: "JavaScript · Cloudflare Workers · Arduino"
+  tags: "JavaScript, Cloudflare Workers, Arduino"
   status: "Built at HackIllinois 2026 (John Deere × Arduino challenge)."
   link: "https://youtu.be/WYq8iy92x8g"
   cats: ["ai", "eng"]
@@ -116,7 +116,7 @@
 
 - title: "CougarCareers Web Application"
   featured: false
-  tags: "JavaScript · PHP · HTML"
+  tags: "JavaScript, PHP, HTML"
   status: "Completed. Deployed for the school counseling department."
   link: "https://github.com/saanviiyer/CougarConnect-CTE-Careers"
   cats: ["eng"]
@@ -125,7 +125,7 @@
 
 - title: "Redox Probe Water Salinity Detector"
   featured: false
-  tags: "Arduino · Circuit Design"
+  tags: "Arduino, Circuit Design"
   status: "Completed. 1st Place in Detector Building at the MIT Invitational."
   link: ""
   cats: ["eng"]
@@ -134,7 +134,7 @@
     - "Won 1st Place in Detector Building at the MIT Invitational. Placed 1st nationally in Detector Building and 8th in Figure That!"
 
 # - title: "New Project Name"
-#   tags: "Tech · Stack · Here"
+#   tags: "Tech, Stack, Here"
 #   status: "Short current-progress note."
 #   link: "https://github.com/yourname/repo"
 #   cats: ["ai"]

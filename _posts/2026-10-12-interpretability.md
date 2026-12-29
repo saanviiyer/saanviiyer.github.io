@@ -213,7 +213,7 @@ have a survey of its own.<span class="nv-mark">1</span> Reading across it, the
 thing I keep noticing is not the dictionaries. It is what counts as validation.
 
 <div class="nv-table-wrap">
-<p class="nv-table-cap">Table 1 &middot; What each study validates against</p>
+<p class="nv-table-cap">Table 1: What each study validates against</p>
 <table class="nv-table">
 <thead><tr><th>Study</th><th>Model</th><th>Validated against</th><th>Control reported</th></tr></thead>
 <tbody>

@@ -1,192 +1,270 @@
 ---
 layout: project
-title: "Interpreting protein language models"
+title: "Interpreting Functional Representations in Protein Language Models"
 permalink: /projects/protein-interpretability/
 redirect_from:
   - /projects/protein-lm-interpretability/
   - /projects/white-box-protein-eval/
-authors: "Saanvi S. Subramanian"
-affiliation: "California Institute of Technology"
-shorttitle: "Protein LM interpretability"
-summary: "A linear probe decodes residue contacts from ESM-2 650M at AUC 0.909 on unseen folds, yet projecting those directions out of the residual stream moves ESM-2's own contact head by at most 0.014. Across fold-split structural probing, functional activation steering, 16,384-feature sparse autoencoders, and null-model audits, we test what biological language models genuinely compute versus what probes merely read."
+authors: "Saanvi Skanda Subramanian, Arnau Marin-Llobet"
+affiliation: "California Institute of Technology &amp; Harvard SEAS"
+shorttitle: "Interpreting protein LMs"
+math: true
+summary: "Standard 1D sparse autoencoders miss context-dependent biological function in protein and genomic language models because 1D hard sparsity lets high-variance site scaffolds and generic substitution chemistry starve curved interaction manifolds (30/30 matched-FVU cells, isolated via dense nonnegative ablation in 227/230 units). We introduce Residual Grassmannian Block-Sparse Featurizers (ResBSF) and unlabeled Factorial ResBSF (Fac-ResBSF), lifting sparsity to orthogonal multi-dimensional subspaces, eliminating the interaction blind spot across five biological regimes (230/230 units), beating published UniRef50 InterPLM on native-token within-site functional extraction (+0.143/+0.184 vs. &minus;0.087/+0.023), and scaling across 109 benign ProteinGym assays (including Stability-to-Functional transfer), 2,000 Swiss-Prot pretraining proteins, ESM-2 35M&ndash;650M, 1,976 epistatic double mutants, and unsupervised 2D biophysical manifolds."
 venues:
-  - "Structural probing &amp; causal ablations (1,500 fold-split SCOPe domains, ESM-2 650M &amp; 8M)"
-  - "Functional interventions, top-k SAEs, and null-model audits (ESM-2 650M &amp; HyenaDNA)"
+  - "Constructive subspace featurization (ResBSF &amp; Fac-ResBSF) across ESM-2 (35M&ndash;650M), ESM-C 600M, Evo 2 7B, ProGen2-medium, InterPLM, ZymCTRL, NT-v2, and HyenaDNA"
+  - "45 core + 109 expanded benign ProteinGym assays, 2,000 Swiss-Prot proteins (336k residues), 1,976 epistatic doubles, causal steering &amp; 1,500 fold-split SCOPe controls"
 links:
+  - label: "Paper (PDF)"
+    url: "/assets/pdfs/interpreting-functional-representations-plms.pdf"
+  - label: "Code &amp; recipe"
+    url: "https://github.com/saanviiyer/protein-lm-interp"
   - label: "Full write-up"
     url: "/writing/interpretability/"
   - label: "Evaluations overview"
     url: "/projects/evaluations/"
-provenance_note: "All experiments use benign, published structures and assays under a fixed biosecurity boundary (348 resistance/toxin domains excluded before download; no novel sequences generated, no wet-lab validation, and no fitted steering directions released)."
+provenance_note: "Every quantitative claim is generated directly by named provenance scripts from verified artifacts. All proteins and genomic loci pass an explicit fail-closed benign exclusion screen before download; operations are strictly read-only on public wet-lab assays with zero sequence generation, and trained featurizer and steering weights stay withheld."
 provenance:
-  - label: "Structural corpus"
-    value: "1,500 SCOPe domains split strictly by SCOP fold (1,050 train / 151 val / 299 test across 494 / 69 / 135 folds; 55,817 test residues, 6.4M test pairs); confidence intervals bootstrapped over the 135 test folds"
-  - label: "Structural probes"
-    value: "ESM-2 650M (34 hidden states) &amp; 8M; multinomial logistic regression for per-residue targets and rank-64 bilinear probes for pairs; best layer chosen on validation for every model and control"
-  - label: "Functional panel"
-    value: "ProteinGym DMS fitness assays (initial 10 assays, 72–212 residues; expanded A100 depth sweep on 22 proteins, 11 train / 11 test across 15 layers; split-half ceiling 0.71–0.85)"
-  - label: "Sparse autoencoder"
-    value: "16,384-feature top-k SAE at ESM-2 650M layer 30 (12.8&times; overcomplete, k = 48 active/residue, 3 seeds; FVU 0.149, recon cosine 0.914, dead features 2.6–3.4%)"
-  - label: "Pooling &amp; nucleotide audits"
-    value: "Protein-disjoint 157/44 split (7,074 train / 1,994 test variants) vs. 20-seed Gaussian random projections; HyenaDNA reading-frame test on 24 coding sequences vs. order-0/order-2 Markov chains"
+  - label: "Benign functional panel"
+    value: "45 core screened benign single-substitution ProteinGym DMS assays (length &le; 400, 4 functional readouts, 23,285 labeled variants; Splits A &amp; B) plus an expanded 109-assay fail-closed ProteinGym benchmark (all 5 selection modes incl. 54 Stability, lengths 37&ndash;881 aa, 105 homology clusters, cross-phenotype Stability &rarr; Functional split)"
+  - label: "Pretraining, size &amp; epistasis scale"
+    value: "2,000 curated benign non-homologous Swiss-Prot proteins (336,094 natural ESM-2 650M L24 residues) evaluated zero-shot on 45 ProteinGym native-token tables; ESM-2 35M (L9) &rarr; 150M (L22) &rarr; 650M (L24) scaling; and 4 benign combinatorial DMS assays (GFP, GRB2, PABP, PHOT; 1,976 epistatic double mutants)"
+  - label: "Five sequence regimes"
+    value: "Masked pLMs (ESM-2 650M, ESM-C 600M/300M), published UniRef50 InterPLM SAEs (10,240 latents, layers 18/24/30) on native mutated tokens, causal GPT-2 pLM ZymCTRL (L26), masked DNA LM Nucleotide Transformer v2 250M (L18), and causal state-space HyenaDNA (L3) on 45 benign S. cerevisiae chrI SNV windows (24 loci &times; 4 bases)"
+  - label: "Subspace featurizers"
+    value: "Matched active dimensionality k = 64 (proteins, d = 1280) and k = 16 (genomic LMs); ResBSF (g = 4, c = 512, 10&times; smaller than TopK SAE c = 5,120) with periodic block-wise QR retraction; Fac-ResBSF (16&times;4 site, 8&times;4 residue, 128&times;4 interaction, c = 608) fit on unlabeled ANOVA tables"
+  - label: "Causal steering panel"
+    value: "ESM-2 650M across 23 held-out proteins &times; 8 layers (184 cells/split, &alpha; = 4) and pre-registered 23 &times; 3 layer ablation ({16, 24, 30}, 69 cells/split, unit-normalized to ||v_full||, common measured DMS target at layer 33)"
+  - label: "Companion structural &amp; null audits"
+    value: "1,500 fold-split SCOPe domains (135 held-out folds, 55,817 test residues, 6.4M pairs, rank-64 bilinear probes) and HyenaDNA reading-frame test on 24 coding sequences vs. order-0/order-2 periodic Markov chains"
 ---
 
 <div class="stat-row">
-  <div class="stat"><div class="n">0.909 vs 0.014</div><div class="l">Contact probe AUC on unseen folds vs. max shift on ESM-2's contact head when removing the probe's top 8 directions</div></div>
-  <div class="stat"><div class="n">0.75 cos &rarr; ~0</div><div class="l">Steering effect of attribution-selected SAE atoms (&minus;0.0035 to +0.0078) vs. 77–95% recovery by anti-aligned atoms</div></div>
-  <div class="stat"><div class="n">z = 16.24 &rarr; &minus;0.004</div><div class="l">Layer-32 functional claim under a random null vs. sign inversion against the generic mean-shift null</div></div>
-  <div class="stat"><div class="n">&minus;0.133 AUC</div><div class="l">Contact AUC lost by picking the intrinsic-dimension minimum (layer 23) instead of peak decodability (layers 32–33)</div></div>
+  <div class="stat"><div class="n">30 / 30</div><div class="l">Matched-FVU cells across 5 biological regimes where 1D SAEs (incl. UniRef50 InterPLM) selectively lose context interactions $I_{sa}$</div></div>
+  <div class="stat"><div class="n">230 / 230</div><div class="l">Held-out proteins and genomic windows where unlabeled Fac-ResBSF eliminates the interaction gap ($p = 2.4 \times 10^{-7}$)</div></div>
+  <div class="stat"><div class="n">10&times; smaller</div><div class="l">Single-sequence ResBSF beats TopK SAEs on held-out FVU in 8/8 pooled cells using 512 vs. 5,120 atoms</div></div>
+  <div class="stat"><div class="n">+0.143 / +0.184</div><div class="l">Fac-ResBSF within-site DMS Spearman $\rho$ on native mutated tokens vs. UniRef50 InterPLM (&minus;0.087 / +0.023, $p \le 3.7 \times 10^{-3}$)</div></div>
 </div>
 
-<figure class="pp-fig">
-  <img src="{{ '/assets/images/protein-lm-interpretability/contact-by-depth.png' | relative_url }}" alt="Contact AUC against relative depth for ESM-2 650M, ESM-2 8M, untrained 650M, and shuffled sequence against the 0.695 length-and-separation baseline.">
-  <figcaption><strong>Figure 1. Contact decodability across network depth (1,500 fold-split SCOPe domains).</strong> Sequence separation and chain length alone reach AUC 0.695 (dotted). ESM-2 650M stays near that baseline through the first half of the network before climbing to 0.909 in late layers, while ESM-2 8M, an untrained 650M network, and shuffled sequences never clear the length-only floor. Reference lines mark ESM-2's attention contact head (0.922) and ESMFold (0.997, trained on PDB).</figcaption>
+<figure class="pp-fig" id="video-explainer">
+  <video id="plmExplainerVideo" controls playsinline preload="metadata" poster="{{ '/assets/images/protein-lm-interpretability/explainer_poster.png' | relative_url }}" style="width:100%;border-radius:10px;border:1px solid rgba(27,54,93,0.16);background:#fafbfd;display:block">
+    <source src="{{ '/assets/videos/protein-interp-explainer.mp4' | relative_url }}" type="video/mp4">
+    Your browser does not support embedded video. <a href="{{ '/assets/videos/protein-interp-explainer.mp4' | relative_url }}">Download the 72-second paper explainer (MP4)</a>.
+  </video>
+  <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px" role="group" aria-label="Video chapters">
+    <button type="button" onclick="plmSeek(0)" style="font:600 12px/1.2 inherit;padding:5px 10px;border-radius:999px;border:1px solid rgba(14,124,134,0.35);background:#eaf6f7;color:#095b63;cursor:pointer">0:00 Intro</button>
+    <button type="button" onclick="plmSeek(8)" style="font:600 12px/1.2 inherit;padding:5px 10px;border-radius:999px;border:1px solid rgba(14,124,134,0.35);background:#eaf6f7;color:#095b63;cursor:pointer">0:08 1. The Problem</button>
+    <button type="button" onclick="plmSeek(21)" style="font:600 12px/1.2 inherit;padding:5px 10px;border-radius:999px;border:1px solid rgba(14,124,134,0.35);background:#eaf6f7;color:#095b63;cursor:pointer">0:21 2. Diagnosis</button>
+    <button type="button" onclick="plmSeek(34)" style="font:600 12px/1.2 inherit;padding:5px 10px;border-radius:999px;border:1px solid rgba(14,124,134,0.35);background:#eaf6f7;color:#095b63;cursor:pointer">0:34 3. The Fix (ResBSF &amp; Fac-ResBSF)</button>
+    <button type="button" onclick="plmSeek(51)" style="font:600 12px/1.2 inherit;padding:5px 10px;border-radius:999px;border:1px solid rgba(14,124,134,0.35);background:#eaf6f7;color:#095b63;cursor:pointer">0:51 4. Results</button>
+    <button type="button" onclick="plmSeek(65.5)" style="font:600 12px/1.2 inherit;padding:5px 10px;border-radius:999px;border:1px solid rgba(14,124,134,0.35);background:#eaf6f7;color:#095b63;cursor:pointer">1:06 5. Takeaways</button>
+  </div>
+  <script>
+    function plmSeek(sec) {
+      var v = document.getElementById('plmExplainerVideo');
+      if (!v) return;
+      var go = function () { v.currentTime = sec; v.play(); };
+      if (v.readyState >= 1) { go(); } else { v.addEventListener('loadedmetadata', go, { once: true }); v.load(); }
+    }
+  </script>
+  <figcaption><strong>72-second animated walkthrough.</strong> Explains why 1D sparse autoencoders miss context-dependent protein function (99% variance starvation on native mutated tokens and the <code>Dense_NN</code> hard-sparsity ablation), how orthogonal Grassmannian pursuit (ResBSF) and unlabeled factorial decoupling (Fac-ResBSF) work, and the headline results across 45 benign DMS proteins and five biological model families.</figcaption>
 </figure>
 
-<!-- ===================== 01: Structure decoding ===================== -->
-<section class="pp-thread" id="t1" data-nav="Structure">
-  <p class="pj-kicker"><span class="rq-pill">01</span> What protein structure is genuinely decodable beyond trivial baselines?</p>
-  <h3 class="pp-thread-title">ESM-2 650M clearly encodes 3D structure on unseen folds, well above strong controls</h3>
-  <p class="pp-thread-sub">1,500 SCOPe domains split by SCOP fold (135 held-out folds; 55,817 test residues; 6.4M residue pairs); layers selected on validation.</p>
+<figure class="pp-fig">
+  <img src="{{ '/assets/images/protein-lm-interpretability/fig_method_overview.png' | relative_url }}" alt="Overview of Residual Grassmannian Block-Sparse Featurizers (ResBSF) and Factorial ResBSF (Fac-ResBSF): unlabeled ANOVA decomposition, sequential orthogonal projection pursuit with dual codes, and dedicated Grassmannian banks across five biological regimes.">
+  <figcaption><strong>Figure 1. Overview of Factorial Block-Sparse Subspace Featurization (ResBSF and Fac-ResBSF).</strong> <strong>(a)</strong> Balanced mutational tables $h(s,a)$ decompose identically via unlabeled ANOVA into site ($S_s$), residue ($A_a$), and context interaction ($I_{sa}$); 1D SAEs spend top-$k$ capacity on $(S_s, A_a)$ and starve curved $I_{sa}$ manifolds (30/30 cells; $I_{sa}$ is just 1.0% on native mutated tokens). <strong>(b)</strong> Single-sequence ResBSF performs sequential orthogonal pursuit on orthonormal $g$-D frames, guaranteeing Pythagorean variance reduction (Proposition 1) and dual codes $(\|\mathbf{z}_g\|_2, \mathbf{z}_g)$. <strong>(c)</strong> Unlabeled Fac-ResBSF dedicates separate Grassmannian banks $(\mathcal{D}_S, \mathcal{D}_A, \mathcal{D}_I)$ to each factor, eliminating the $I_{sa}$ gap in 230/230 units and beating published UniRef50 InterPLM on native-token within-site function extraction.</figcaption>
+</figure>
 
-  <p>Splitting by SCOP fold ensures no test protein shares a fold, superfamily, or family with training data, blocking architecture memorization. Because sequence proximity alone yields AUC 0.695 on contacts and a &plusmn;5-residue one-hot window hits 0.780 on 3-state secondary structure, every probe is compared against the strongest baseline—including an untrained 650M network (which reaches 0.652 on binding sites from architecture alone) and composition-preserving shuffled sequences (0.645 on contacts).</p>
+<!-- ===================== 01: Geometry & 1D SAE blind spot ===================== -->
+<section class="pp-thread" id="t1" data-nav="1D SAE blind spot">
+  <p class="pj-kicker"><span class="rq-pill">01</span> Why do standard 1D sparse autoencoders lose protein function?</p>
+  <h3 class="pp-thread-title">1D hard sparsity lets site scaffolds and substitution chemistry starve curved interaction manifolds</h3>
+  <p class="pp-thread-sub">Exact unlabeled ANOVA decomposition across 5 masked, causal, and state-space biological foundation-model regimes.</p>
+
+  <p>Protein language model activations violate the standard Linear Representation Hypothesis of natural-language transformers. Centering ESM-2 650M moves nearest-other cosine from 0.984 to 0.699 and lifts effective rank from 16.8 to 153.5, while intrinsic dimension sits near 3 where linear PCA at 90% variance requires roughly 400 dimensions. Because sequence space allows constructible mutational scanning with zero wet-lab labels, evaluating all 20 amino acids (or 4 DNA bases) at every site yields an exact orthogonal ANOVA identity for every hidden representation and every zero-sum linear contrast:</p>
+
+  $$h(s, a) = \mu + S_s + A_a + I_{sa}, \qquad I_{sa} = h(s,a) - \mu - S_s - A_a, \qquad v = v_{\mathrm{site}} + v_{\mathrm{res}} + v_{\mathrm{int}}.$$
+
+  <p>Protein-specific biochemical function lives in the context interaction $I_{sa}$. Yet calibrating against 20 exact cell permutations per protein reveals a stark two-sided geometry: $I_{sa}$ sits far above zero (34.0&ndash;37.7% in ESM pooled activations; 40.2% in causal ZymCTRL; 50.0% in NT-v2; 43.6% in HyenaDNA) while sitting strictly below its permutation null in 45/45 units ($p = 5.7 \times 10^{-14}$). On native mutated-token activations of ESM-2 650M, site ($S_s$) and residue ($A_a$) consume 99.0% of variance, leaving just <strong>1.0%</strong> for $I_{sa}$ against its 86.0% null.</p>
+
+  <p>Auditing reconstructions across panel TopK SAEs, published UniRef50 InterPLM ReLU SAEs (10,240 latents, layers 18/24/30), ZymCTRL, NT-v2 250M, and HyenaDNA shows that 1D SAEs systematically under-recover context interactions in 138/138 held-out comparisons and <strong>30/30 matched-FVU cells</strong> where closed-form dense PCA leaves near-zero gap:</p>
+
+  $$\cos(\hat{A}, A) \;>\; \cos(\hat{S}, S) \;>\; \cos(\hat{I}, I).$$
+
+  <p>To isolate the causal mechanism, we trained a rank-$k$ dense ReLU autoencoder (<code>Dense_NN</code>) retaining ReLU nonnegativity and Adam while removing 1D TopK sparsity. Across all five regimes, <code>Dense_NN</code> collapses the site-minus-interaction gap from +0.110&ndash;0.394 down to +0.001&ndash;0.080 (strictly smaller than SAE/InterPLM in <strong>227/230 held-out units</strong>, $p \le 1.7 \times 10^{-6}$). Thus <strong>1D hard sparsity</strong>, not ReLU nonnegativity or gradient optimization, causes sparse dictionaries to spend capacity on low-rank $(S_s, A_a)$ prototypes at the expense of $I_{sa}$.</p>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/protein-lm-interpretability/fig_latent_hull.png' | relative_url }}" alt="Latent-space geometry of real ESM-2 650M Layer 24 activations: GRB2 convex hull and exact ANOVA (S_s, A_a, I_sa), 1D nonnegative SAE cone fragmentation vs. Grassmannian orthonormal subspace with dual codes, and orthogonal deflation.">
+    <figcaption><strong>Figure 1b. Latent-space geometry of pLM activations, 1D SAE hull fragmentation, and Grassmannian subspace recovery (real ESM-2 650M L24 data).</strong> <strong>(a)</strong> PCA-2D convex hull of held-out <code>GRB2_HUMAN</code> (560 variants): site clusters $S_s$ (59%) dominate, $A_a$ takes 8%, and context lives in $I_{sa}$ (33%; 1.0% on native tokens). <strong>(b)</strong> Real $I_{sa}$ hull colored by within-site DMS: 1D nonnegative SAE rays ($d_1$&ndash;$d_3$) fragment the signed manifold, whereas an orthonormal Grassmannian frame $\mathrm{span}(\mathbf{D}_j) \in \mathrm{Gr}(g, d)$ keeps both presence radius $\|\mathbf{z}_g\|_2$ and continuous signed coordinates $\mathbf{z}_g$. <strong>(c)</strong> Orthogonal deflation (Proposition 1) projects out $\mathrm{span}(\mathbf{D}_{j_1})$ onto $\mathbf{r}_1 \perp \mathrm{span}(\mathbf{D}_{j_1})$, exposing the smooth $I_{sa}$ manifold.</figcaption>
+  </figure>
+</section>
+
+<!-- ===================== 02: Inspiration & intellectual lineage ===================== -->
+<section class="pp-thread" id="t2" data-nav="Inspiration">
+  <p class="pj-kicker"><span class="rq-pill">02</span> Where does this approach come from, and what breaks on proteins?</p>
+  <h3 class="pp-thread-title">Three pillars of inspiration: subspace featurizers, protein manifolds, and constructible design</h3>
+  <p class="pp-thread-sub">Bridging visual concept-manifold dictionaries, biological feature manifolds, and falsifiable scientific interpretability.</p>
+
+  <div class="nv-steps">
+    <div class="nv-step"><div class="nv-step-n">01</div><p class="nv-step-b"><strong>Block-Sparse Featurizers (<a href="https://asher.earth/blog/block_sparse_featurizers" target="_blank" rel="noopener">Fel et al., 2026b</a>):</strong> Lifted dictionary sparsity from 1D rays to $g$-dimensional subspaces with dual codes $(\|\mathbf{z}_g\|_2, \mathbf{z}_g)$ for continuous visual concept manifolds. On dense pLMs, however, untied Vanilla BSF sums overlapping blocks simultaneously, double-counting the 56% site scaffold, inflating held-out FVU (0.785 vs. TopK SAE 0.686), and collapsing $\cos(\hat{I}, I)$ to 0.301. We solve this with sequential orthogonal pursuit on the Grassmannian (<strong>ResBSF</strong>).</p></div>
+    <div class="nv-step"><div class="nv-step-n">02</div><p class="nv-step-b"><strong>Structural Context in Feature Manifolds (ESM-2):</strong> Recent mechanistic work showed ESM-2 encodes continuous biophysical variables (hydrophobic moment and helix face angle) on low-dimensional circular and elliptical manifolds computed by fixed-offset attention heads, and that top-token readouts fail on the 20-AA vocabulary. Our subspace featurizers generalize from hand-picked structural angles to unsupervised, proteome-wide extraction of continuous wet-lab functional manifolds.</p></div>
+    <div class="nv-step"><div class="nv-step-n">03</div><p class="nv-step-b"><strong>Identifiability &amp; Bio-ML Rigor (<em>Into the Rabbit Hull</em>, BFD, Tang et al.):</strong> Observational dictionary factorizations are non-identifiable, and aggregate biological scores hide trivial evolutionary priors. Unlike images or prose, sequence models support constructible mutational design with zero wet-lab labels, letting <strong>Fac-ResBSF</strong> decouple $(S_s, A_a, I_{sa})$ exactly before featurization.</p></div>
+  </div>
+</section>
+
+<!-- ===================== 03: Method ===================== -->
+<section class="pp-thread" id="t3" data-nav="ResBSF &amp; Fac-ResBSF">
+  <p class="pj-kicker"><span class="rq-pill">03</span> How do ResBSF and Fac-ResBSF recover continuous functional manifolds?</p>
+  <h3 class="pp-thread-title">Sequential Grassmannian projection pursuit and unlabeled factorial subspace decoupling</h3>
+  <p class="pp-thread-sub">Proposition 1 guarantees monotonic Pythagorean variance reduction, zero scaffold double-counting, and gauge-invariant dual codes.</p>
+
+  <p><strong>ResBSF (single-sequence drop-in replacement for TopK SAEs)</strong> ties encoder and decoder on $B$ orthonormal $g$-dimensional frames on the Grassmannian manifold $\mathrm{Gr}(g, d)$ (maintained via periodic block-wise QR retraction) and selects $b$ blocks sequentially at total active dimensionality $k = bg$:</p>
+
+  $$\mathbf{D}_j \in \mathbb{R}^{d \times g}, \quad \mathbf{D}_j^\top \mathbf{D}_j = I_g, \qquad \mathbf{r}_0 = \mathbf{x} - \mathbf{b}_d, \quad \hat{\mathbf{x}}_0 = \mathbf{b}_d, \quad \mathcal{S}_0 = \emptyset.$$
+
+  $$j_t = \arg\max_{j \notin \mathcal{S}_{t-1}} \|\mathbf{D}_j^\top \mathbf{r}_{t-1}\|_2, \quad \mathbf{z}_{j_t} = \mathbf{D}_{j_t}^\top \mathbf{r}_{t-1} \in \mathbb{R}^g, \quad \mathbf{r}_t = \mathbf{r}_{t-1} - \mathbf{D}_{j_t}\mathbf{z}_{j_t}, \quad \hat{\mathbf{x}}_t = \hat{\mathbf{x}}_{t-1} + \mathbf{D}_{j_t}\mathbf{z}_{j_t}.$$
+
+  <p><strong>Proposition 1 (Pythagorean monotonicity).</strong> Because every frame satisfies $\mathbf{D}_{j_t}^\top \mathbf{D}_{j_t} = I_g$, each pursuit step obeys exact orthogonal energy conservation:</p>
+
+  $$\|\mathbf{r}_t\|_2^2 = \|\mathbf{r}_{t-1}\|_2^2 - \|\mathbf{z}_{j_t}\|_2^2, \qquad \|\mathbf{x} - \hat{\mathbf{x}}_b\|_2^2 = \|\mathbf{x} - \mathbf{b}_d\|_2^2 - \sum_{t=1}^b \|\mathbf{z}_{j_t}\|_2^2.$$
+
+  <p>Consequently, reconstruction error decreases strictly monotonically without overshoot; $\|\mathbf{z}_{j_t}\|_2^2$ equals the exact residual variance explained by subspace $j_t$; orthogonality ($\mathbf{r}_t \perp \mathrm{span}(\mathbf{D}_{j_t})$) prevents later blocks from re-selecting site-scaffold variance already captured earlier; and each projector $\Pi_j = \mathbf{D}_j \mathbf{D}_j^\top$ is invariant to within-block orthogonal rotations, eliminating QR sign shock. Every active block emits a <strong>dual code</strong>: scalar block norm $\|\mathbf{z}_j\|_2$ (subspace presence) and signed coordinate $\mathbf{z}_j \in \mathbb{R}^g$ (continuous fitness position).</p>
+
+  <p><strong>Fac-ResBSF (unlabeled mutational design)</strong> applies the exact unlabeled ANOVA identity first when scanning a protein's mutational landscape (or a genomic window's SNVs), then fits three dedicated ResBSF dictionaries under a matched total active budget ($16 \times 4$ top-6 to $S_s$, $8 \times 4$ top-2 to $A_a$, and $128 \times 4$ top-8 to $I_{sa}$, total width $c = 608$ vs. $5{,}120$ for TopK SAE):</p>
+
+  $$k = k_S + k_A + k_I, \qquad \mathcal{D} = (\mathcal{D}_S, \mathcal{D}_A, \mathcal{D}_I), \qquad \mathbf{z} = (\mathbf{z}_S, \mathbf{z}_A, \mathbf{z}_I).$$
+</section>
+
+<!-- ===================== 04: Constructive results ===================== -->
+<section class="pp-thread" id="t4" data-nav="Results">
+  <p class="pj-kicker"><span class="rq-pill">04</span> Do ResBSF and Fac-ResBSF close the blind spot and extract wet-lab protein function?</p>
+  <h3 class="pp-thread-title">Universal gap elimination across 5 regimes, native-token InterPLM win, and dual-code proof</h3>
+  <p class="pp-thread-sub">45 screened benign DMS proteins (23,285 variants, Splits A &amp; B unpooled) and 45 benign S. cerevisiae genomic windows.</p>
+
+  <p>We evaluate strict out-of-distribution functional extraction via $L_2$-regularized Ridge readouts fit on the 22 training proteins and scored on the 23 held-out proteins across three per-protein Spearman metrics:</p>
+
+  $$\rho_{\mathrm{DMS}} = \rho(\hat{y}, y), \qquad \rho_{\mathrm{within}} = \mathrm{med}_s\,\rho(\hat{y}_s, y_s), \qquad \rho_{\mathrm{part}} = \rho(\hat{y}, y \mid \mathrm{BLOSUM62}).$$
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/protein-lm-interpretability/fig_bsf_constructive.png' | relative_url }}" alt="Constructive validation of ResBSF and Fac-ResBSF across five biological regimes: site-minus-interaction gap elimination, native mutated-token within-site DMS extraction beating UniRef50 InterPLM, and signed coordinate vs. block norm dual-code test.">
+    <figcaption><strong>Figure 2. Constructive validation across five biological sequence regimes (held-out sequences only, Splits A and B shown separately).</strong> <strong>(a)</strong> Site-minus-interaction recovery gap ($\Delta\cos$): 1D SAEs lose $I_{sa}$ in all 5 regimes; <code>Dense_NN</code> collapses the gap near zero (227/230 units, $p \le 1.7 \times 10^{-6}$); single-sequence ResBSF narrows the gap in 10/10 cells; and Fac-ResBSF eliminates it completely (230/230 units, $p = 2.4 \times 10^{-7}$). <strong>(b)</strong> Zero-shot within-site DMS extraction on native mutated tokens (ESM-2 650M L24): where published UniRef50 InterPLM (&minus;0.087/+0.023), TopK SAE, and PCA fail near zero, Fac-ResBSF reaches +0.143/+0.184 ($p = 3.7 \times 10^{-3}, 3.5 \times 10^{-4}$ vs. InterPLM). <strong>(c)</strong> Direct dual-code test in Fac-ResBSF latent space: signed coordinates $\mathbf{z}_g$ strongly outperform scalar presence norms $\|\mathbf{z}_g\|_2$ across overall, partial, and within-site DMS ($p \le 2.1 \times 10^{-3}$).</figcaption>
+  </figure>
 
   <div class="nv-table-wrap">
-    <p class="nv-table-cap">Table 1 &middot; Structural decodability on held-out SCOPe folds vs. strongest control</p>
+    <p class="nv-table-cap">Table 1: Cross-scale, cross-objective, and cross-domain validation across all five regimes (Splits A / B unpooled)</p>
     <table class="nv-table">
-      <thead><tr><th>Target</th><th>ESM-2 650M</th><th>Strongest control</th><th>Control type</th></tr></thead>
+      <thead><tr><th>Regime (Domain / Objective)</th><th>1D SAE / InterPLM (FVU / $\cos I$ / Gap)</th><th>Dense_NN Gap</th><th>ResBSF (FVU / $\cos I$ / Gap)</th><th>Fac-ResBSF ($\cos I$ / Gap)</th><th>Fac vs. SAE $p$</th></tr></thead>
       <tbody>
-        <tr><td>Secondary structure (3-state)</td><td><strong>0.956</strong></td><td>0.780</td><td>&plusmn;5 one-hot window</td></tr>
-        <tr><td>Secondary structure (8-state)</td><td><strong>0.913</strong></td><td>0.745</td><td>&plusmn;5 one-hot window</td></tr>
-        <tr><td>Solvent accessibility</td><td><strong>0.906</strong></td><td>0.765</td><td>&plusmn;5 one-hot window</td></tr>
-        <tr><td>Ligand-binding site</td><td><strong>0.843</strong></td><td>0.652</td><td>Untrained ESM-2 650M</td></tr>
-        <tr><td>Residue contact</td><td><strong>0.909</strong></td><td>0.695</td><td>Length &amp; separation</td></tr>
-        <tr><td>7-bin distance (macro AUC)</td><td><strong>0.774</strong></td><td>0.680</td><td>Length &amp; separation</td></tr>
+        <tr><td>ESM-2 650M (Prot. MLM, A)</td><td>0.686 / 0.416 / +0.195</td><td>+0.016</td><td><strong>0.664</strong> / 0.420 / +0.144</td><td><strong>0.425 / &minus;0.092</strong></td><td>23/23 ($2.4 \times 10^{-7}$)</td></tr>
+        <tr><td>ESM-2 650M (Prot. MLM, B)</td><td>0.588 / 0.434 / +0.196</td><td>+0.018</td><td><strong>0.512</strong> / 0.444 / +0.136</td><td><strong>0.448 / &minus;0.098</strong></td><td>23/23 ($2.4 \times 10^{-7}$)</td></tr>
+        <tr class="nv-ours"><td>InterPLM native tok (A)</td><td>0.389 / 0.347 / +0.394</td><td>+0.071</td><td>0.798 / 0.092 / +0.293</td><td><strong>0.375 / &minus;0.128</strong></td><td>23/23 ($2.4 \times 10^{-7}$)</td></tr>
+        <tr class="nv-ours"><td>InterPLM native tok (B)</td><td>0.385 / 0.345 / +0.379</td><td>+0.080</td><td>0.802 / 0.090 / +0.319</td><td><strong>0.361 / &minus;0.100</strong></td><td>23/23 ($2.4 \times 10^{-7}$)</td></tr>
+        <tr><td>ZymCTRL (Prot. Causal, A/B)</td><td>0.556&ndash;0.618 / 0.521&ndash;0.509 / +0.209&ndash;+0.218</td><td>+0.043 / +0.056</td><td><strong>0.511&ndash;0.584</strong> / 0.578&ndash;0.552 / +0.158</td><td><strong>0.585&ndash;0.578 / &minus;0.100&ndash;&minus;0.111</strong></td><td>46/46 ($2.4 \times 10^{-7}$)</td></tr>
+        <tr><td>NT-v2 250M (DNA MLM, A/B)</td><td>0.616&ndash;0.609 / 0.563&ndash;0.564 / +0.123&ndash;+0.110</td><td>+0.006 / +0.001</td><td><strong>0.520&ndash;0.510</strong> / 0.651&ndash;0.646 / +0.078&ndash;+0.071</td><td><strong>0.688&ndash;0.687 / &minus;0.090&ndash;&minus;0.094</strong></td><td>46/46 ($2.4 \times 10^{-7}$)</td></tr>
+        <tr><td>HyenaDNA (DNA SSM, A/B)</td><td>0.611&ndash;0.610 / 0.567&ndash;0.565 / +0.139</td><td>+0.028 / +0.030</td><td><strong>0.571&ndash;0.568</strong> / 0.587&ndash;0.581 / +0.123</td><td><strong>0.638&ndash;0.639 / &minus;0.111&ndash;&minus;0.113</strong></td><td>46/46 ($2.4 \times 10^{-7}$)</td></tr>
       </tbody>
     </table>
   </div>
 
-  <p>All six targets clear their controls cleanly, though linear residual probes still hit sharp limits: top-L/5 long-range contact precision is 0.533 versus 0.745 for ESM-2's attention contact head; 7-bin distance accuracy (0.640) sits below the 0.666 majority class (Spearman 0.501); and binding-site average precision is 0.396 (base rate 0.091 across 68 labeled test domains).</p>
+  <p><strong>Monotonic block-dimension scaling and dual codes.</strong> Sweeping block dimension $g \in \{1_{\mathrm{ReLU}}, 1_{\mathrm{Signed}}, 2, 4, 8, 16\}$ at fixed width $c = 512$ and active budget $k = 64$ lowers the site-minus-interaction gap strictly monotonically on both splits (+0.166 &rarr; +0.159 &rarr; +0.144 &rarr; +0.119 &rarr; +0.108 on Split A; +0.154 &rarr; +0.139 &rarr; +0.133 &rarr; +0.104 &rarr; +0.083 on Split B). Reconstruction FVU minimizes at $g = 2$ (0.627 / 0.488, matching the 2&ndash;4D manifold intrinsic dimension), while zero-shot DMS peaks at $g = 8$&ndash;$16$ (Split A +0.358, partial +0.315, surpassing uncompressed 1280-dim Raw ESM-2 at +0.329 / +0.283). On native mutated tokens, Fac-ResBSF trained on just 22 unlabeled proteins ($c = 608$) beats published UniRef50 InterPLM ($c = 10{,}240$) on within-site DMS by +0.198 on Split A (17/22, $p = 3.7 \times 10^{-3}$) and +0.124 on Split B (17/23, $p = 3.5 \times 10^{-4}$). Probing Fac-ResBSF latent space directly confirms the BSF dual-code hypothesis: signed internal coordinates $\mathbf{z}_g$ beat scalar presence norms $\|\mathbf{z}_g\|_2$ on both overall DMS (+0.197/+0.251 vs. +0.081/+0.096, $p \le 5.4 \times 10^{-3}$) and within-site DMS (+0.184/+0.195 vs. &minus;0.026/+0.023, 20/23 both splits, $p \le 2.1 \times 10^{-3}$).</p>
+
+  <p><strong>An honest trade-off on overcomplete kernels.</strong> In mean-pooled latent space, 4&times; overcomplete rectified TopK SAE latents ($c = 5{,}120$) act as a high-dimensional piecewise-linear kernel that lifts pooled zero-shot DMS (+0.347/+0.303) and 16-shot adaptation (+0.302/+0.290) above compact $c = 512$&ndash;$608$ subspace codes even while degrading $I_{sa}$ in reconstruction. Factor faithfulness and overcomplete kernel prediction are distinct axes; ResBSF and Fac-ResBSF excel whenever context-interaction fidelity, compact parameterization, or native-token functional disentanglement is required.</p>
 </section>
 
-<!-- ===================== 02: Redundancy & causal use ===================== -->
-<section class="pp-thread" id="t2" data-nav="Ablation &amp; use">
-  <p class="pj-kicker"><span class="rq-pill">02</span> Is contact structure localized—and does ESM-2's own contact head use it?</p>
-  <h3 class="pp-thread-title">Information is widely distributed, and removing probe directions barely moves the model</h3>
+<!-- ===================== 04b: Scaling beyond 45 proteins & 2D Manifolds ===================== -->
+<section class="pp-thread" id="t4b" data-nav="Scale &amp; 2D manifolds">
+  <p class="pj-kicker"><span class="rq-pill">04b</span> Does this generalize beyond 45 short single-mutant proteins?</p>
+  <h3 class="pp-thread-title">109 benign assays, 2,000 Swiss-Prot proteins, model scaling, epistasis, and unsupervised 2D manifolds</h3>
+  <p class="pp-thread-sub">Four follow-on scaling studies ruling out small-panel, length, phenotype, pretraining-data, and single-mutant artifacts.</p>
 
-  <p>Projecting out the single top direction of the rank-64 bilinear contact probe costs only 0.011 AUC (identical to removing the top PC at 0.012). Removing the top 8 directions drops the frozen probe from 0.909 to 0.854, yet refitting the probe on the ablated embeddings immediately recovers <strong>0.889</strong>—and removing all 64 probe directions and refitting still leaves <strong>0.847</strong> (far above the 0.695 floor).</p>
-
-  <p>More decisively, intervening inside the forward pass by projecting those top 8 probe directions out of the residual stream shifts ESM-2's own attention-based contact head by at most <strong>0.014</strong> (peaking at layer 29, vs. &le;0.0003 for 8 random directions). A positive control confirms the intervention machinery works: removing the top 8 principal components at the token embedding collapses the contact head from 0.922 to <strong>0.646</strong>.</p>
-
-  <figure class="pp-fig">
-    <img src="{{ '/assets/images/protein-lm-interpretability/redundancy-and-edit.png' | relative_url }}" alt="Panel A: contact AUC before/after removing top-8 and all-64 probe directions with refitting. Panel B: ESM-2 contact-head AUC when projecting out top-8 probe directions vs. random directions across layers.">
-    <figcaption><strong>Figure 2. Ablating probe directions offline vs. inside the forward pass.</strong> Left (A): refitting dissolves most of the apparent localization drop (0.909 &rarr; 0.854 frozen &rarr; 0.889 refit; 0.847 even after deleting all 64 directions). Right (B): projecting the same 8 directions out of the residual stream dips ESM-2's contact head from 0.922 to 0.908 at layer 29.</figcaption>
-  </figure>
-</section>
-
-<!-- ===================== 03: Layer selection ===================== -->
-<section class="pp-thread" id="t3" data-nav="Layer choice">
-  <p class="pj-kicker"><span class="rq-pill">03</span> Does the intrinsic-dimension minimum identify the best layer for structure?</p>
-  <h3 class="pp-thread-title">The unsupervised ID minimum picks layer 23 while structure peaks at layers 32–33</h3>
-
-  <p>A widely used label-free heuristic selects the layer with minimum intrinsic dimension (ID) as the most abstract representation. Overlaid on the same SCOPe panel, whole-protein ID hits a flat minimum of 2.09 around layer 23 (four layers sit within 0.02), whereas contact, secondary-structure, and accessibility probes keep climbing through layers 32–33. Selecting layer 23 costs <strong>&minus;0.133 contact AUC</strong>, &minus;0.076 on 3-state secondary structure, and &minus;0.061 on solvent accessibility (overall layer correlation r &approx; &minus;0.57, turning positive over the final ten layers).</p>
-
-  <figure class="pp-fig">
-    <img src="{{ '/assets/images/protein-lm-interpretability/id-vs-decodability.png' | relative_url }}" alt="Top: intrinsic dimension peaking at layer 5 and hitting a flat minimum near layer 23. Bottom: contact AUC, SS3 accuracy, and accessibility AUC peaking at layers 32 and 33.">
-    <figcaption><strong>Figure 3. Intrinsic dimension vs. structural decodability across depth.</strong> Dots mark each supervised probe's peak layer (32–33), well past the flat ID minimum near layer 23. (Caveat: ID is computed on whole-protein mean-pooled vectors, whereas probes are per-residue; direct remote-homology sweeps remain to be tested.)</figcaption>
-  </figure>
-</section>
-
-<!-- ===================== 04: Functional depth & controls ===================== -->
-<section class="pp-thread" id="t4" data-nav="Functional depth">
-  <p class="pj-kicker"><span class="rq-pill">04</span> Where is mutational fitness causally accessible—and when do controls invert the answer?</p>
-  <h3 class="pp-thread-title">The null model selects the layer: z = 16.24 at layer 32 inverts to &minus;0.0041</h3>
-  <p class="pp-thread-sub">Forward-hook interventions along within-protein centered fitness directions in ESM-2 650M across ProteinGym DMS assays.</p>
-
-  <p>Injecting a within-protein centered high-minus-low fitness direction via forward hooks initially pointed to an interior maximum near three-quarter depth (with a 95&times; architectural collapse from layer 32 to 33 caused by <code>emb_layer_norm_after</code>, and absolute recovery never exceeding 10% of true functional differences). Expanding the sweep to 22 proteins (11 train / 11 test across 15 layers) showed that the layer-24 point estimate (+0.0929 vs. +0.0933) carries a wide interval ([&minus;0.1393, +0.3922]) and is confounded with distance to readout (&rho; = &minus;0.873); under a dose-free paired-variant intervention, only depths 0.48 and 0.61 clear zero.</p>
+  <div class="nv-table-wrap">
+    <p class="nv-table-cap">Table 1b: Follow-on scaling benchmarks (109-protein ProteinGym, 2,000-protein Swiss-Prot pretraining, 1,976 epistatic doubles, and ESM-2 35M/150M)</p>
+    <table class="nv-table">
+      <thead><tr><th>Scale Benchmark</th><th>Scope &amp; Split</th><th>1D SAE / InterPLM</th><th>ResBSF / Fac-ResBSF (ours)</th><th>Key Statistical Win</th></tr></thead>
+      <tbody>
+        <tr class="nv-ours"><td><strong>109-Assay ProteinGym</strong></td><td>All 5 phenotypes (54 Stability, 37&ndash;881 aa, 105 clusters; Cluster 1/2 + Stab &rarr; Func)</td><td>InterPLM gap +0.352 to +0.372; DMS +0.026 to +0.051; part. &minus;0.033 to +0.063</td><td><strong>Fac-ResBSF</strong> gap <strong>&minus;0.108 to &minus;0.159</strong>; DMS <strong>+0.129 to +0.244</strong>; part. <strong>+0.090 to +0.202</strong></td><td>Gap 54/54, 54/54, 55/55 ($p \le 1.6 \times 10^{-10}$); DMS $p \le 3.0 \times 10^{-3}$</td></tr>
+        <tr><td><strong>2,000 Swiss-Prot Pretrain</strong></td><td>336,094 natural ESM-2 650M L24 residues &rarr; zero-shot 45 PG native tokens</td><td>SP TopK SAE gap +0.394 (matches InterPLM +0.379)</td><td>SP Dense_NN gap <strong>+0.049</strong>; SP ResBSF narrows to +0.340</td><td>Dense_NN beats SAE 45/45 ($p = 5.7 \times 10^{-14}$); proves native tokens need decoupling</td></tr>
+        <tr class="nv-ours"><td><strong>Multi-Mutant Epistasis</strong></td><td>4 combinatorial assays (GFP, GRB2, PABP, PHOT; 1,976 doubles)</td><td>TopK SAE double FVU 0.280; epistasis $\cos \Delta h_{12}$ 0.254; DMS +0.423</td><td><strong>ResBSF</strong> (10&times; smaller) FVU <strong>0.108</strong>; epistasis $\cos$ <strong>0.413</strong>; DMS <strong>+0.482</strong></td><td>Beats TopK SAE in 4/4 assays on FVU (2.6&times;), epistasis (+63%), and DMS (near Raw +0.502)</td></tr>
+        <tr><td><strong>ESM-2 Size Scaling</strong></td><td>ESM-2 35M (L9) and 150M (L22), 45 benign proteins (Splits A/B)</td><td>TopK SAE gap +0.230/+0.241 (35M), +0.225/+0.231 (150M)</td><td><strong>Fac-ResBSF</strong> gap <strong>&minus;0.115/&minus;0.136</strong> (35M), <strong>&minus;0.120/&minus;0.088</strong> (150M)</td><td>Identical blind spot, Dense_NN collapse (+0.001 to +0.015), and closure across sizes</td></tr>
+        <tr class="nv-ours"><td><strong>ESM-C 600M (Dec 2024)</strong></td><td>Layer 26, $d = 1152$, pooled &amp; native mutated tokens ($I_{sa} = 1.4\%$), 45 benign DMS proteins</td><td>TopK SAE native tok FVU 1.004/1.001, $\cos I$ 0.219/0.227, gap +0.270/+0.285, DMS +0.063/+0.081</td><td><strong>Fac-ResBSF</strong> FVU <strong>0.899/0.886</strong>, $\cos I$ <strong>0.558/0.551</strong>, gap <strong>&minus;0.255/&minus;0.255</strong>, DMS <strong>+0.330/+0.303</strong>, WS <strong>+0.302/+0.236</strong></td><td>Beats TopK SAE 23/23 ($p = 2.4 \times 10^{-7}$), beats Raw ESM-C on within-site DMS, dual code $p \le 4.0 \times 10^{-5}$</td></tr>
+        <tr class="nv-ours"><td><strong>Evo 2 7B (Feb 2025)</strong></td><td>StripedHyena 2, <code>blocks.26</code>, $d = 4096$, 45 benign chrI SNV windows ($I_{sa} = 52.9\%$ vs. $72.8\%$ null)</td><td>TopK SAE ($16{,}384$ atoms) FVU 0.857/0.889, $\cos I$ 0.464/0.433, gap +0.030/+0.035</td><td><strong>ResBSF</strong> ($32\times$ smaller) FVU <strong>0.700/0.681</strong>; <strong>Fac-ResBSF</strong> FVU <strong>0.681/0.684</strong>, $\cos I$ <strong>0.611/0.615</strong>, gap <strong>&minus;0.080/&minus;0.100</strong></td><td>Dense_NN collapses gap ($p \le 7.3 \times 10^{-5}$); Fac-ResBSF wins 23/23 both splits ($p = 2.4 \times 10^{-7}$)</td></tr>
+        <tr><td><strong>ProGen2-medium (764M)</strong></td><td>Causal AR pLM, Layer 20, $d = 1536$, 45 benign DMS proteins ($I_{sa} = 1.5\%$ vs. $92.7\%$ null)</td><td>TopK SAE FVU 0.0028/0.0023, gap +0.030/+0.034</td><td><strong>ResBSF</strong> FVU <strong>0.0013/0.0012</strong>; <strong>Fac-ResBSF</strong> $\cos I$ <strong>0.985/0.985</strong>, gap <strong>&minus;0.002/&minus;0.006</strong></td><td>ResBSF beats SAE on FVU 23/23; Fac-ResBSF eliminates gap 23/23 ($p = 2.4 \times 10^{-7}$)</td></tr>
+      </tbody>
+    </table>
+  </div>
 
   <figure class="pp-fig">
-    <img src="{{ '/assets/images/biology-lm-interpretability/fig_depth.png' | relative_url }}" alt="Directional margin over mean-shift null across relative depth for two independent fitness contrast definitions.">
-    <figcaption><strong>Figure 4. Directional margin across depth.</strong> Two independent high-vs-low fitness contrasts show interior positive margins and diverge near the output; wider 22-protein dose-free replication places the surviving margin nearer half depth (0.48–0.61).</figcaption>
-  </figure>
-
-  <figure class="pp-fig">
-    <img src="{{ '/assets/images/biology-lm-interpretability/per-protein-margins.png' | relative_url }}" alt="Per-protein directional margins at layer 20 across 12 held-out proteins, spanning a 23x range.">
-    <figcaption><strong>Figure 5. Per-protein heterogeneity at layer 20 (12 held-out proteins).</strong> Mean margin is +0.1720 (95% CI [+0.1182, +0.2359]), but margins span 23&times;—and on TAT_HV1BR the fitted direction moves opposite to fitness, appearing positive only because the null moves farther wrong.</figcaption>
-  </figure>
-
-  <p>Most strikingly, conventional matched-norm random and orthogonal nulls on a distance-to-centroid readout crown depth 0.97 (layer 32) at <strong>z = 16.24</strong>—the single largest statistic in any sweep—because they miss the generic in-distribution shift. Switching to a generic mean-shift null on a directional readout flips the sign outright to <strong>&minus;0.0041</strong> (+0.0757 null vs. +0.0716 fitted). Across all 12 white-box claims tested, six invert once the stiff control is enforced.</p>
-
-  <figure class="pp-fig">
-    <img src="{{ '/assets/images/biology-lm-interpretability/nulls-at-layer32.png' | relative_url }}" alt="Four directions at layer 32 under distance readout vs. directional readout showing the mean-shift null overtaking the fitted direction.">
-    <figcaption><strong>Figure 6. How the null selects your layer (layer 32).</strong> Left: distance readout makes the fitted direction tower over random/orthogonal nulls (z = 16.24), though the mean shift already explains two-thirds of the move. Right: on directional faithfulness, the mean-shift null (+0.0757) beats the fitted direction (+0.0716).</figcaption>
+    <img src="{{ '/assets/images/protein-lm-interpretability/fig_resbsf_manifolds.png' | relative_url }}" alt="Unsupervised 2D Grassmannian concept manifolds on 23 unseen held-out proteins: Fac-ResBSF block #231 within-site wet-lab DMS manifold, ResBSF block #86 hydropathy manifold, and signed coordinate vs. scalar norm continuity across five biophysical and functional axes.">
+    <figcaption><strong>Figure 2b. Unsupervised 2D Grassmannian concept manifolds on 23 unseen held-out proteins (ESM-2 650M L24, Split A).</strong> <strong>(a)</strong> Held-out Fac-ResBSF $I_{sa}$ block #231 ($n = 750$) organizes a continuous within-site wet-lab DMS gradient along its signed 2D coordinates $\mathbf{z}_g$ (out-of-protein CV $r = 0.25$ vs. scalar norm $0.01$). <strong>(b)</strong> Held-out single-sequence ResBSF block #86 ($n = 2{,}467$) organizes a continuous $\Delta$ hydropathy manifold ($r = 0.53$ vs. norm $0.15$). <strong>(c)</strong> Across top-10 specialized 2D blocks for five biophysical and functional axes ($\Delta$ hydropathy 0.485 vs. 0.135; $\Delta$ volume 0.431 vs. 0.047; $\Delta$ charge 0.324 vs. 0.050; 3D AF2 burial 0.193 vs. 0.059; within-site DMS 0.167 vs. 0.016), strictly out-of-protein signed coordinates $\mathbf{z}_g$ carry 3.3&times;&ndash;10.4&times; stronger continuous signal than scalar presence norms $\|\mathbf{z}_g\|_2$.</figcaption>
   </figure>
 </section>
 
-<!-- ===================== 05: SAEs & pooling ===================== -->
-<section class="pp-thread" id="t5" data-nav="SAEs &amp; pooling">
-  <p class="pj-kicker"><span class="rq-pill">05</span> Do decoder-aligned SAE atoms or mean-pooled activations capture causal effects?</p>
-  <h3 class="pp-thread-title">Attribution-selected SAE atoms steer at ~0, while pooled activations score at chance</h3>
+<!-- ===================== 05: Causal steering discipline ===================== -->
+<section class="pp-thread" id="t5" data-nav="Causal steering">
+  <p class="pj-kicker"><span class="rq-pill">05</span> When does linear activation steering work, and why do global 1D directions invert sign?</p>
+  <h3 class="pp-thread-title">Steering inversions belong to the fit, stripping site hurts, and baselines need one shared target</h3>
+  <p class="pp-thread-sub">Pre-registered causal sign tests on the 45-protein benign panel (ESM-2 650M, $\alpha = 4$, matched $\|v_{\mathrm{full}}\|$).</p>
 
-  <p>We trained 16,384-feature top-k sparse autoencoders at ESM-2 650M layer 30 (3 seeds, k = 48, FVU 0.149, reconstruction cosine 0.914). In every seed, the most perturbation-responsive atom is also the most decoder-aligned (cosine 0.734–0.763)—yet steering it produces essentially zero causal effect (&minus;0.0035, +0.0037, +0.0078 vs. +0.0389 supervised). Conversely, single atoms that recover <strong>77–95%</strong> of the supervised effect are strongly <em>anti-aligned</em> (cosine &minus;0.68, &minus;0.39, &minus;0.67), and seven steering-capable candidates remain silent under activation attribution (rank &gt;15,000 of 16,384).</p>
-
-  <figure class="pp-fig">
-    <img src="{{ '/assets/images/biology-lm-interpretability/alignment-vs-efficacy.png' | relative_url }}" alt="Decoder cosine vs. single-atom steering effect for 39 candidate atoms across 3 seeds showing high-cosine atoms near zero and best-steering atoms at negative cosine.">
-    <figcaption><strong>Figure 7. Decoder alignment vs. causal steering efficacy (39 candidate atoms, 3 seeds).</strong> Circled attribution-selected atoms sit at cosine ~0.75 with near-zero steering effect, while effective single atoms sit at negative cosine (overall r = +0.445).</figcaption>
-  </figure>
-
-  <p>On predicting whether an intervention altered model outputs (protein-disjoint 157/44 split; 7,074 train / 1,994 test variants), mean-pooled activations score <strong>AUC 0.4931</strong> (chance) and degrade an intervention-parameter predictor from 0.8338 to 0.6319. A 20-seed Gaussian random projection matches PCA at 2 components and outperforms it by 5 SD at 8 components—showing nuisance variance dominates pooled geometry (whereas two scalar boundary-margin features reach 0.8846).</p>
+  <p>Scoring output shifts by per-protein signed faithfulness ($\mathrm{faith} = \cos(\Delta_{\mathrm{st}}, \Delta_{\mathrm{re}}) \times |\Delta_{\mathrm{st}}| / |\Delta_{\mathrm{re}}|$) across 23 held-out proteins &times; 8 layers reveals that pooled 1D DMS directions invert sign in 40/184 (Split A) and 39/184 (Split B) cells ($\le 10\%$ absolute recovery). A protein's BLOSUM62 correlation predicts nothing ($p = 0.68, 0.14$), whereas hook-layer alignment between the held-out protein's contrast and the injected training mean predicts inversions strongly ($\rho = -0.653, p = 0.0007$ in Split A; $\rho = -0.598, p = 0.0026$ in Split B). On the pre-registered 23 &times; 3 layer ablation ({16, 24, 30}, 69 cells/split), stripping $v_{\mathrm{site}}$ fails to reduce inversions (14/69 vs. 15/69 A; worsens 12/69 to 25/69 B) and degrades paired alignment and faithfulness; factorial additivity residual (0.0061 across 138 cells) matches an arbitrary norm-matched three-way split (0.0059), proving local linearity at $\alpha = 4$. Finally, scoring BLOSUM62 against its <em>own</em> contrast manufactures an interior lead (24/24 cells) that collapses to 2/24 on the common measured DMS target, with zero interior lead surviving across our six-model masked-LM ladder.</p>
 
   <figure class="pp-fig">
-    <img src="{{ '/assets/images/biology-lm-interpretability/fig_pooling.png' | relative_url }}" alt="AUC vs. components retained for PCA of mean-pooled activations vs. 20-seed Gaussian random projection.">
-    <figcaption><strong>Figure 8. Mean-pooled activations lose to a random projection.</strong> Adding PCA components degrades outcome prediction, and a Gaussian random projection beats leading activation PCs from 4 to 16 components.</figcaption>
+    <img src="{{ '/assets/images/protein-lm-interpretability/fig_steering_latent.png' | relative_url }}" alt="Real ESM-2 650M L24 steering geometry across 23 held-out Split A proteins projected onto the Gram-Schmidt plane of the injected training mean steering vector and orthogonal BLOSUM62 axis, showing the cos=0 inversion hyperplane.">
+    <figcaption><strong>Figure 3a. Real ESM-2 650M L24 steering geometry (23 Split A held-out proteins).</strong> Projecting held-out high-minus-low DMS contrasts $\Delta_{\mathrm{re}}^{(p)}$ onto the exact Gram-Schmidt plane of the injected training mean $\bar{v}_{\mathrm{train}}$ and orthogonal BLOSUM62 axis directly exposes the $\cos = 0$ sign-inversion hyperplane and the angle separating $\bar{v}_{\mathrm{BLOSUM}}$ from measured DMS ($\cos = 0.69$).</figcaption>
   </figure>
 
   <div class="nv-table-wrap">
-    <p class="nv-table-cap">Table 2 &middot; How biological LM SAE studies validate features</p>
+    <p class="nv-table-cap">Table 2: Pre-registered causal sign test on the 45-protein benign panel (ESM-2 650M, L16/24/30, 69 cells/split, common DMS target)</p>
     <table class="nv-table">
-      <thead><tr><th>Study</th><th>Model</th><th>Validated against</th><th>Control reported</th></tr></thead>
+      <thead><tr><th>Steering arm (unit-normalized to $\|v_{\mathrm{full}}\|$)</th><th>Split A Inv.</th><th>Split A Med. cos</th><th>Split B Inv.</th><th>Split B Med. cos</th></tr></thead>
       <tbody>
-        <tr><td>InterPLM</td><td>ESM-2 8M–3B</td><td>Swiss-Prot annotations, LLM descriptions</td><td><span class="nv-chip">annotation overlap</span></td></tr>
-        <tr><td>Adams et al. / Gujral et al. / Parsan et al.</td><td>ESM-2 650M–3B</td><td>InterPro, GO enrichment, UniProt, contacts</td><td><span class="nv-chip">overlap / enrichment</span></td></tr>
-        <tr><td>Villegas Garcia &amp; Ansuini</td><td>ESM-2 8M</td><td>Zinc-finger motifs in generated sequences</td><td><span class="nv-chip">random latent</span></td></tr>
-        <tr><td>Guan et al.</td><td>HyenaDNA-small-32k</td><td>JASPAR motifs</td><td><span class="nv-chip">annotation overlap</span></td></tr>
-        <tr class="nv-ours"><td>This work</td><td>ESM-2 650M, HyenaDNA</td><td>Measured DMS fitness contrast &amp; SCOPe ablations</td><td><span class="nv-chip nv-chip-no">mean-shift null + ceiling</span></td></tr>
+        <tr><td>Full pooled ($v_{\mathrm{full}}$)</td><td>15/69</td><td>+0.169</td><td>12/69</td><td>+0.087</td></tr>
+        <tr><td>Site only ($v_{\mathrm{site}}$)</td><td>16/69</td><td>+0.153</td><td>17/69</td><td>+0.122</td></tr>
+        <tr><td>Site removed ($v_{\mathrm{res}} + v_{\mathrm{int}}$)</td><td>14/69</td><td>+0.151</td><td>25/69</td><td>+0.083</td></tr>
+        <tr><td>Within-site DMS</td><td>10/69</td><td>+0.160</td><td>17/69</td><td>+0.107</td></tr>
+        <tr><td>Within-site BLOSUM62</td><td>11/69</td><td>+0.181</td><td>22/69</td><td>+0.054</td></tr>
+        <tr><td>Matched-norm random</td><td>35/69</td><td>&minus;0.008</td><td>32/69</td><td>+0.018</td></tr>
+        <tr class="nv-ours"><td>Toward WT ($-\bar{d}_{\mathrm{lo}}$, zero assay labels)</td><td><strong>2/69</strong></td><td><strong>+0.316</strong></td><td><strong>4/69</strong></td><td><strong>+0.287</strong></td></tr>
       </tbody>
     </table>
   </div>
 </section>
 
-<!-- ===================== 06: Null-model checks ===================== -->
-<section class="pp-thread" id="t6" data-nav="Null models">
-  <p class="pj-kicker"><span class="rq-pill">06</span> Does a genomic interpretability probe actually require the concept in its name?</p>
-  <h3 class="pp-thread-title">An order-0 Markov chain passes a reading-frame test that HyenaDNA fails</h3>
+<!-- ===================== 06: Companion structural & null-model audits ===================== -->
+<section class="pp-thread" id="t6" data-nav="Structure &amp; nulls">
+  <p class="pj-kicker"><span class="rq-pill">06</span> Companion audits: fold-split 3D structure decoding and genomic null-model checks</p>
+  <h3 class="pp-thread-title">Separating decodability from causal use in SCOPe folds and HyenaDNA reading frames</h3>
+  <p class="pp-thread-sub">1,500 fold-split SCOPe domains (135 unseen folds, 6.4M residue pairs) and 24 HyenaDNA coding sequences vs. periodic Markov nulls.</p>
 
-  <p>On 24 coding sequences, HyenaDNA sits at chance on a frame-anchored stop-codon contrast (+0.00058, 95% CI [&minus;0.00045, +0.00161], 14/24 signed, p = 0.54). Yet an order-0 periodic Markov chain—which models only base frequencies modulo 3 and cannot represent a codon—passes (+0.00092, 22/24), and an order-2 chain clears 6&times; HyenaDNA's effect (24/24). Removing period-3 structure collapses every estimate to zero or negative, showing the probe measures periodicity rather than reading frame. Separately, an entropy-steering direction in HyenaDNA looks specific (&minus;0.984 nats vs. +0.05 nulls), yet 0 of 250 steered cells lower entropy while preserving accuracy (dropping to 0.257 vs. 0.25 chance).</p>
+  <p>Our companion structural and null-model audits reinforce the same methodological lesson across domains. On 1,500 SCOPe domains split strictly by SCOP fold, ESM-2 650M cleanly decodes 3-state secondary structure (0.956 vs. 0.780 one-hot window), solvent accessibility (0.906 vs. 0.765), binding sites (0.843 vs. 0.652 untrained 650M), and contacts (0.909 vs. 0.695 length-and-separation). Yet projecting out the top 8 probe directions inside the forward pass shifts ESM-2's own attention contact head by at most <strong>0.014</strong> (while a positive control ablating top-8 embedding PCs collapses the contact head from 0.922 to 0.646), and selecting the unsupervised intrinsic-dimension minimum (layer 23) loses &minus;0.133 contact AUC relative to peak structural layers (32&ndash;33). Likewise, on 24 coding sequences, an order-0 periodic Markov chain that cannot represent codons passes a frame-anchored stop-codon probe (+0.00092, 22/24) that HyenaDNA fails (+0.00058, $p = 0.54$), demonstrating why interpretability probes require null models as well as null sequences.</p>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/protein-lm-interpretability/redundancy-and-edit.png' | relative_url }}" alt="Panel A: contact AUC before and after removing top-8 and all-64 probe directions with refitting. Panel B: ESM-2 contact-head AUC when projecting out top-8 probe directions vs. random directions across layers.">
+    <figcaption><strong>Figure 3. Companion SCOPe audit: ablating contact-probe directions offline vs. inside the forward pass.</strong> Refitting dissolves most of the apparent localization drop (0.909 &rarr; 0.854 frozen &rarr; 0.889 refit; 0.847 after deleting all 64 directions), and projecting the top 8 probe directions out of the residual stream shifts ESM-2's contact head by at most 0.014 at layer 29.</figcaption>
+  </figure>
 
   <figure class="pp-fig">
     <img src="{{ '/assets/images/biology-lm-interpretability/fig_frame.png' | relative_url }}" alt="Reading-frame test across HyenaDNA, periodic Markov chains, and aperiodic controls showing aperiodic models collapsing to zero.">
-    <figcaption><strong>Figure 9. Null-model test of the reading-frame probe.</strong> Periodic Markov chains pass without representing codons, while aperiodic controls collapse to zero—demonstrating why interpretability probes require null models, not just null sequences.</figcaption>
+    <figcaption><strong>Figure 4. Companion genomic null-model check.</strong> Periodic Markov chains pass the reading-frame probe without representing codons, while aperiodic controls collapse to zero, showing that the metric measures period-3 base periodicity rather than reading frame.</figcaption>
   </figure>
 </section>
 
-<p class="pp-section-num" id="takeaways">Key takeaways</p>
+<p class="pp-section-num" id="takeaways">Design &amp; evaluation principles</p>
 <div class="takeaways">
-  <div class="takeaway"><div class="tk-h">Separate decoding, refit, and use</div>Contact structure decodes at 0.909 on unseen folds, recovers to 0.889 after ablating top-8 directions, and barely moves ESM-2's contact head (&le;0.014).</div>
-  <div class="takeaway"><div class="tk-h">Use stiff controls &amp; positive checks</div>Generic mean-shift nulls invert layer-32 functional claims (z = 16.24 &rarr; &minus;0.0041), while positive PC ablations (0.922 &rarr; 0.646) verify interventions can move the readout.</div>
-  <div class="takeaway"><div class="tk-h">Do not trust alignment alone</div>Attribution-selected SAE atoms (cosine ~0.75) steer at ~0, whereas anti-aligned atoms recover 77–95% of the supervised shift.</div>
-  <div class="takeaway"><div class="tk-h">Test probes on null models</div>An order-0 Markov chain passing a reading-frame probe exposes what the metric actually measures before attributing failure or success to the model.</div>
+  <div class="takeaway"><div class="tk-h">Match dictionary geometry to manifolds</div>Replace competing 1D rays with orthogonal block-sparse pursuit (ResBSF) to prevent scaffold double-counting and retain dual $(\|\mathbf{z}_g\|_2, \mathbf{z}_g)$ codes.</div>
+  <div class="takeaway"><div class="tk-h">Exploit unlabeled experimental design</div>Where scientific inputs factorize, decouple $(S_s, A_a, I_{sa})$ before featurization (Fac-ResBSF) and calibrate variance shares against exact cell-permutation nulls.</div>
+  <div class="takeaway"><div class="tk-h">Audit per-factor recovery &amp; function</div>Evaluate dictionaries at matched active budget and FVU against dense controls (<code>Dense_NN</code>, PCA) and test pure function beyond BLOSUM62.</div>
+  <div class="takeaway"><div class="tk-h">Enforce falsifiable causal discipline</div>Verify per-unit sign consistency, unit-normalize steering arms, check additivity against arbitrary splits, and score all baselines on one shared functional target.</div>
 </div>
 
 <p class="pp-section-num">Scope &amp; limitations</p>
 <div class="limitations">
-  <p>Structural ablations evaluate one model family (ESM-2 650M/8M), one probe class (rank-64 bilinear), and one internal readout (ESM-2's contact head); stronger nonlinear probes or alternative readouts could reveal larger causal pathways. Intrinsic dimension was computed on whole-protein mean-pooled vectors rather than per-residue activations and has not yet been compared on remote homology directly. Functional depth interventions apply to ESM-2 protein representations only (nucleotide interventions remain open), absolute functional recovery stays &le;10%, and all work adheres to a fixed biosecurity boundary using benign, published proteins with no released steering vectors.</p>
+  <p>Steering margins rise monotonically toward the output layer (attenuation) and require unit normalization; causal steering covers masked pLMs on short (&le;400 aa) single-substitution assays with &le;10% recovery. Fac-ResBSF requires an unlabeled site-saturation table at scan time, whereas ResBSF is strictly single-sequence. Splits A and B repartition one 45-protein core benign pool, corroborated by five sensitivity splits, a disjoint 28/27 external split, our 109-assay homology-cluster and Stability-to-Functional benchmark, 2,000-protein Swiss-Prot pretraining, ESM-2 35M&ndash;650M scaling, and 1,976 epistatic double mutants. Scaling pretraining to full UniRef50 and testing higher-order (&gt;2) epistasis remain key future work. All experiments adhere to a fail-closed benign screening boundary with zero sequence generation and withheld fitted weights.</p>
 </div>
 
 <p class="pp-section-num" id="cite">Cite</p>
-<div class="bibtex">@misc{subramanian2026proteininterp,
-  author = {Saanvi S. Subramanian},
-  title  = {Interpreting Protein Language Models: Decodability, Causal Use, and Null-Model Controls},
-  year   = {2026},
-  url    = {https://saanviiyer.github.io/projects/protein-interpretability/}
+<div class="bibtex">@inproceedings{subramanian2027interpreting,
+  author    = {Subramanian, Saanvi Skanda and Marin-Llobet, Arnau},
+  title     = {Interpreting Functional Representations in Protein Language Models},
+  booktitle = {Preprint / Under Review},
+  year      = {2027},
+  url       = {https://saanviiyer.github.io/projects/protein-interpretability/}
 }</div>

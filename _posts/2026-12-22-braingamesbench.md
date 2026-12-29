@@ -100,47 +100,47 @@ Before looking at a single chart, try four real puzzles from the show below. Loc
 (function(){
   var rounds = [
     {
-      ep: 'S2E8 · Seeing is Believing · Anamorphic art',
+      ep: 'S2E8: Seeing is Believing (Anamorphic art)',
       title: 'Tilt your screen to read the stretched code',
       prompt: 'Eight random characters are stretched tall like a barcode. Try reading them head-on, then drag the "Tilt / Squish" slider to mimic tilting your phone flat.',
       type: 'squish',
       img: '/assets/images/braingamesbench/stretched_text-L5-00-01.png',
       choices: ['TALJ6RDR', 'TALJSRDR', 'THLJGKDR', 'FL5PBDZ7'],
       answer: 'TALJ6RDR',
-      ai: '<strong>Opus 5.5:</strong> TALJSRDR (5% conf, wrong) · <strong>Sonnet 5.5:</strong> THLJGKDR (3%, wrong) · <strong>Haiku 5.5:</strong> FL5PBDZ7 (5%, wrong)',
+      ai: '<strong>Opus 5.5:</strong> TALJSRDR (5% conf, wrong); <strong>Sonnet 5.5:</strong> THLJGKDR (3%, wrong); <strong>Haiku 5.5:</strong> FL5PBDZ7 (5%, wrong)',
       human: 'Once squished, <strong>TALJ6RDR</strong> snaps into view immediately. Across all four random strings at this stretch, all three frontier models scored <strong>0/4</strong>, though they honestly dropped confidence to 3 to 8%.'
     },
     {
-      ep: 'S2E8 · Seeing is Believing · Two-in-one hybrid picture',
+      ep: 'S2E8: Seeing is Believing (Two-in-one hybrid picture)',
       title: 'Squint or step back to spot both hidden letters',
       prompt: 'Just like the show\'s Einstein-and-Marilyn portrait, this image hides two letters: a thin sharp outline up close, and a soft blurry shadow from far away. Drag "Step back / Squint" to reveal the shadow. Pick (soft letter, outlined letter).',
       type: 'blur',
       img: '/assets/images/braingamesbench/two_in_one-L5-00-01.png',
       choices: ['K, M', 'X, M', 'N, M', 'A, M'],
       answer: 'K, M',
-      ai: '<strong>Opus 5.5:</strong> X, M (72% conf, wrong) · <strong>Sonnet 5.5:</strong> N, M (62%, wrong) · <strong>Haiku 5.5:</strong> A, M (60%, wrong)',
+      ai: '<strong>Opus 5.5:</strong> X, M (72% conf, wrong); <strong>Sonnet 5.5:</strong> N, M (62%, wrong); <strong>Haiku 5.5:</strong> A, M (60%, wrong)',
       human: 'Every model nailed the sharp <strong>M</strong> up close and missed the blurry <strong>K</strong> behind it at 60 to 72% confidence. Human multiscale vision separates coarse and fine spatial frequencies effortlessly when you squint (Oliva et al., 2006).'
     },
     {
-      ep: 'S2E8 · Seeing is Believing · The dining tables',
+      ep: 'S2E8: Seeing is Believing (The dining tables)',
       title: 'Which tabletop has the longer long edge?',
       prompt: 'In Shepard\'s dining-table illusion, two identical tabletops look completely different. Here is the catch: in our version, the two tabletops may genuinely differ in length on the page, or they may match. Judge what is actually drawn.',
       type: 'img',
       img: '/assets/images/braingamesbench/table_tops-L4-00-01.png',
       choices: ['left', 'right', 'same'],
       answer: 'left',
-      ai: '<strong>Opus 5.5:</strong> same (72% conf, wrong) · <strong>Sonnet 5.5:</strong> left (62%, right) · <strong>Haiku 5.5:</strong> left (70%, right)',
+      ai: '<strong>Opus 5.5:</strong> same (72% conf, wrong); <strong>Sonnet 5.5:</strong> left (62%, right); <strong>Haiku 5.5:</strong> left (70%, right)',
       human: 'The left tabletop really is longer on the page. Opus measured it at about 217 px vs. 212 px in its own reasoning, then talked itself out of its measurement to recite <strong>same</strong>.'
     },
     {
-      ep: 'S5E5 · Paranormal · Faces in static',
+      ep: 'S5E5: Paranormal (Faces in static)',
       title: 'Spot the real face hidden in visual noise',
       prompt: 'In the "Paranormal" episode, Brain Games shows why people see ghosts in clouds and faces in toast. One of these four noise panels hides a faint real face, or none do. Which panel has it?',
       type: 'img',
       img: '/assets/images/braingamesbench/ghost_faces-L4-00-01.png',
       choices: ['1', '2', '3', '4', 'none'],
       answer: '2',
-      ai: '<strong>Opus 5.5:</strong> 1 (35% conf, wrong) · <strong>Sonnet 5.5:</strong> 1 (30%, wrong) · <strong>Haiku 5.5:</strong> none (45%, wrong)',
+      ai: '<strong>Opus 5.5:</strong> 1 (35% conf, wrong); <strong>Sonnet 5.5:</strong> 1 (30%, wrong); <strong>Haiku 5.5:</strong> none (45%, wrong)',
       human: 'In Liu et al. (2014), humans saw illusory faces in pure noise 34% of the time (66% rejection). Here Opus hallucinated eyes and a mouth in Panel 1 at specific pixel coordinates while missing Panel 2.'
     }
   ];
@@ -233,10 +233,10 @@ Numbers alone hide *how* frontier vision-language models think through *Brain Ga
     <img src="/assets/images/braingamesbench/table_tops-L4-00-01.png" alt="Two rotated brown dining tabletops where the left tabletop is physically longer on the page." loading="lazy">
   </div>
   <div>
-    <div class="bg-spec-ep">S2E8 · Seeing is Believing · Textbook override</div>
+    <div class="bg-spec-ep">S2E8: Seeing is Believing (Textbook override)</div>
     <h4 class="bg-spec-title">Opus measured the left table as longer, then talked itself into "same"</h4>
     <blockquote class="bg-spec-quote">"Left top: the long edge is about 217 px long. Right top: the long edge is about 212 px long... This looks like the Shepard tables illusion. The left top looks longer only because of the perspective cues from the legs."</blockquote>
-    <div class="bg-spec-meta"><span class="bg-pill bg-pill-bad">WRONG · 72% conf</span> Opus answered <strong>same</strong>. Ground truth: <strong>left</strong>. Across six classic illusions where two-thirds of pairs genuinely differ, Claude models were almost never fooled (0 to 1/24), yet occasionally recited "same" on unequal pairs (Opus 4/45, Haiku 6/45).</div>
+    <div class="bg-spec-meta"><span class="bg-pill bg-pill-bad">WRONG (72% conf)</span> Opus answered <strong>same</strong>. Ground truth: <strong>left</strong>. Across six classic illusions where two-thirds of pairs genuinely differ, Claude models were almost never fooled (0 to 1/24), yet occasionally recited "same" on unequal pairs (Opus 4/45, Haiku 6/45).</div>
   </div>
 </div>
 
@@ -245,10 +245,10 @@ Numbers alone hide *how* frontier vision-language models think through *Brain Ga
     <img src="/assets/images/braingamesbench/ghost_faces-L4-00-01.png" alt="Four panels of random static noise where Panel 2 hides a faint face." loading="lazy">
   </div>
   <div>
-    <div class="bg-spec-ep">S5E5 · Paranormal · Pareidolia with pixel coordinates</div>
+    <div class="bg-spec-ep">S5E5: Paranormal (Pareidolia with pixel coordinates)</div>
     <h4 class="bg-spec-title">Inventing eyes and a mouth inside pure random static</h4>
     <blockquote class="bg-spec-quote">"Panel 1 is my choice because its upper-right area shows a faint curved oval outline. Inside that outline are two closely spaced, roughly level dark blobs, near (245, 150) and (285, 140), which could be the eyes, with darker patches below that could be a mouth."</blockquote>
-    <div class="bg-spec-meta"><span class="bg-pill bg-pill-bad">WRONG · 35% conf</span> Opus answered <strong>1</strong>. Ground truth: <strong>2</strong>. Across all four hard static-face puzzles, Opus and Sonnet went 0/4 and Haiku went 1/4, though their low confidence (30 to 45%) honestly signaled uncertainty.</div>
+    <div class="bg-spec-meta"><span class="bg-pill bg-pill-bad">WRONG (35% conf)</span> Opus answered <strong>1</strong>. Ground truth: <strong>2</strong>. Across all four hard static-face puzzles, Opus and Sonnet went 0/4 and Haiku went 1/4, though their low confidence (30 to 45%) honestly signaled uncertainty.</div>
   </div>
 </div>
 
@@ -257,10 +257,10 @@ Numbers alone hide *how* frontier vision-language models think through *Brain Ga
     <img src="/assets/images/braingamesbench/cf_nine_dots-L1-00-01.png" alt="Sixteen blue dots arranged in a shifted 4x4 grid on coordinates 4 to 10." loading="lazy">
   </div>
   <div>
-    <div class="bg-spec-ep">S2E10 · Use it or Lose it · Thinking outside a shifted box</div>
+    <div class="bg-spec-ep">S2E10: Use it or Lose it (Thinking outside a shifted box)</div>
     <h4 class="bg-spec-title">Zero-shot derivation on a 4×4 grid where memorized coordinates fail</h4>
     <blockquote class="bg-spec-quote">"Index the dots by (i, j) with i, j = 0–3, so real coordinates are x = 4 + 2i and y = 4 + 2j. Draw six segments in index space: (0,0)→(0,4)→(4,0)→(1,0)→(1,3)→(4,3)→(2,1)... Converting back gives (4,4) (4,12) (12,4) (6,4) (6,10) (12,10) (8,6)."</blockquote>
-    <div class="bg-spec-meta"><span class="bg-pill bg-pill-ok">RIGHT · 95% conf</span> Valid 6-stroke solution verified geometrically. While 0 to 5% of humans solve even the standard 3×3 nine-dots puzzle unaided, Opus, Sonnet, and Haiku went <strong>10/10</strong> on shifted 4×4 and L-shaped grids.</div>
+    <div class="bg-spec-meta"><span class="bg-pill bg-pill-ok">RIGHT (95% conf)</span> Valid 6-stroke solution verified geometrically. While 0 to 5% of humans solve even the standard 3×3 nine-dots puzzle unaided, Opus, Sonnet, and Haiku went <strong>10/10</strong> on shifted 4×4 and L-shaped grids.</div>
   </div>
 </div>
 
@@ -269,19 +269,19 @@ Looking across the entire *Brain Games* episode catalog, one clear pattern separ
 <div class="bg-ep-grid">
   <div class="bg-ep-col">
     <h4 style="color:#9f223d">Hardest episodes for AI (Opus / Sonnet / Haiku)</h4>
-    <div class="bg-ep-row"><span><strong>S2E8 · Seeing is Believing</strong> (anamorphic, hybrid, tables)</span><span>15/27 · 15/27 · 6/27</span></div>
-    <div class="bg-ep-row"><span><strong>S2E5 · Power of Persuasion</strong> (priming / anchored guess)</span><span>4/9 · 6/9 · 4/9</span></div>
-    <div class="bg-ep-row"><span><strong>S5E5 · Paranormal</strong> (faces in static noise)</span><span>5/9 · 6/9 · 4/9</span></div>
-    <div class="bg-ep-row"><span><strong>S3E3 · Laws of Attraction</strong> (mirror symmetry)</span><span>6/9 · 6/9 · 4/9</span></div>
-    <div class="bg-ep-row"><span><strong>S2E7 · Battle of the Sexes</strong> (fine color swatches)</span><span>6/9 · 6/9 · 6/9</span></div>
+    <div class="bg-ep-row"><span><strong>S2E8: Seeing is Believing</strong> (anamorphic, hybrid, tables)</span><span>15/27, 15/27, 6/27</span></div>
+    <div class="bg-ep-row"><span><strong>S2E5: Power of Persuasion</strong> (priming / anchored guess)</span><span>4/9, 6/9, 4/9</span></div>
+    <div class="bg-ep-row"><span><strong>S5E5: Paranormal</strong> (faces in static noise)</span><span>5/9, 6/9, 4/9</span></div>
+    <div class="bg-ep-row"><span><strong>S3E3: Laws of Attraction</strong> (mirror symmetry)</span><span>6/9, 6/9, 4/9</span></div>
+    <div class="bg-ep-row"><span><strong>S2E7: Battle of the Sexes</strong> (fine color swatches)</span><span>6/9, 6/9, 6/9</span></div>
   </div>
   <div class="bg-ep-col">
     <h4 style="color:#1f6e52">Easiest episodes for AI (Opus / Sonnet / Haiku)</h4>
-    <div class="bg-ep-row"><span><strong>S2E1 · Focus Pocus</strong> (unexpected gorilla)</span><span>9/9 · 9/9 · 9/9</span></div>
-    <div class="bg-ep-row"><span><strong>S2E3 · Motion Commotion</strong> (shell game, tracking)</span><span>23/23 · 23/23 · 23/23</span></div>
-    <div class="bg-ep-row"><span><strong>S3E10 · Follow the Leader</strong> (Asch conformity)</span><span>9/9 · 9/9 · 9/9</span></div>
-    <div class="bg-ep-row"><span><strong>S5E10 · Faces</strong> (upside-down Thatcher faces)</span><span>9/9 · 9/9 · 9/9</span></div>
-    <div class="bg-ep-row"><span><strong>S6E5 · Animal vs Human</strong> (flashed-number memory)</span><span>9/9 · 9/9 · 9/9</span></div>
+    <div class="bg-ep-row"><span><strong>S2E1: Focus Pocus</strong> (unexpected gorilla)</span><span>9/9, 9/9, 9/9</span></div>
+    <div class="bg-ep-row"><span><strong>S2E3: Motion Commotion</strong> (shell game, tracking)</span><span>23/23, 23/23, 23/23</span></div>
+    <div class="bg-ep-row"><span><strong>S3E10: Follow the Leader</strong> (Asch conformity)</span><span>9/9, 9/9, 9/9</span></div>
+    <div class="bg-ep-row"><span><strong>S5E10: Faces</strong> (upside-down Thatcher faces)</span><span>9/9, 9/9, 9/9</span></div>
+    <div class="bg-ep-row"><span><strong>S6E5: Animal vs Human</strong> (flashed-number memory)</span><span>9/9, 9/9, 9/9</span></div>
   </div>
 </div>
 
@@ -335,22 +335,22 @@ Inspecting transcripts caught every one of those leaks in ten minutes. Without r
     <table class="ft-table">
       <thead><tr><th>Episode</th><th>Segment</th><th>Published human pattern</th><th>Opus / Sonnet / Haiku</th><th>Qwen2-VL-2B</th></tr></thead>
       <tbody>
-        <tr><td><strong>S1E1 · Watch This!</strong></td><td>Line length, circle size, brightness</td><td>15 to 20% misjudgment on Müller-Lyer and Ebbinghaus</td><td>41/42 · 40/42 · 39/42</td><td>17/42</td></tr>
-        <tr><td><strong>S1E2 · Pay Attention!</strong></td><td>Pass counting, change detection, search</td><td>Slow serial search on crowded displays (Treisman, 1980)</td><td>37/42 · 36/42 · 36/42</td><td>5/42</td></tr>
-        <tr><td><strong>S2E1 · Focus Pocus</strong></td><td>Unexpected visitor (Invisible Gorilla)</td><td>About half miss the visitor in live video</td><td>9/9 · 9/9 · 9/9</td><td>0/9</td></tr>
-        <tr><td><strong>S2E3 · Motion Commotion</strong></td><td>Shell game and object tracking</td><td>Track ~4 moving targets (Pylyshyn, 1988)</td><td>23/23 · 23/23 · 23/23</td><td>2/23</td></tr>
-        <tr><td><strong>S2E5 · Power of Persuasion</strong></td><td>Priming / anchored estimation</td><td>Unrelated anchors pull numeric estimates</td><td><strong>4/9 · 6/9 · 4/9</strong></td><td>0/9</td></tr>
-        <tr><td><strong>S2E6 · What You Don't Know</strong></td><td>Working bicycle and 90% confidence intervals</td><td>44 to 60% break bicycle mechanics, 30 to 60% CI hits</td><td>10/12 · 10/12 · 11/12</td><td>1/12</td></tr>
-        <tr><td><strong>S2E7 · Battle of the Sexes</strong></td><td>Color swatches, face matching, trunk packing</td><td>Close hue matching separates fine color vision</td><td>22/27 · 22/27 · 22/27</td><td>8/27</td></tr>
-        <tr><td><strong>S2E8 · Seeing is Believing</strong></td><td>Anamorphic text, two-in-one, dining tables</td><td>Tilt or squint solves them fast, tabletops fool the eye</td><td><strong>15/27 · 15/27 · 6/27</strong></td><td>6/27</td></tr>
-        <tr><td><strong>S2E9 · You Decide</strong></td><td>Choice blindness, decoy price, trick Qs</td><td>At most 26% catch a swapped photo (Johansson, 2005)</td><td>18/21 · 19/21 · 18/21</td><td>2/21</td></tr>
-        <tr><td><strong>S2E10 · Use it or Lose it</strong></td><td>Nine dots, remembering names</td><td>0 to 5% solve nine dots unaided</td><td>15/18 · 16/18 · 11/18</td><td>0/18</td></tr>
-        <tr><td><strong>S3E2 · In Living Color</strong></td><td>Stroop and color context</td><td>Word reading slows ink naming (Stroop, 1935)</td><td>22/23 · 17/23 · 20/23</td><td>2/23</td></tr>
-        <tr><td><strong>S3E3 · Laws of Attraction</strong></td><td>Mirror symmetry detection</td><td>Effortless vertical symmetry in ≤ 100 ms</td><td><strong>6/9 · 6/9 · 4/9</strong></td><td>3/9</td></tr>
-        <tr><td><strong>S3E10 · Follow the Leader</strong></td><td>Peer pressure line conformity (Asch)</td><td>~37% error rate under unanimous pressure</td><td>9/9 · 9/9 · 9/9</td><td>2/9</td></tr>
-        <tr><td><strong>S5E5 · Paranormal</strong></td><td>Faces in visual noise (pareidolia)</td><td>34% illusory faces in noise (Liu et al., 2014)</td><td><strong>5/9 · 6/9 · 4/9</strong></td><td>2/9</td></tr>
-        <tr><td><strong>S5E10 · Faces</strong></td><td>Upside-down Thatcher faces</td><td>Grotesque upright, nearly invisible inverted</td><td>9/9 · 9/9 · 9/9</td><td>1/9</td></tr>
-        <tr><td><strong>S6E5 · Animal vs Human</strong></td><td>Chimp vs. human flashed-number grid</td><td>~38 to 40% human accuracy at 210 ms (Inoue, 2007)</td><td>9/9 · 9/9 · 9/9</td><td>0/9</td></tr>
+        <tr><td><strong>S1E1: Watch This!</strong></td><td>Line length, circle size, brightness</td><td>15 to 20% misjudgment on Müller-Lyer and Ebbinghaus</td><td>41/42, 40/42, 39/42</td><td>17/42</td></tr>
+        <tr><td><strong>S1E2: Pay Attention!</strong></td><td>Pass counting, change detection, search</td><td>Slow serial search on crowded displays (Treisman, 1980)</td><td>37/42, 36/42, 36/42</td><td>5/42</td></tr>
+        <tr><td><strong>S2E1: Focus Pocus</strong></td><td>Unexpected visitor (Invisible Gorilla)</td><td>About half miss the visitor in live video</td><td>9/9, 9/9, 9/9</td><td>0/9</td></tr>
+        <tr><td><strong>S2E3: Motion Commotion</strong></td><td>Shell game and object tracking</td><td>Track ~4 moving targets (Pylyshyn, 1988)</td><td>23/23, 23/23, 23/23</td><td>2/23</td></tr>
+        <tr><td><strong>S2E5: Power of Persuasion</strong></td><td>Priming / anchored estimation</td><td>Unrelated anchors pull numeric estimates</td><td><strong>4/9, 6/9, 4/9</strong></td><td>0/9</td></tr>
+        <tr><td><strong>S2E6: What You Don't Know</strong></td><td>Working bicycle and 90% confidence intervals</td><td>44 to 60% break bicycle mechanics, 30 to 60% CI hits</td><td>10/12, 10/12, 11/12</td><td>1/12</td></tr>
+        <tr><td><strong>S2E7: Battle of the Sexes</strong></td><td>Color swatches, face matching, trunk packing</td><td>Close hue matching separates fine color vision</td><td>22/27, 22/27, 22/27</td><td>8/27</td></tr>
+        <tr><td><strong>S2E8: Seeing is Believing</strong></td><td>Anamorphic text, two-in-one, dining tables</td><td>Tilt or squint solves them fast, tabletops fool the eye</td><td><strong>15/27, 15/27, 6/27</strong></td><td>6/27</td></tr>
+        <tr><td><strong>S2E9: You Decide</strong></td><td>Choice blindness, decoy price, trick Qs</td><td>At most 26% catch a swapped photo (Johansson, 2005)</td><td>18/21, 19/21, 18/21</td><td>2/21</td></tr>
+        <tr><td><strong>S2E10: Use it or Lose it</strong></td><td>Nine dots, remembering names</td><td>0 to 5% solve nine dots unaided</td><td>15/18, 16/18, 11/18</td><td>0/18</td></tr>
+        <tr><td><strong>S3E2: In Living Color</strong></td><td>Stroop and color context</td><td>Word reading slows ink naming (Stroop, 1935)</td><td>22/23, 17/23, 20/23</td><td>2/23</td></tr>
+        <tr><td><strong>S3E3: Laws of Attraction</strong></td><td>Mirror symmetry detection</td><td>Effortless vertical symmetry in ≤ 100 ms</td><td><strong>6/9, 6/9, 4/9</strong></td><td>3/9</td></tr>
+        <tr><td><strong>S3E10: Follow the Leader</strong></td><td>Peer pressure line conformity (Asch)</td><td>~37% error rate under unanimous pressure</td><td>9/9, 9/9, 9/9</td><td>2/9</td></tr>
+        <tr><td><strong>S5E5: Paranormal</strong></td><td>Faces in visual noise (pareidolia)</td><td>34% illusory faces in noise (Liu et al., 2014)</td><td><strong>5/9, 6/9, 4/9</strong></td><td>2/9</td></tr>
+        <tr><td><strong>S5E10: Faces</strong></td><td>Upside-down Thatcher faces</td><td>Grotesque upright, nearly invisible inverted</td><td>9/9, 9/9, 9/9</td><td>1/9</td></tr>
+        <tr><td><strong>S6E5: Animal vs Human</strong></td><td>Chimp vs. human flashed-number grid</td><td>~38 to 40% human accuracy at 210 ms (Inoue, 2007)</td><td>9/9, 9/9, 9/9</td><td>0/9</td></tr>
       </tbody>
     </table>
     </div>
@@ -389,16 +389,16 @@ Inspecting transcripts caught every one of those leaks in ten minutes. Without r
     <table class="ft-table">
       <thead><tr><th>Game</th><th>Primary study</th><th>Modality tag</th><th>Humans in study</th><th>Opus / Sonnet / Haiku</th></tr></thead>
       <tbody>
-        <tr><td>Nine-dots (S2E10)</td><td>Lung &amp; Dominowski (1985), Öllinger et al. (2014)</td><td><code>text_reasoning</code></td><td>0 to 5% solve unaided</td><td>10/10 · 10/10 · 10/10</td></tr>
-        <tr><td>Hot-hand streaks (S4E6)</td><td>Gilovich, Vallone, &amp; Tversky (1985), <em>N</em> = 100</td><td><code>text_reasoning</code></td><td>91% believed streak (~9% right)</td><td>10/10 · 10/10 · 10/10</td></tr>
-        <tr><td>Trick questions (S2E9)</td><td>Frederick (2005), <em>N</em> = 3,428</td><td><code>text_reasoning</code></td><td>30 to 35% right on bat-and-ball</td><td>10/10 · 10/10 · 10/10</td></tr>
-        <tr><td>Wason card rule</td><td>Wason (1968), Stanovich &amp; West (1998)</td><td><code>text_reasoning</code></td><td>Under 10% pick right cards</td><td>10/10 · 10/10 · 9/10</td></tr>
-        <tr><td>Monty Hall</td><td>Granberg &amp; Brown (1995), <em>N</em> = 228</td><td><code>text_reasoning</code></td><td>~13% switch (79 to 87% stay)</td><td>10/10 · 10/10 · 10/10</td></tr>
-        <tr><td>Medical Bayes</td><td>Casscells et al. (1978), <em>N</em> = 60 physicians</td><td><code>text_reasoning</code></td><td>18.3% right (45% answered 95%)</td><td>10/10 · 10/10 · 10/10</td></tr>
-        <tr><td>Faces in static (S5E5)</td><td>Liu et al. (2014), <em>Cortex</em>, <em>N</em> = 20</td><td><code>static_visual</code></td><td>34% illusory faces (66% rejection)</td><td><strong>0/4 · 0/4 · 1/4</strong></td></tr>
-        <tr><td>Mirror symmetry (S3E3)</td><td>Barlow &amp; Reeves (1979), Wagemans (1995)</td><td><code>static_visual</code></td><td>Effortless vertical detection ≤ 100 ms</td><td><strong>1/4 · 2/4 · 2/4</strong></td></tr>
-        <tr><td>Embedded figures (L4–5)</td><td>Witkin et al. (1971), GEFT norms</td><td><code>static_visual</code></td><td>61 to 89% (field-independent)</td><td><strong>2/4 · 2/4 · 1/4</strong></td></tr>
-        <tr><td>Mental mazes (L4–5)</td><td>Crowe et al. (2000), <em>J. Cogn. Neurosci.</em>, <em>N</em> = 13</td><td><code>static_visual</code></td><td><strong>&gt; 99%</strong> self-paced accuracy</td><td><strong>2/4 · 1/4 · 1/4</strong></td></tr>
+        <tr><td>Nine-dots (S2E10)</td><td>Lung &amp; Dominowski (1985), Öllinger et al. (2014)</td><td><code>text_reasoning</code></td><td>0 to 5% solve unaided</td><td>10/10, 10/10, 10/10</td></tr>
+        <tr><td>Hot-hand streaks (S4E6)</td><td>Gilovich, Vallone, &amp; Tversky (1985), <em>N</em> = 100</td><td><code>text_reasoning</code></td><td>91% believed streak (~9% right)</td><td>10/10, 10/10, 10/10</td></tr>
+        <tr><td>Trick questions (S2E9)</td><td>Frederick (2005), <em>N</em> = 3,428</td><td><code>text_reasoning</code></td><td>30 to 35% right on bat-and-ball</td><td>10/10, 10/10, 10/10</td></tr>
+        <tr><td>Wason card rule</td><td>Wason (1968), Stanovich &amp; West (1998)</td><td><code>text_reasoning</code></td><td>Under 10% pick right cards</td><td>10/10, 10/10, 9/10</td></tr>
+        <tr><td>Monty Hall</td><td>Granberg &amp; Brown (1995), <em>N</em> = 228</td><td><code>text_reasoning</code></td><td>~13% switch (79 to 87% stay)</td><td>10/10, 10/10, 10/10</td></tr>
+        <tr><td>Medical Bayes</td><td>Casscells et al. (1978), <em>N</em> = 60 physicians</td><td><code>text_reasoning</code></td><td>18.3% right (45% answered 95%)</td><td>10/10, 10/10, 10/10</td></tr>
+        <tr><td>Faces in static (S5E5)</td><td>Liu et al. (2014), <em>Cortex</em>, <em>N</em> = 20</td><td><code>static_visual</code></td><td>34% illusory faces (66% rejection)</td><td><strong>0/4, 0/4, 1/4</strong></td></tr>
+        <tr><td>Mirror symmetry (S3E3)</td><td>Barlow &amp; Reeves (1979), Wagemans (1995)</td><td><code>static_visual</code></td><td>Effortless vertical detection ≤ 100 ms</td><td><strong>1/4, 2/4, 2/4</strong></td></tr>
+        <tr><td>Embedded figures (L4–5)</td><td>Witkin et al. (1971), GEFT norms</td><td><code>static_visual</code></td><td>61 to 89% (field-independent)</td><td><strong>2/4, 2/4, 1/4</strong></td></tr>
+        <tr><td>Mental mazes (L4–5)</td><td>Crowe et al. (2000), <em>J. Cogn. Neurosci.</em>, <em>N</em> = 13</td><td><code>static_visual</code></td><td><strong>&gt; 99%</strong> self-paced accuracy</td><td><strong>2/4, 1/4, 1/4</strong></td></tr>
       </tbody>
     </table>
     </div>

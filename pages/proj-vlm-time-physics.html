@@ -1,0 +1,126 @@
+---
+layout: project
+title: "Time and physics in vision-language models: readout gaps, temporal gauges, and Platonic dynamics"
+permalink: /projects/vlm-time-physics/
+authors: "Saanvi S. Subramanian"
+affiliation: "California Institute of Technology"
+shorttitle: "Time & physics in VLMs"
+math: true
+summary: "Combining two zero-confound experimental suites across 8 open-weight models (V-JEPA 2, Qwen2-VL, LLaVA-OneVision, SmolVLM, DINOv2, SigLIP2, Qwen3, Llama-3.2), we separate perception, readout, and metric-time calibration in video models. Zero-shot VLMs score at chance (50%) on gravity and invert under stamped timestamps (rho = -0.737) even though linear probes inside Qwen2-VL already hit 95.8% and a 27.6K-parameter adapter unlocks text generation to 95.0%. After controlling for static appearance, cross-skin physical geometry emerges only in 3D encoders, peaks at intermediate depth (V-JEPA 2 L18) before collapsing at L24, and transfers zero-shot across unseen visual skins."
+venues:
+  - "Zero-confound temporal probe suite &amp; Platonic dynamics cross-modal benchmark"
+  - "Causal frozen-LLM connector verification &amp; leave-one-skin-out zero-shot transfer"
+links:
+  - label: "Video compression project"
+    url: "/projects/video-compression/"
+provenance_note: "All metrics are drawn directly from local Apple Silicon (MPS) runs across vlm-temporal-probe (exp1 through step5_lam_scorecard) and platonic-dynamics-poc (prh_dynamics_results and causal_crosslinks_results), using exact frame-multiset reverse twins and permutation-calibrated partial CKA."
+provenance:
+  - label: "Zero-confound temporal suite"
+    value: "Constant-speed horizontal oscillators (0.25 to 3.0 Hz), pixel-identical FPS sweeps (2, 4, 8, 16 FPS), exact time-reversed damped gravity bounces, two-ball color-speed binding, occluded continuity, and 3-class acceleration"
+  - label: "Platonic dynamics suites"
+    value: "168 ordered clips + 72 frame-shuffled controls across Suite A (48 Arrow-of-Time reverse twins), Suite B (72 cross-skin laws: bouncing ball, swinging pendulum, stationary pulsing disk), and Suite C (48 variable-FPS clips with exact corr(omega, fps) = 0.0000)"
+  - label: "Models &amp; causal connectors"
+    value: "Qwen2-VL-2B-Instruct, LLaVA-OneVision-0.5B, SmolVLM-256M, V-JEPA 2 ViT-L, DINOv2-Large, SigLIP-SO400M / SigLIP2-Base, Qwen3-1.7B, Llama-3.2-3B, frozen Qwen2.5-1.5B-Instruct MLP connectors, and a 32-dim inverse-dynamics LAM proxy"
+---
+
+<div class="stat-row">
+  <div class="stat"><div class="n">50% &rarr; 95.0%</div><div class="l">Qwen2-VL-2B gravity text accuracy unlocked by a 27.6K-param (0.0014%) readout adapter</div></div>
+  <div class="stat"><div class="n">0.336 &rarr; 0.952</div><div class="l">V-JEPA 2 variable-FPS metric Hz $R^2$: frame-relative $\omega$ alone vs. multiplicative $\hat{\omega} \times \mathrm{FPS}$</div></div>
+  <div class="stat"><div class="n">+0.641 vs +0.177</div><div class="l">Frozen-LLM connector $R^2$ at intermediate V-JEPA 2 L18 vs. final layer L24 (predicted by CKA, missed by Ridge)</div></div>
+  <div class="stat"><div class="n">&rho; = +0.962</div><div class="l">Zero-shot cross-skin speed transfer from horizontal balls to pendulums and stationary pulsing disks (L18)</div></div>
+</div>
+
+<figure class="pp-fig">
+  <img src="{{ '/assets/images/projects/vlm-time-physics/fig1_vlm_behavioral.png' | relative_url }}" alt="Zero-shot VLM behavioral failure on pixel-identical FPS sweeps and gravity bounce: flat slope under native video and inverted Spearman rho of -0.737 under visual timestamp overlays.">
+  <figcaption><strong>Figure 1. Zero-shot VLMs fail catastrophically, and visual timestamps actively invert speed estimates.</strong> Holding 16 frames pixel-identical while sweeping FPS from 2 to 16 leaves Qwen2-VL-2B and LLaVA-OV-0.5B outputting 1.0 Hz everywhere (slope = 0.0). Stamping elapsed timestamps onto frames yields Spearman $\rho = -0.737$ because slower clips display larger elapsed-second numbers.</figcaption>
+</figure>
+
+<!-- ===================== 01: Readout gap & temporal gauge ===================== -->
+<section class="pp-thread" id="t1" data-nav="Readout &amp; clock">
+  <p class="pj-kicker"><span class="rq-pill">01</span> Are video VLMs blind to time, or can their language heads simply not read out what they encode?</p>
+  <h3 class="pp-thread-title">Temporal dynamics exist inside frozen VLMs, but 3D encoders live in cycles-per-frame until given a clock</h3>
+
+  <p>Zero-shot Qwen2-VL-2B, LLaVA-OneVision-0.5B, and SmolVLM-256M all score exactly 50.0% (chance) on damped gravity bounce (even with chain-of-thought prompting), yet linear probes on Qwen2-VL's frozen last layer (`L28`) already hit <strong>95.8%</strong> gravity accuracy (`AUC = 0.993`, `100.0%` on visual tokens) and `R^2 = 0.675` (`0.794` at vision `L0`) on fixed-FPS frequency. Freezing all 2B weights and training only a rank-8 readout adapter (`27,648` parameters) lifts generated gravity text accuracy from 50.0% to <strong>95.0%</strong> and frequency decoding from `R^2 = -1.79` (`rho = 0.00`) to `R^2 = +0.433` (`rho = 0.779`).</p>
+
+  <p>Under variable FPS (`4` to `16`), however, every 3D encoder natively tracks <strong>frame-relative speed</strong> $\omega$ (cycles per frame) rather than wall-clock seconds: 1-token V-JEPA 2 hits `R^2 = 0.917` on $\omega$ yet drops to `0.336` on metric Hz (below an FPS-only no-vision baseline at `0.366`) until calibrated multiplicatively via $\hat{\omega} \times \mathrm{FPS}$ (<strong>`R^2 = 0.952`, `rho = 0.981`</strong>).</p>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/projects/vlm-time-physics/fig3_step2_calibration_and_step1_alignment.png' | relative_url }}" alt="Variable-FPS multiplicative clock calibration showing V-JEPA 2 jumping from R^2 0.336 to 0.952 alongside Qwen2-VL rank-8 readout adapter unlocking 95.0% gravity accuracy.">
+    <figcaption><strong>Figure 2. Separating the readout gap from the clock gap.</strong> A 0.0014% rank-8 readout adapter unlocks Qwen2-VL's internal temporal signal to 95.0% text accuracy, while variable-FPS evaluation shows 3D video encoders require explicit multiplicative $\hat{\omega} \times \mathrm{FPS}$ scaling to recover metric Hz.</figcaption>
+  </figure>
+</section>
+
+<!-- ===================== 02: Token compression Pareto & limits ===================== -->
+<section class="pp-thread" id="t2" data-nav="Compression limits">
+  <p class="pj-kicker"><span class="rq-pill">02</span> How far can 3D video tokens be compressed into a frozen LLM, and where does compression break?</p>
+  <h3 class="pp-thread-title">One V-JEPA 2 token beats 16 DINOv2 tokens by 45 pp on physics, but breaks on multi-object binding</h3>
+
+  <p>Plugging frozen encoders into a frozen `Qwen2.5-1.5B-Instruct` LLM via lightweight MLP connectors shows that <strong>1 V-JEPA 2 token</strong> reaches <strong>95.0%</strong> full-vocab gravity physics (`100.0%` at 8 tokens), compared to 40.0% to 50.0% across 1 to 16 `DINOv2` tokens. Yet two deliberate stress tests mark the exact boundary: on two-ball color-speed binding, 1 V-JEPA 2 token nails the scene average (`R^2 = 0.956`) while collapsing on individual balls (`red 0.574`, `blue 0.211`), and an inverse-dynamics Latent Action Model (`ID-LAM`, 32-dim actions) excels on discrete events (`95.8%` occluded continuity, `100.0%` acceleration as a 15-step sequence) while failing continuous frequency (`R^2 = -0.04`).</p>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/projects/vlm-time-physics/fig5_step3_pareto_and_step5_scorecard.png' | relative_url }}" alt="Frozen-LLM connector Pareto frontier showing 1 V-JEPA 2 token reaching 95% physics accuracy vs DINOv2 at 50%, alongside the inverse-dynamics LAM scorecard.">
+    <figcaption><strong>Figure 3. Frozen-LLM connector Pareto frontier and Latent Action Model scorecard.</strong> Single-object physics compresses cleanly to 1 to 8 V-JEPA 2 tokens inside a frozen LLM; multi-object attribute-motion binding and continuous regression on small datasets expose where aggressive pooling fails.</figcaption>
+  </figure>
+</section>
+
+<!-- ===================== 03: Platonic dynamics & appearance confound ===================== -->
+<section class="pp-thread" id="t3" data-nav="Platonic physics">
+  <p class="pj-kicker"><span class="rq-pill">03</span> Does the Platonic Representation Hypothesis hold for physical dynamics once static appearance is removed?</p>
+  <h3 class="pp-thread-title">Uncontrolled video alignment measures static skin; true physical geometry peaks at V-JEPA 2 L18 and collapses at L24</h3>
+
+  <p>Across 7 frozen models spanning 5 paradigms, shuffling frames leaves raw video mutual $k$-NN unchanged or higher (`V-JEPA 2 L12` vs. `SigLIP2`: `0.578` ordered vs. `0.735` shuffled) because raw alignment is dominated by visual skin (`CKA(skin) = 0.72` to `0.89`). After regressing out skin (`pCKA(phys | skin)`) across three disjoint visual skins (bouncing ball, swinging pendulum, stationary pulsing disk), 2D encoders and 2D-front-end `LLaVA-OV` sit at zero ($\Delta_{\mathrm{dyn}} \le +0.003$). Genuine cross-skin physics emerges in 3D encoders, peaks at <strong>`V-JEPA 2 L18`</strong> (`cross-skin rate rho = +0.58`, `Suite C CKA(omega) = +0.394`), and collapses at the final patch-prediction layer `L24` (`CKA(skin)`: `0.788 &rarr; 0.894`; `CKA(omega)`: `+0.394 &rarr; +0.061`).</p>
+
+  <p>On Arrow-of-Time reverse twins (Suite A), every mean-pooled model gets trapped by the reverse twin (`V-JEPA 2 L24 mean`: `31.3%` 1-NN). Preserving 8 temporal slices breaks time-reversal symmetry cleanly: `100.0%` 1-NN accuracy and <strong>83.3%</strong> cross-skin Arrow-of-Time transfer (`bouncing ball &harr; pendulum`, `pCKA = +0.201, p = 0.005`). Prompting 3D-native `Qwen2-VL` to attend to physics boosts skin-residualized alignment with `V-JEPA 2` <strong>3.2&times;</strong> (`+0.125 &rarr; +0.399`), whereas the same prompt fails on 2D-front-end `LLaVA-OV`.</p>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/projects/vlm-time-physics/fig2_skin_vs_physics_and_arrow.png' | relative_url }}" alt="Skin-residualized physics alignment and Arrow-of-Time reverse-twin accuracy across 7 models showing 2D encoders at zero, V-JEPA 2 peaking at L18, and 8-segment temporal slices unlocking 83.3% cross-skin Arrow-of-Time transfer.">
+    <figcaption><strong>Figure 4. Stripping static skin exposes intermediate-layer physics and the reverse-twin trap.</strong> 2D encoders carry zero cross-skin dynamics even when temporally ordered; V-JEPA 2 peaks at L18 before re-specializing toward appearance at L24, and preserved 8-segment temporal order is required to break time-reversal symmetry.</figcaption>
+  </figure>
+</section>
+
+<!-- ===================== 04: Causal verification & zero-shot skin transfer ===================== -->
+<section class="pp-thread" id="t4" data-nav="Causal transfer">
+  <p class="pj-kicker"><span class="rq-pill">04</span> Does geometric alignment actually predict downstream transfer better than linear probing?</p>
+  <h3 class="pp-thread-title">CKA(&omega;) predicts the exact L24 frozen-LLM cliff that Ridge probes miss, and L18 transfers zero-shot across unseen skins</h3>
+
+  <p>Regularized Ridge probes stay flat from `V-JEPA 2 L18` to `L24` (`R^2 = 0.860 &rarr; 0.864`), completely hiding late-layer appearance takeover. Inside an end-to-end frozen-LLM connector (`Qwen2.5-1.5B-Instruct`), decoding follows `CKA(omega)` directly, collapsing from <strong>`+0.641`</strong> at `L18` to `+0.177` at `L24` (8-seg) and from `+0.352` to `-0.427` (1-tok). Under leave-one-skin-out zero-shot evaluation, training strictly on horizontal balls transfers to swinging pendulums and zero-translation pulsing disks at <strong>`rho = +0.962`</strong> (linear `L18`), <strong>`rho = +0.84`</strong> (frozen-LLM `L12` on pulsing disks), and <strong>`AUC = 0.97` to `1.00`</strong> on Arrow of Time.</p>
+
+  <div class="nv-table-wrap">
+    <p class="nv-table-cap">Table 1: V-JEPA 2 depth sweep on Suite C: geometric CKA(&omega;) predicts frozen-LLM transfer while linear Ridge stays flat</p>
+    <table class="nv-table">
+      <thead><tr><th>V-JEPA 2 Layer</th><th>Geometry CKA(&omega;)</th><th>Linear Ridge $R^2$ (1-tok)</th><th>Frozen-LLM $R^2$ / &rho; (1-tok)</th><th>Frozen-LLM $R^2$ / &rho; (8-seg)</th></tr></thead>
+      <tbody>
+        <tr><td>L6</td><td>-0.018</td><td>-0.002</td><td>-0.096 / -0.376</td><td>-0.054 / -0.255</td></tr>
+        <tr><td>L12</td><td>+0.278</td><td>+0.828</td><td>-0.037 / +0.218</td><td>+0.217 / +0.618</td></tr>
+        <tr class="nv-ours"><td><strong>L18 (Peak)</strong></td><td><strong>+0.394</strong></td><td><strong>+0.860</strong></td><td><strong>+0.352 / +0.534</strong></td><td><strong>+0.641 / +0.885</strong></td></tr>
+        <tr><td>L24 (Final)</td><td>+0.061</td><td>+0.864 (flat)</td><td>-0.427 / -0.267</td><td>+0.177 / +0.558</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/projects/vlm-time-physics/fig4_causal_crosslinks.png' | relative_url }}" alt="Causal cross-link verification showing frozen-LLM connector performance tracking V-JEPA 2 L18 peak and collapsing at L24, plus leave-one-skin-out zero-shot transfer across balls, pendulums, and pulsing disks.">
+    <figcaption><strong>Figure 5. Causal verification inside a frozen LLM and zero-shot cross-skin transfer.</strong> Pulling V-JEPA 2 features from intermediate layers (L12 to L18) rather than L24 quadruples frozen-LLM dynamical decoding and preserves zero-shot cross-skin rate and arrow-of-time ranking.</figcaption>
+  </figure>
+</section>
+
+<p class="pp-section-num" id="takeaways">Key takeaways</p>
+<div class="takeaways">
+  <div class="takeaway"><div class="tk-h">Audit readout before adding more frames</div>A 27.6K-parameter readout adapter lifts Qwen2-VL from 50% to 95% on gravity without modifying its vision backbone.</div>
+  <div class="takeaway"><div class="tk-h">Give 3D video encoders a multiplicative clock</div>3D encoders track frame-relative speed $\omega$; stamping timestamps on pixels backfires ($\rho = -0.737$), whereas $\hat{\omega} \times \mathrm{FPS}$ reaches $R^2 = 0.952$.</div>
+  <div class="takeaway"><div class="tk-h">Tap intermediate layers of JEPA encoders</div>Final-layer patch prediction re-specializes toward static appearance; L12 to L18 carries the cleanest cross-skin physical invariants.</div>
+  <div class="takeaway"><div class="tk-h">Spend spatial tokens on multi-object binding</div>Single-object physics compresses 512&times; to 1 token, while multi-object color-speed binding requires retaining spatial structure.</div>
+</div>
+
+<p class="pp-section-num">Scope &amp; limitations</p>
+<div class="limitations">
+  <p>Both suites intentionally use synthetic physical systems so that static appearance, frame rate, and physical laws are strictly orthogonal; extending the intermediate-layer connector advantage and skin-dependent intercept calibration to cluttered real-world video with camera ego-motion remains open. On discrete 3-way waveform classification across unseen skins, frozen-LLM connectors remain modest (36% to 44% vs. 33% chance), showing that continuous rate and temporal arrow transfer more cleanly than discrete waveform classes.</p>
+</div>
+
+<p class="pp-section-num" id="cite">Cite</p>
+<div class="bibtex">@misc{subramanian2026vlmtimephysics,
+  author = {Saanvi S. Subramanian},
+  title  = {Time and Physics in Vision-Language Models: Readout Gaps, Temporal Gauges, and Platonic Dynamics},
+  year   = {2026},
+  url    = {https://saanviiyer.github.io/projects/vlm-time-physics/}
+}</div>

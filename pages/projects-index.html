@@ -20,7 +20,7 @@ permalink: /projects/
       </a>
       <div class="rx-card-body">
         <h3 class="rx-title"><a href="{{ '/projects/clinical-ml/' | relative_url }}">Clinical AI for brain lesions</a></h3>
-        <p class="rx-meta">Oral at AI4M3D, ECCV 2026 &middot; Oral at RCMLR, NeurIPS 2026</p>
+        <p class="rx-meta">Oral at AI4M3D, ECCV 2026; Oral at RCMLR, NeurIPS 2026</p>
         <p class="rx-desc">An anatomical localization prior recovers 14 of 25 epileptogenic lesions missed by an image-only 3D detector (oracle ceiling), alongside audits of sequential EEG routing, segmentation supervision, and evaluation failure modes.</p>
         <div class="rx-card-actions">
           <a class="rx-cta" href="{{ '/projects/clinical-ml/' | relative_url }}">Project page &rarr;</a>
@@ -38,7 +38,7 @@ permalink: /projects/
       </a>
       <div class="rx-card-body">
         <h3 class="rx-title"><a href="{{ '/projects/protein-design/' | relative_url }}">Auditing protein-design agents</a></h3>
-        <p class="rx-meta">Oral at IEEE CIBCB 2026 &middot; MoML 2026 &middot; NeurIPS 2026 workshops</p>
+        <p class="rx-meta">Oral at IEEE CIBCB 2026; MoML 2026; NeurIPS 2026 workshops</p>
         <p class="rx-desc">Six audits of the components inside a closed-loop protein-design agent: a scorer that compresses the action space 120&times;, a trust gate that certifies memorization, and zero-shot proxies that lose to counting mutations.</p>
         <div class="rx-card-actions">
           <a class="rx-cta" href="{{ '/projects/protein-design/' | relative_url }}">Project page &rarr;</a>
@@ -56,7 +56,7 @@ permalink: /projects/
       </a>
       <div class="rx-card-body">
         <h3 class="rx-title"><a href="{{ '/projects/representations/' | relative_url }}">What do learned representations actually do?</a></h3>
-        <p class="rx-meta">RoBoWoMo at IEEE IROS 2026 &middot; NeurIPS 2026 workshops (RWM, NeurReps, DevAI)</p>
+        <p class="rx-meta">RoBoWoMo at IEEE IROS 2026; NeurIPS 2026 workshops (RWM, NeurReps, DevAI)</p>
         <p class="rx-desc">Testing what internal variables in recurrent networks are actually used for: a steerable heading ring that emerges only under partial observability, decoding vs. dynamical use, temporal delay recovery, and continual-learning baselines.</p>
         <div class="rx-card-actions">
           <a class="rx-cta" href="{{ '/projects/representations/' | relative_url }}">Project page &rarr;</a>
@@ -75,8 +75,8 @@ permalink: /projects/
       </a>
       <div class="rx-card-body">
         <h3 class="rx-title"><a href="{{ '/projects/video-compression/' | relative_url }}">Interpretability-guided video compression</a></h3>
-        <p class="rx-meta">Technical report (Runs 1–15) &middot; Yue Lab, Caltech</p>
-        <p class="rx-desc">Steering a standard H.264 encoder with frozen V-JEPA 2 features: why dynamic frame timing ties uniform frames, why hard ROI cliffs collapse, and how continuous soft QP scales to 3.37&times; byte savings and preserves 1080p 96-well identification at 4 KB/frame.</p>
+        <p class="rx-meta">Technical report (Runs 1–17), Yue Lab, Caltech</p>
+        <p class="rx-desc">Steering a standard H.264 encoder with frozen V-JEPA 2, DINOv2-Large, and SigLIP2-Base features: continuous soft QP scales to 5.33&times;–5.40&times; byte savings across laboratory pipetting and 11 unseen TED speakers, preserving 1080p 96-well ID and unmodified MediaPipe lip geometry at extreme bitrates.</p>
         <div class="rx-card-actions">
           <a class="rx-cta" href="{{ '/projects/video-compression/' | relative_url }}">Project page &rarr;</a>
           <div class="rx-pills">
@@ -105,19 +105,80 @@ permalink: /projects/
     </article>
 
     <article class="rx-item rx-card">
-      <a class="rx-thumb" href="{{ '/projects/protein-interpretability/' | relative_url }}" aria-label="Interpreting protein language models">
-        <img src="{{ '/assets/images/protein-lm-interpretability/contact-by-depth.png' | relative_url }}" alt="Contact AUC across relative depth showing ESM-2 650M climbing to 0.909 against the 0.695 length-and-separation baseline, 8M model, untrained network, and shuffled sequence" loading="lazy">
+      <a class="rx-thumb" href="{{ '/projects/protein-interpretability/' | relative_url }}" aria-label="Interpreting functional representations in protein language models">
+        <img src="{{ '/assets/images/protein-lm-interpretability/fig_method_overview.png' | relative_url }}" alt="Overview of Residual Grassmannian Block-Sparse Featurizers (ResBSF) and Factorial ResBSF (Fac-ResBSF) for protein and genomic language models" loading="lazy">
         <span class="rx-badge">Protein Interp</span>
       </a>
       <div class="rx-card-body">
-        <h3 class="rx-title"><a href="{{ '/projects/protein-interpretability/' | relative_url }}">Interpreting protein language models</a></h3>
-        <p class="rx-meta">Fold-split SCOPe probing, functional steering, top-k SAEs &amp; null-model audits</p>
-        <p class="rx-desc">Linear probes decode contacts from ESM-2 at AUC 0.909 on unseen folds, yet ablating those directions moves the model's contact head by &le;0.014; attribution-selected SAE atoms steer at zero while mean-shift nulls invert 6 of 12 claims.</p>
+        <h3 class="rx-title"><a href="{{ '/projects/protein-interpretability/' | relative_url }}">Interpreting functional representations in protein language models</a></h3>
+        <p class="rx-meta">ResBSF &amp; Fac-ResBSF across 5 regimes, 109 benign assays, 2k Swiss-Prot proteins &amp; epistasis</p>
+        <p class="rx-desc">1D SAEs lose context-dependent function in 30/30 matched-FVU cells (isolated to 1D hard sparsity in 227/230 units). Orthogonal Grassmannian pursuit (ResBSF) and unlabeled factorial decoupling (Fac-ResBSF) close the blind spot in 230/230 units, beat UniRef50 InterPLM across 109 benign assays (incl. Stability-to-Functional transfer), and preserve non-additive epistasis across 1,976 doubles.</p>
         <div class="rx-card-actions">
           <a class="rx-cta" href="{{ '/projects/protein-interpretability/' | relative_url }}">Project page &rarr;</a>
           <div class="rx-pills">
-            <a href="{{ '/writing/interpretability/' | relative_url }}">Writing</a>
+            <a href="{{ '/assets/pdfs/interpreting-functional-representations-plms.pdf' | relative_url }}" target="_blank" rel="noopener">Paper (PDF)</a>
+            <a href="https://github.com/saanviiyer/protein-lm-interp" target="_blank" rel="noopener">Code</a>
           </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="rx-item rx-card">
+      <a class="rx-thumb" href="{{ '/projects/developmental-plasticity/' | relative_url }}" aria-label="Developmental plasticity and persona critical periods">
+        <img src="{{ '/assets/images/projects/developmental-plasticity/fig2_persona_critical_period.png' | relative_url }}" alt="Two-panel plot showing persona shaping lift stalling at PT 4.0T and collateral forgetting plus tamper collapse surging in SFT and RLVR" loading="lazy">
+        <span class="rx-badge">Pretraining &amp; Alignment</span>
+      </a>
+      <div class="rx-card-body">
+        <h3 class="rx-title"><a href="{{ '/projects/developmental-plasticity/' | relative_url }}">Developmental plasticity &amp; persona critical periods</a></h3>
+        <p class="rx-meta">8-stage OLMo-2-1B trajectory, 5-stage shaping &amp; tamper study (ICML working draft)</p>
+        <p class="rx-desc">Mid-layer rank collapses 3.5&times; across pretraining (107.1 &rarr; 30.9), creating an ossification valley at 4.0T (+0.072, p = 0.73), while SFT and RLVR buy loud surface swings (+0.411 / +0.539) at steep forgetting (+0.793) and symmetric tamper collapse (-0.823).</p>
+        <div class="rx-card-actions">
+          <a class="rx-cta" href="{{ '/projects/developmental-plasticity/' | relative_url }}">Project page &rarr;</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="rx-item rx-card">
+      <a class="rx-thumb" href="{{ '/projects/vlm-time-physics/' | relative_url }}" aria-label="Time and physics in vision-language models">
+        <img src="{{ '/assets/images/projects/vlm-time-physics/fig4_causal_crosslinks.png' | relative_url }}" alt="Frozen-LLM connector decoding tracking V-JEPA 2 L18 peak and collapsing at L24 alongside zero-shot cross-skin transfer across balls, pendulums, and pulsing disks" loading="lazy">
+        <span class="rx-badge">Multimodal &amp; Time</span>
+      </a>
+      <div class="rx-card-body">
+        <h3 class="rx-title"><a href="{{ '/projects/vlm-time-physics/' | relative_url }}">Time &amp; physics in vision-language models</a></h3>
+        <p class="rx-meta">8 open-weight models, zero-confound temporal probes &amp; Platonic dynamics</p>
+        <p class="rx-desc">Zero-shot VLMs fail gravity (50%) and invert under visual timestamps (&rho; = -0.737) despite 95.8% internal probe accuracy (unlocked to 95.0% by a 27.6K-param adapter). Cross-skin physical geometry peaks at V-JEPA 2 L18 before collapsing at L24 and transfers zero-shot across unseen skins (&rho; = +0.962).</p>
+        <div class="rx-card-actions">
+          <a class="rx-cta" href="{{ '/projects/vlm-time-physics/' | relative_url }}">Project page &rarr;</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="rx-item rx-card">
+      <a class="rx-thumb" href="{{ '/projects/platos-key-multistep/' | relative_url }}" aria-label="Plato's Key and multi-step reasoning hole recovery">
+        <img src="{{ '/assets/images/projects/platos-key-multistep/fig2_implicit_2hop_holes.png' | relative_url }}" alt="Implicit 2-hop hole recovery showing explicit cross-family bridge patching at 74 percent vs unverbalized latent bridge transfer below random rotation" loading="lazy">
+        <span class="rx-badge">Cross-Model Interp</span>
+      </a>
+      <div class="rx-card-body">
+        <h3 class="rx-title"><a href="{{ '/projects/platos-key-multistep/' | relative_url }}">Plato's Key &amp; multi-step reasoning hole recovery</a></h3>
+        <p class="rx-meta">Llama-3.2-3B, Qwen3-1.7B, Qwen2.5-1.5B; 8,800 facts + 773 2-hop &amp; 90 3-hop chains</p>
+        <p class="rx-desc">Orthogonal Procrustes maps transfer explicit intermediate entity states across model families to repair 74.0% of implicit 2-hop holes, 96.7% of redacted holes, and 73.6% of textual hallucinations, yet fail on unverbalized latent bridges (0.3% to 8.5%) because implicit states sit off the explicit entity manifold.</p>
+        <div class="rx-card-actions">
+          <a class="rx-cta" href="{{ '/projects/platos-key-multistep/' | relative_url }}">Project page &rarr;</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="rx-item rx-card">
+      <a class="rx-thumb" href="{{ '/projects/decompbench/' | relative_url }}" aria-label="DecompBench audio-visual choral decomposition benchmark">
+        <img src="{{ '/assets/images/projects/decompbench/fig_decompbench_overview.svg' | relative_url }}" alt="DecompBench blind pitch recovery across synth, real human SATB choir, and Ellington jazz choir alongside Soprano, Alto, Tenor, and Bass SI-SDRi breakdown" loading="lazy">
+        <span class="rx-badge">Audio Benchmarks</span>
+      </a>
+      <div class="rx-card-body">
+        <h3 class="rx-title"><a href="{{ '/projects/decompbench/' | relative_url }}">DecompBench: choral &amp; jazz track decomposition</a></h3>
+        <p class="rx-meta">17 SATB pieces (68 tracks), Tier-1C AST anti-leakage firewall PASS</p>
+        <p class="rx-desc">Blind-firewalled benchmark testing 4-part vocal decomposition across popular synth, real human choirs (Cantoria &amp; CSD), and original Ellington-style jazz arrangements. Harmonic masking hits 50.7% F0 RPA vs. 23.9% bandpass while real inner Alto (-8.35 dB) and tight jazz Soprano (-5.75 dB) expose wide headroom.</p>
+        <div class="rx-card-actions">
+          <a class="rx-cta" href="{{ '/projects/decompbench/' | relative_url }}">Project page &rarr;</a>
         </div>
       </div>
     </article>

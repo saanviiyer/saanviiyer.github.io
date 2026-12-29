@@ -6,11 +6,11 @@ redirect_from:
   - /projects/interp-compression/
   - /projects/adaptive-tokens/
 authors: "Saanvi S. Subramanian"
-affiliation: "California Institute of Technology &middot; Yue Lab"
+affiliation: "California Institute of Technology, Yue Lab"
 shorttitle: "Video compression"
 summary: "Can features read from frozen vision foundation models tell a standard H.264 encoder when to transmit frames and where to spend bits? Across 17 controlled studies spanning FineDiving, laboratory FPV pipetting, and 11 unseen TED speakers, dynamic frame timing ties sending all frames blurry, hard binary ROI cliffs collapse on probe misses, and continuous probability-calibrated soft QP scales to 3.1&times;–5.4&times; byte savings across V-JEPA 2, DINOv2-Large, and SigLIP2-Base while preserving end-to-end 1080p 96-well identification and unmodified MediaPipe lip geometry."
 venues:
-  - "Technical report (Phase 1 routing &amp; H.264 codec studies, Runs 1–17) &middot; December 2026"
+  - "Technical report (Phase 1 routing &amp; H.264 codec studies, Runs 1–17), December 2026"
 links:
   - label: "Technical report (PDF)"
     url: "/assets/pdfs/interp-guided-video-compression.pdf"
@@ -68,7 +68,7 @@ provenance:
 <section class="pp-thread" id="t1" data-nav="When">
   <p class="pj-kicker"><span class="rq-pill">01</span> Does dynamic frame timing beat uniform sampling inside a real H.264 byte cap?</p>
   <h3 class="pp-thread-title">Sending all 32 frames at lower quality ties model-picked timing</h3>
-  <p class="pp-thread-sub">Runs 1–3, 9A, and 12 &middot; FineDiving entry timing (N = 345 held-out dives across 77 disjoint recordings, exact 6 KB packets).</p>
+  <p class="pp-thread-sub">Runs 1–3, 9A, and 12: FineDiving entry timing (N = 345 held-out dives across 77 disjoint recordings, exact 6 KB packets).</p>
 
   <p>In token space, unsupervised V-JEPA 2 signals missed the 0.70 chunk-AUC bar on OpenTTGames (0.583–0.677), while supervised Layer-24 heads achieved high transition AUCs across OpenTTGames (0.871), FineDiving (0.967; 90.0% recall at 25% budget), FineGym (0.996), and FPV pipetting (0.844), yet higher recall did not improve coarse dive accuracy (38% vs. 40%).</p>
 
@@ -84,7 +84,7 @@ provenance:
 <section class="pp-thread" id="t2" data-nav="Where &amp; confounds">
   <p class="pj-kicker"><span class="rq-pill">02</span> Can frozen video features decide where to spend bits inside a frame?</p>
   <h3 class="pp-thread-title">Catching two spatial confounds and hitting the accuracy–aggressiveness wall</h3>
-  <p class="pp-thread-sub">Runs 4–8, 9B, and 11–11b &middot; Broadcast diving vs. moving-camera FPV pipetting (18 clips, 7 held-out plates, 137 marked moments).</p>
+  <p class="pp-thread-sub">Runs 4–8, 9B, and 11–11b: Broadcast diving vs. moving-camera FPV pipetting (18 clips, 7 held-out plates, 137 marked moments).</p>
 
   <p>Per-macroblock QP maps work mechanically (&minus;6 QP on 8 of 64 blocks cuts block MSE 2.3&times;, 90 &rarr; 39), but auditing learned maps against simple priors exposed two spatial confounds:</p>
 
@@ -110,7 +110,7 @@ provenance:
 <section class="pp-thread" id="t3" data-nav="Soft QP &amp; scaling">
   <p class="pj-kicker"><span class="rq-pill">03</span> What breaks the 2&times; byte-saving barrier for a learned probe?</p>
   <h3 class="pp-thread-title">Soft uncertainty-aware QP + native 16&times;16 tokens scale to 3.37&times; at 768&times;432 color</h3>
-  <p class="pp-thread-sub">Run 14 &middot; Full-color I420 encoder (<code>mbq264_yuv</code>), native 256 px (16&times;16) V-JEPA 2 tokens, 128p &rarr; 512&times;288 &rarr; 768&times;432 color.</p>
+  <p class="pp-thread-sub">Run 14: Full-color I420 encoder (<code>mbq264_yuv</code>), native 256 px (16&times;16) V-JEPA 2 tokens, 128p &rarr; 512&times;288 &rarr; 768&times;432 color.</p>
 
   <p>Run 14 fixed both bottlenecks behind Run 11's collapse. Upgrading V-JEPA 2 from 128 px (8&times;8) to native 256 px (16&times;16) lifted held-out peak tip hit rate from 51.1% to <strong>71.5%</strong> original and <strong>29.2% &rarr; 64.2%</strong> mirrored. Replacing hard top-<em>k</em> cliffs with continuous probability-calibrated offsets <em>q</em> = <em>A</em>(1 &minus; 2<em>u</em><sup>0.75</sup>) kept uncertain border blocks neutral instead of slamming them with +12 QP.</p>
 
@@ -159,7 +159,7 @@ provenance:
 <section class="pp-thread" id="t4" data-nav="1080p 96-well ID">
   <p class="pj-kicker"><span class="rq-pill">04</span> Does interpretability-guided compression preserve a real downstream vision pipeline?</p>
   <h3 class="pp-thread-title">At 4–6 KB/frame (1080p), V-JEPA 2 soft QP prevents 96-well collapse and matches clean video</h3>
-  <p class="pp-thread-sub">Run 15 &middot; 36 bench clips across 6 held-out plates, 1920&times;1080 color H.264 &rarr; unmodified 96-well pipetting reader (clip-by-clip).</p>
+  <p class="pp-thread-sub">Run 15: 36 bench clips across 6 held-out plates, 1920&times;1080 color H.264 &rarr; unmodified 96-well pipetting reader (clip-by-clip).</p>
 
   <p>To test an unmodified downstream vision pipeline, we encoded 3-frame 1080p color bursts across 36 bench clips (6 held-out plates) at 12–100 KB (4–33 KB/frame) and ran the unmodified 96-well reader (<code>fpvgrid.fit2</code> + wide/narrow CNN ensembles) clip-by-clip. The plate occupies <strong>10.1%</strong> of pixels (clean ceiling: 75.0% grid-fit, 69.4% exact, 72.2% within-1). A strict leave-one-plate-out V-JEPA 2 16&times;16 probe (<strong>0.9559 AUROC</strong>, 0.533 IoU) drives a [&minus;12, +14] soft QP map: at 12 KB it lifts exact 96-well accuracy by <strong>+36.1 pts [+16.7, +55.6]</strong> over plain x264 (52.8% vs. 16.7%; within-1 +47.2 pts), matches clean accuracy by 18 KB (<strong>5.56&times;</strong> equivalent bytes), beats motion by +16.7 pts at 27 KB, and converges with plain x264 above 42 KB.</p>
 
@@ -199,7 +199,7 @@ provenance:
 <section class="pp-thread" id="t5" data-nav="Backbones &amp; TED">
   <p class="pj-kicker"><span class="rq-pill">05</span> Does soft-QP semantic compression depend on V-JEPA 2, or on a single lab domain?</p>
   <h3 class="pp-thread-title">DINOv2-Large hits 5.33&times;–5.40&times;, SigLIP2 runs in 70 ms, and gains transfer across 11 unseen TED speakers</h3>
-  <p class="pp-thread-sub">Runs 16 &amp; 17 &middot; Cross-backbone ablation (V-JEPA 2 vs. DINOv2-Large vs. SigLIP2-Base) on FPV pipetting and a second independent talking-head domain (22 clips, 11 distinct TED speakers, strict LOSO + unmodified MediaPipe FaceLandmarker).</p>
+  <p class="pp-thread-sub">Runs 16 &amp; 17: Cross-backbone ablation (V-JEPA 2 vs. DINOv2-Large vs. SigLIP2-Base) on FPV pipetting and a second independent talking-head domain (22 clips, 11 distinct TED speakers, strict LOSO + unmodified MediaPipe FaceLandmarker).</p>
 
   <p><strong>Backbone ablation (Run 16):</strong> Comparing identical leave-one-plate-out logistic probes across three frozen encoders on 768&times;432 FPV pipetting shows that dense self-distilled patch correspondence beats video pretraining for spatial ROI coding. <strong>DINOv2-Large</strong> (16&times;16, ~296 ms/clip on MPS) lifts held-out tip localization from 71.5% to <strong>89.8%</strong> original (<strong>92.0%</strong> mirrored) and reaches <strong>5.33&times; [4.84, 5.95]</strong> original / <strong>5.25&times; [4.68, 6.02]</strong> mirrored (BD-rate 3.99&times; / 3.98&times;), while <strong>SigLIP2-Base</strong> (14&times;14, <strong>70 ms/clip</strong>) matches V-JEPA 2 (3.10&times; / 3.44&times;) at ~8&times; lower compute. Soft QP beats hard &plusmn;12 cliffs by 2&times;–3&times; on every backbone.</p>
 
@@ -249,7 +249,7 @@ provenance:
 <section class="pp-thread" id="t6" data-nav="Token baselines">
   <p class="pj-kicker"><span class="rq-pill">06</span> Without a codec, how should a fixed token budget split across space and time?</p>
   <h3 class="pp-thread-title">Full-rate spatial mean pooling beats frame subsampling, patch pruning, and frame diffs</h3>
-  <p class="pp-thread-sub">Runs 10, 10b, and 13 &middot; FineDiving matched-token benchmark (N = 345 held-out dives, 77 recordings, interpolating 0.5-crossing ridge readout).</p>
+  <p class="pp-thread-sub">Runs 10, 10b, and 13: FineDiving matched-token benchmark (N = 345 held-out dives, 77 recordings, interpolating 0.5-crossing ridge readout).</p>
 
   <p>Without a codec, keeping all 32 frames and pooling spatially beat uniform frame subsampling (by 11–78 ms), top-<em>p</em> foreground patch pruning (by 13–110 ms), and non-learned block frame diffs (by 21–59+ ms) at every matched budget from 16 to 512 tokens. Compressing 1024 tokens to 64 (2&times;2 pooling over all 32 frames) cost only <strong>2.8 ms</strong> (69.3 &rarr; 72.1 ms).</p>
 

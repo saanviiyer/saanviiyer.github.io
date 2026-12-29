@@ -127,7 +127,7 @@ provenance:
 <section class="pp-thread" id="t3" data-nav="DELAYBENCH">
   <p class="pj-kicker"><span class="rq-pill">03</span> Does peak lagged encoding recover when a computation happened?</p>
   <h3 class="pp-thread-title">Near-oracle prediction (r = 0.970) yields near-chance delay recovery (54.2%)</h3>
-  <p class="pp-thread-sub">DELAYBENCH: a synthetic language benchmark with known generating features and planted token delays &middot; NeurReps 2026.</p>
+  <p class="pp-thread-sub">DELAYBENCH: a synthetic language benchmark with known generating features and planted token delays (NeurReps 2026).</p>
 
   <p>Lagged neural encoding studies often treat the highest-predicting lag as the time a computation occurred, an inference impossible to verify in human data where ground-truth delays are unknown. DELAYBENCH generates 480 eight-token sentences per run with four synthetic response channels at known delays (0, 1, 2, 2 tokens; &sigma; = 0.15) and evaluates ridge readouts (&lambda; = 10, candidate lags 0–3, 12 seeds) on a 48-unit GRU.</p>
 
@@ -153,7 +153,7 @@ provenance:
 <section class="pp-thread" id="t4" data-nav="Continual learning">
   <p class="pj-kicker"><span class="rq-pill">04</span> Do biologically local learning rules genuinely reduce catastrophic forgetting?</p>
   <h3 class="pp-thread-title">At matched learning accuracy, locality adds &le;0.21 pts while replay adds 10.6</h3>
-  <p class="pp-thread-sub">NeurReps &amp; DevAI at NeurIPS 2026 &middot; Full write-up in <a href="{{ '/writing/apical-dust/' | relative_url }}">apical dust</a>.</p>
+  <p class="pp-thread-sub">NeurReps &amp; DevAI at NeurIPS 2026. Full write-up in <a href="{{ '/writing/apical-dust/' | relative_url }}">apical dust</a>.</p>
 
   <p>Local learning rules often appear to forget less than backpropagation simply because they learn each new task less accurately and therefore have less to overwrite. Calibrating backpropagation across a ladder of weakened settings on class-incremental Split-CIFAR-10 shows backward transfer is nearly deterministic in learning accuracy (R&sup2; = 0.995; instrument resolution 1.09 points). Compared at equal learning accuracy, feedback alignment and direct feedback alignment match backpropagation, predictive coding adds +0.21 points (95% CI [+0.11, +0.31], ~1/5 of instrument error), and an explicit replay buffer adds +10.6 points (~50&times; larger).</p>
 

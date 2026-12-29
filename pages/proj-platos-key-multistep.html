@@ -1,0 +1,113 @@
+---
+layout: project
+title: "Plato's Key and multi-step reasoning hole recovery across frozen LLM families"
+permalink: /projects/platos-key-multistep/
+authors: "Saanvi S. Subramanian"
+affiliation: "California Institute of Technology"
+shorttitle: "Plato's Key &amp; multi-hop holes"
+math: true
+summary: "Replicating Plato's Key across Llama-3.2-3B, Qwen3-1.7B, and Qwen2.5-1.5B-Instruct on 8,800 factual prompts and extending it to 773 2-hop and 90 3-hop chains reveals a sharp geometric boundary. An orthogonal Procrustes map transfers explicit intermediate entity states across model families to repair 71.5% to 74.0% of implicit 2-hop failures, 94.3% to 96.7% of subject-blind redacted holes, and 57.0% to 73.6% of mid-chain textual hallucinations, yet transferring unverbalized latent 2-hop bridges fails across every pair (0.3% to 8.5%) because implicit multi-hop activations never materialize on the explicit entity manifold (cosine 0.089 to 0.183 vs. 0.480 to 0.554)."
+venues:
+  - "Cross-family replication of Plato's Key (8,800 facts, 6 directed pairs, 5 negative controls)"
+  - "Extension to multi-step reasoning hole recovery (Experiments E1, E2a-c, and E3)"
+links:
+  - label: "Mechanistic work-showing"
+    url: "/projects/teachable-students/"
+provenance_note: "All results come directly from local Apple Silicon (MPS bfloat16) causal patching runs in platos-key-multistep (results/replication_results.json and results/multihop_hole_recovery.json), with all multi-hop Procrustes maps refit strictly disjoint from test chain entities."
+provenance:
+  - label: "Frozen model suite"
+    value: "Llama-3.2-3B (67.6% 1-hop), Qwen2.5-1.5B-Instruct (34.3%), and Qwen3-1.7B (29.3%); all 6 ordered cross-family donor &rarr; recipient pairs"
+  - label: "Single-hop replication"
+    value: "8,800 factual prompts (6,149 train / 1,326 dev / 1,325 test), orthogonal Procrustes + scalar rescaling, validation layer search vs. CKA, 4-fold unseen relations, PCA rank sweeps, 3-model chaining, GPA shared space, dark memories, and 5 negative controls"
+  - label: "Multi-hop extension"
+    value: "773 balanced 2-hop chains (1,334 total) and 90 3-hop chains (e1 &rarr; r1 &rarr; e2 &rarr; r2 &rarr; e3); E1 implicit 2-hop holes, E2a redacted anaphoric holes, E2b mid-chain hallucination overwrite, E2c 3-hop cascading holes, and E3 bridge emergence geometry"
+---
+
+<div class="stat-row">
+  <div class="stat"><div class="n">37.6% vs 3.5%</div><div class="l">Causal layer search vs. max-CKA layer choice on Qwen3 &rarr; Llama-3.2 (CKA = 0.858 picks wrong layers)</div></div>
+  <div class="stat"><div class="n">74.0% / 96.7%</div><div class="l">Cross-family explicit bridge repair on Llama-3.2 implicit 2-hop holes and subject-blind redacted holes</div></div>
+  <div class="stat"><div class="n">57.0% to 73.6%</div><div class="l">Mid-chain hallucination overwrite across all 6 pairs (overriding wrong text in prompt)</div></div>
+  <div class="stat"><div class="n">0.3% to 8.5%</div><div class="l">Unverbalized latent 2-hop bridge transfer across every pair (cosine 0.09 to 0.18 vs. 0.48 to 0.55)</div></div>
+</div>
+
+<figure class="pp-fig">
+  <img src="{{ '/assets/images/projects/platos-key-multistep/fig1_replication_overview.png' | relative_url }}" alt="Single-hop Plato's Key replication across 6 directed pairs comparing validation layer selection, CKA layer selection, unseen relation generalization, PCA rank compression, and 5 negative controls.">
+  <figcaption><strong>Figure 1. Single-hop Plato's Key replication across 3 cross-family LLMs (8,800 facts).</strong> Orthogonal Procrustes translation reaches 25.2% to 40.9% held-out accuracy (51.9% to 73.8% of within-model ceiling) across all 6 pairs with negative controls at 0.0% to 1.9%, while picking layers by observational CKA collapses transfer (3.5% vs. 37.6% on Qwen3 &rarr; Llama-3.2).</figcaption>
+</figure>
+
+<!-- ===================== 01: Single-hop replication & CKA trap ===================== -->
+<section class="pp-thread" id="t1" data-nav="Replication">
+  <p class="pj-kicker"><span class="rq-pill">01</span> Does linear cross-family entity translation replicate, and does CKA find the right layers?</p>
+  <h3 class="pp-thread-title">Procrustes maps compose, generalize to unseen relations, and expose why observational CKA picks the wrong layers</h3>
+
+  <p>Across all 6 directed pairs of `Llama-3.2-3B`, `Qwen3-1.7B`, and `Qwen2.5-1.5B-Instruct`, a single orthogonal rotation and scalar rescaling transfers entity states causally at 51.9% to 73.8% of the within-model patching ceiling. Holding out entire relation families (4-fold CV) retains 80.0% to 87.4% of full transfer, PCA rank 256 captures 97.9% of full transfer, 3-model chaining (`A &rarr; B &rarr; C`) retains 94.1% to 97.3%, and a shared Generalized Procrustes Analysis (GPA) hub retains 89.8% to 103.3%. In contrast, choosing layers by peak observational CKA (`0.858` at late layers `L20 &rarr; L16`) loses 90% of causal transfer (`3.5%` vs. `37.6%` at validation-selected `L8 &rarr; L8`).</p>
+
+  <div class="nv-table-wrap">
+    <p class="nv-table-cap">Table 1: Single-hop cross-family replication across all 6 directed pairs (test accuracy)</p>
+    <table class="nv-table">
+      <thead><tr><th>Donor &rarr; Recipient</th><th>Layers</th><th>Within Ceiling</th><th>Plato's Key (Retention)</th><th>CKA-Picked Layers</th><th>Unseen-Rel 4-Fold</th><th>Max 5 Controls</th></tr></thead>
+      <tbody>
+        <tr><td>Qwen3-1.7B &rarr; Llama-3.2-3B</td><td>(8, 8)</td><td>63.4%</td><td><strong>37.6%</strong> (59.3%)</td><td>3.5%</td><td>30.1%</td><td>1.9%</td></tr>
+        <tr><td>Qwen2.5-1.5B &rarr; Llama-3.2-3B</td><td>(14, 8)</td><td>57.3%</td><td><strong>40.9%</strong> (71.4%)</td><td>10.9%</td><td>35.0%</td><td>1.4%</td></tr>
+        <tr><td>Llama-3.2-3B &rarr; Qwen3-1.7B</td><td>(16, 12)</td><td>44.6%</td><td><strong>32.2%</strong> (72.1%)</td><td>26.2%</td><td>28.1%</td><td>1.1%</td></tr>
+        <tr><td>Qwen2.5-1.5B &rarr; Qwen3-1.7B</td><td>(8, 10)</td><td>50.9%</td><td><strong>37.5%</strong> (73.8%)</td><td>5.8%</td><td>30.7%</td><td>0.7%</td></tr>
+        <tr><td>Llama-3.2-3B &rarr; Qwen2.5-1.5B</td><td>(10, 12)</td><td>48.6%</td><td><strong>25.2%</strong> (51.9%)</td><td>6.4%</td><td>22.1%</td><td>1.4%</td></tr>
+        <tr><td>Qwen3-1.7B &rarr; Qwen2.5-1.5B</td><td>(10, 8)</td><td>63.4%</td><td><strong>34.6%</strong> (54.6%)</td><td>11.9%</td><td>27.8%</td><td>1.0%</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===================== 02: Explicit bridge repair ===================== -->
+<section class="pp-thread" id="t2" data-nav="Explicit repair">
+  <p class="pj-kicker"><span class="rq-pill">02</span> Can cross-family linear translation repair real multi-step reasoning holes and overwrite hallucinations?</p>
+  <h3 class="pp-thread-title">Explicit bridge patching repairs all four multi-step failure modes, even from a weaker donor to a stronger recipient</h3>
+
+  <p>Classifying 773 balanced 2-hop chains (`e1 &rarr; r1 &rarr; e2 &rarr; r2 &rarr; e3`) shows that almost every model knows Hop 2 (`83.6%` to `94.6%`), while composition holes (`H_comp`, where both hops work in isolation yet fail together) and step-1 holes dominate failures. Patching a donor's explicit activation for bridge entity `e2` across families rescues <strong>74.0%</strong> of `Llama-3.2-3B`'s implicit 2-hop failures using much weaker `Qwen3-1.7B` (`29.3%` single-hop), recovers <strong>94.3% to 96.7%</strong> of subject-blind redacted anaphoric holes, overwrites explicit mid-chain textual hallucinations (`57.0%` to `73.6%` across all 6 pairs vs. `4.9%` to `12.0%` unpatched), and repairs <strong>93.9% to 100.0%</strong> of 3-hop Step-2 cascading holes.</p>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/projects/platos-key-multistep/fig3_explicit_trace_recovery.png' | relative_url }}" alt="Explicit bridge recovery across redacted anaphoric holes (up to 96.7%), mid-chain hallucination overwrites (57% to 73.6%), and 3-hop cascading holes (up to 100%) compared against unpatched baselines and random rotations.">
+    <figcaption><strong>Figure 2. Multi-step recovery across redacted holes, hallucination overwrites, and 3-hop chains (Experiment E2).</strong> Explicit entity translation overrides wrong bridge entities written directly in the prompt and propagates cleanly through remaining reasoning hops.</figcaption>
+  </figure>
+</section>
+
+<!-- ===================== 03: Latent 2-hop failure & geometry ===================== -->
+<section class="pp-thread" id="t3" data-nav="Latent boundary">
+  <p class="pj-kicker"><span class="rq-pill">03</span> Does the same translation work on unverbalized latent 2-hop bridge states?</p>
+  <h3 class="pp-thread-title">Unverbalized latent bridge transfer fails everywhere because implicit states never land on the explicit entity manifold</h3>
+
+  <p>Extracting the donor's unverbalized internal state from an implicit 2-hop prompt (where `e2` is never written in text) and translating it across families collapses recovery to <strong>6.8% to 8.5%</strong> into `Llama-3.2-3B` (below the 10.2% to 11.5% random-rotation control) and <strong>0.3% to 2.8%</strong> into Qwen recipients, even when refitting the Procrustes map directly on 2-hop states. Restricting strictly to chains the donor solved natively (`donor_2hop_solved_holes`) still stays near random rotation (`35.7%` vs. `28.6%` random, vs. `85.7%` explicit).</p>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/projects/platos-key-multistep/fig2_implicit_2hop_holes.png' | relative_url }}" alt="Implicit 2-hop hole recovery comparing explicit bridge patching (74.0%) against unverbalized latent 2-hop transfer (6.8% to 7.2%) and random rotation controls (11.5%).">
+    <figcaption><strong>Figure 3. Explicit vs. unverbalized latent 2-hop bridge patching (Experiment E1).</strong> Explicit bridge patching repairs 71.5% to 74.0% of Llama-3.2 holes, while unverbalized latent 2-hop transfer fails to beat random orthogonal rotations across every directed pair.</figcaption>
+  </figure>
+
+  <p>Experiment E3 explains the split geometrically: mapped explicit `e2` activations align across families at cosine <strong>0.480 to 0.554</strong>, whereas unverbalized 2-hop bridge activations never exceed <strong>0.089 to 0.183</strong> across layers L4 to L20 (and even within a single model, Llama-3.2's own implicit 2-hop state peaks at just 0.114 cosine to its standalone `e2` vector).</p>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/projects/platos-key-multistep/fig4_geometry_and_subspace.png' | relative_url }}" alt="Bridge emergence geometry showing a 3x to 6x cosine chasm between mapped explicit entity representations (0.48 to 0.55) and unverbalized implicit 2-hop activations (0.09 to 0.18).">
+    <figcaption><strong>Figure 4. Bridge emergence geometry (Experiment E3).</strong> Unverbalized multi-hop reasoning computes a blended task-specific intermediate state rather than materializing a clean copy of the explicit entity vector in the shared Platonic entity subspace.</figcaption>
+  </figure>
+</section>
+
+<p class="pp-section-num" id="takeaways">Key takeaways</p>
+<div class="takeaways">
+  <div class="takeaway"><div class="tk-h">Shared linear geometry is explicit-entity grounded</div>Cross-family Procrustes maps reliably repair explicitly grounded entity slots and override textual hallucinations (57% to 97%).</div>
+  <div class="takeaway"><div class="tk-h">Implicit multi-hop thoughts sit off the entity manifold</div>Unverbalized 2-hop bridge states fail cross-family transfer (0.3% to 8.5%) because their mapped cosine never exceeds 0.183.</div>
+  <div class="takeaway"><div class="tk-h">Weaker donors can surgically repair stronger models</div>Qwen3-1.7B (29.3% 1-hop) rescues 74.0% of Llama-3.2-3B's (67.6% 1-hop) implicit 2-hop holes whenever it holds an explicit bridge activation.</div>
+  <div class="takeaway"><div class="tk-h">Replace CKA with causal validation layer search</div>Peak observational CKA (0.858) pointed to late output layers that lost 90% of causal patching accuracy.</div>
+</div>
+
+<p class="pp-section-num">Scope &amp; limitations</p>
+<div class="limitations">
+  <p>Experiments cover 1.5B to 3B open-weight models on structured factual knowledge graphs (`e1 &rarr; r1 &rarr; e2 &rarr; r2 &rarr; e3`). Whether latent bridge cosine rises into the transferable regime at 70B+ scale, and whether non-entity intermediate states (such as numerical or algorithmic registers) share an analogous cross-family linear geometry, remain open questions.</p>
+</div>
+
+<p class="pp-section-num" id="cite">Cite</p>
+<div class="bibtex">@misc{subramanian2026platoskeymultistep,
+  author = {Saanvi S. Subramanian},
+  title  = {Cross-Model Linear Translation Repairs Explicit Reasoning Holes and Fails on Unverbalized Multi-Hop Bridges},
+  year   = {2026},
+  url    = {https://saanviiyer.github.io/projects/platos-key-multistep/}
+}</div>

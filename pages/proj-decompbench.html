@@ -1,0 +1,98 @@
+---
+layout: project
+title: "DecompBench: blind-firewalled benchmark for choral and jazz multi-track decomposition"
+permalink: /projects/decompbench/
+authors: "Saanvi S. Subramanian"
+affiliation: "California Institute of Technology"
+shorttitle: "DecompBench"
+math: true
+summary: "DecompBench evaluates whether audio and audio-visual systems can decompose tightly blended 4-part (SATB) vocal harmonies back into their constituent Soprano, Alto, Tenor, and Bass tracks under an AST-audited zero-leakage firewall. Across 17 pieces (68 synced vocal tracks spanning popular classical synth, real human choirs from Cantoria and CSD, and original Duke Ellington-style jazz choir arrangements), harmonic spectral masking reaches 50.7% F0 raw pitch accuracy vs. 23.9% for bandpass filtering and 9.9% for the mixture floor, while close-position jazz tensions crush Soprano recovery (-5.75 dB SI-SDR) and real inner Alto tracks remain near -8.35 dB, leaving wide headroom to the 100% oracle ceiling."
+venues:
+  - "17-piece / 68-track SATB staged benchmark with Tier-1C anti-leakage firewall"
+  - "Real human choirs (Cantoria &amp; CSD) + original Ellington-style jazz choir stress suite"
+links:
+  - label: "dice vocal studio"
+    url: "https://saanviiyer.github.io/dice/#/studio"
+provenance_note: "All metrics come directly from the verified independent blind scoring report (decompbench/report_staged.md, leakage receipt leakage_check.json PASS across all 3 Tier-1C firewall checks)."
+provenance:
+  - label: "Staged SATB corpus (17 pieces / 68 tracks)"
+    value: "24 kHz mono PCM-16 synced stems: Stage 1A Popular Synth (4 pieces: Sugar Plum Fairy, Canon in D, Ode to Joy, Greensleeves), Stage 1B Real Human Choir (9 pieces: 6 Cantoria + 3 Choral Singing Dataset), Stage 2 Jazz Choir (4 original Ellington-style arrangements with close-position clusters and swing)"
+  - label: "Tier-1C anti-leakage firewall"
+    value: "Check 1: blind directory hygiene (26 files, 0 symlinks, 0 stem leaks); Check 2: Python AST &amp; regex scan of 429-line blind_solvers.py (0 violations); Check 3: 17/17 SHA-256 mix matches, max(|sum(stems) - mix|) = 0.000092, 204/204 output WAV shape checks"
+  - label: "Evaluation metrics"
+    value: "Scale-invariant SDR (SI-SDR, dB), SI-SDRi (dB), cross-correlation sync lag (ms), cross-part isolation (dB), F0 Raw Pitch Accuracy @50c (RPA), F0 Chroma @50c, and mixture sum consistency (dB)"
+---
+
+<div class="stat-row">
+  <div class="stat"><div class="n">3/3 PASS</div><div class="l">Tier-1C anti-leakage firewall: directory hygiene, AST solver audit, and SHA-256 + sum residual (9.2e-5)</div></div>
+  <div class="stat"><div class="n">50.7% vs 23.9%</div><div class="l">Overall F0 RPA @50c: harmonic spectral masking vs. bandpass register (mixture floor 9.9%, oracle 100%)</div></div>
+  <div class="stat"><div class="n">-5.75 vs +0.39 dB</div><div class="l">Stage 2 Ellington jazz SI-SDR: close-packed Soprano collapses while walking Bass separates cleanly (+6.99 dB SI-SDRi)</div></div>
+  <div class="stat"><div class="n">-8.35 dB / 23.5%</div><div class="l">Real human inner Alto recovery (Stage 1B), marking the hardest blind choral separation frontier</div></div>
+</div>
+
+<figure class="pp-fig">
+  <img src="{{ '/assets/images/projects/decompbench/fig_decompbench_overview.svg' | relative_url }}" alt="Two-panel DecompBench benchmark chart: Panel A compares F0 Raw Pitch Accuracy across Stage 1A Synth, Stage 1B Real Human SATB, and Stage 2 Ellington Jazz; Panel B breaks down Harmonic Spectral Mask SI-SDRi across Soprano, Alto, Tenor, and Bass.">
+  <figcaption><strong>Figure 1. DecompBench blind pitch recovery and SATB voice-part breakdown across 17 pieces (68 vocal tracks).</strong> Left (A): harmonic spectral masking doubles F0 pitch accuracy over bandpass filtering across every stage while remaining far below the 100% oracle ceiling. Right (B): close-position Ellington jazz voicings degrade upper-voice Soprano separation (-2.59 dB SI-SDRi) while exposing a clean walking Bass line (+6.99 dB SI-SDRi).</figcaption>
+</figure>
+
+<!-- ===================== 01: Anti-leakage firewall ===================== -->
+<section class="pp-thread" id="t1" data-nav="Firewall">
+  <p class="pj-kicker"><span class="rq-pill">01</span> How do we prevent source-separation benchmarks from silently leaking ground-truth stems?</p>
+  <h3 class="pp-thread-title">A three-part Tier-1C firewall verifies blind evaluation by directory hygiene, AST analysis, and acoustic hashing</h3>
+
+  <p>Multi-track benchmarks often fail silently when evaluation scripts touch ground-truth directories, rely on leaky metadata keys, or skip sample-exact mixture consistency. DecompBench enforces an automated 3-check audit before scoring (`leakage_check.json`): (1) `blind_eval/` contains strictly 1 clean manifest, 17 `mix.wav` files, and 8 `choir_video.mp4` clips with zero symlinks or stem references; (2) a static Python AST and regex audit parses all 429 lines of `blind_solvers.py` to guarantee zero forbidden paths or truth identifiers; and (3) every blind mixture matches its ground-truth SHA-256 hash (`17/17`) with global acoustic sum residual `max(|sum(stems) - mix|) = 0.000092`.</p>
+</section>
+
+<!-- ===================== 02: Stage 1 vs Stage 2 results ===================== -->
+<section class="pp-thread" id="t2" data-nav="Staged results">
+  <p class="pj-kicker"><span class="rq-pill">02</span> How do classical DSP baselines hold up across synth, real human choir, and close-position jazz harmony?</p>
+  <h3 class="pp-thread-title">Harmonic masking doubles pitch accuracy and preserves sum consistency, yet real inner voices and jazz clusters remain unsolved</h3>
+
+  <p>Across all 17 pieces, `harmonic_spectral_mask` reaches `-4.23 dB` SI-SDR (`+0.44 dB` SI-SDRi), `+1.86 dB` cross-part isolation, `50.7%` F0 RPA @50c, `0.5 ms` sync lag, and `79.35 dB` sum consistency (vs. `5.53 dB` for overlapping Butterworth bandpass filters). Comparing *Dance of the Sugar Plum Fairy* (`59.0%` F0 RPA, `-2.15 dB` SI-SDR) against the 4 original Ellington-style jazz choir pieces (`49.4%` F0 RPA, `-3.70 dB` SI-SDR) isolates a `-9.6 pp` pitch drop driven by close-position upper-voice clusters, while real human choir recordings (Cantoria and CSD) expose severe inner-voice bleed on **Alto** (`-8.35 dB` SI-SDR, `23.5%` F0 RPA).</p>
+
+  <div class="nv-table-wrap">
+    <p class="nv-table-cap">Table 1: Overall blind benchmark scores across all 17 SATB pieces (68 synced vocal tracks)</p>
+    <table class="nv-table">
+      <thead><tr><th>System</th><th>SI-SDR (dB)</th><th>SI-SDRi (dB)</th><th>Sync Lag (ms)</th><th>Isolation (dB)</th><th>F0 RPA @50c</th><th>F0 Chroma</th><th>Sum Cons. (dB)</th></tr></thead>
+      <tbody>
+        <tr><td>mixture_floor</td><td>-4.67</td><td>+0.00</td><td>0.9</td><td>-4.88</td><td>9.9%</td><td>25.1%</td><td>73.52</td></tr>
+        <tr><td>bandpass_register</td><td>-7.64</td><td>-2.97</td><td>10.4</td><td>+0.51</td><td>23.9%</td><td>40.1%</td><td>5.53</td></tr>
+        <tr class="nv-ours"><td><strong>harmonic_spectral_mask</strong></td><td><strong>-4.23</strong></td><td><strong>+0.44</strong></td><td><strong>0.5</strong></td><td><strong>+1.86</strong></td><td><strong>50.7%</strong></td><td><strong>55.1%</strong></td><td><strong>79.35</strong></td></tr>
+        <tr><td>oracle (ceiling)</td><td>111.63</td><td>+116.29</td><td>0.0</td><td>+36.22</td><td>100.0%</td><td>100.0%</td><td>77.63</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="nv-table-wrap">
+    <p class="nv-table-cap">Table 2: Voice-part SI-SDR / F0 RPA breakdown for harmonic_spectral_mask across corpus stages</p>
+    <table class="nv-table">
+      <thead><tr><th>Stage</th><th>Soprano</th><th>Alto</th><th>Tenor</th><th>Bass</th></tr></thead>
+      <tbody>
+        <tr><td>Stage 1A: Popular Synth (4 pieces)</td><td>-4.01 dB / 46.8%</td><td>-5.58 dB / 48.3%</td><td>-2.97 dB / 55.0%</td><td>-1.84 dB / 78.1%</td></tr>
+        <tr><td>Stage 1B: Real Human SATB (9 pieces)</td><td>+0.65 dB / 59.9%</td><td><strong>-8.35 dB / 23.5%</strong></td><td>-5.66 dB / 43.8%</td><td>-5.63 dB / 66.8%</td></tr>
+        <tr><td>Stage 2: Ellington Jazz Choir (4 pieces)</td><td><strong>-5.75 dB / 33.1%</strong></td><td>-5.11 dB / 43.6%</td><td>-4.35 dB / 47.1%</td><td><strong>+0.39 dB / 73.8%</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<p class="pp-section-num" id="takeaways">Key takeaways</p>
+<div class="takeaways">
+  <div class="takeaway"><div class="tk-h">Homogeneous timbre defeats register filters</div>Unlike pop stem separation (drums/bass/vocals), four blended human voices overlap heavily in frequency, causing naive bandpass filters to lose -5.39 dB SI-SDRi on real choirs.</div>
+  <div class="takeaway"><div class="tk-h">Jazz tensions flip outer-voice difficulty</div>Tight Ellington upper voicings drop Soprano recovery by -4.96 dB SI-SDR from Stage 1 to Stage 2, while independent walking Bass lines jump to +6.99 dB SI-SDRi.</div>
+  <div class="takeaway"><div class="tk-h">Inner human voices are the key frontier</div>Real human Alto tracks sit at -8.35 dB SI-SDR and 23.5% F0 RPA, creating a clean testbed for audio-visual choir separators that use lip and breath cues.</div>
+  <div class="takeaway"><div class="tk-h">Audit leakage automatically on every run</div>Enforcing directory hygiene, AST checks, and acoustic sum residuals turns blind evaluation into a verifiable receipt.</div>
+</div>
+
+<p class="pp-section-num">Scope &amp; limitations</p>
+<div class="limitations">
+  <p>The current public scoring report establishes deterministic classical baselines (mixture floor, register bandpass, harmonic spectral masking) and the oracle ceiling across 17 pieces (68 tracks) with 8 paired choir videos; benchmarking learned neural audio-visual vocal separators and frontier multimodal audio models under the identical blind firewall is the direct next step.</p>
+</div>
+
+<p class="pp-section-num" id="cite">Cite</p>
+<div class="bibtex">@misc{subramanian2026decompbench,
+  author = {Saanvi S. Subramanian},
+  title  = {DecompBench: A Blind-Firewalled Staged Benchmark for Choral and Jazz Multi-Track Vocal Decomposition},
+  year   = {2026},
+  url    = {https://saanviiyer.github.io/projects/decompbench/}
+}</div>

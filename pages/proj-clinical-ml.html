@@ -7,7 +7,7 @@ redirect_from:
   - /pages/projects/radiology/
   - /pages/projects/surgical-video-models/
 authors: "Saanvi S. Subramanian"
-affiliation: "California Institute of Technology &middot; Lab for Early-Age Neuroimaging (Stanford) &middot; Stanford Department of Radiology &middot; Caltech Computer Vision Lab"
+affiliation: "California Institute of Technology; Lab for Early-Age Neuroimaging (Stanford); Stanford Department of Radiology; Caltech Computer Vision Lab"
 shorttitle: "Clinical AI for brain lesions"
 summary: "A clinical model can post a strong benchmark score and still fail at the bedside decision it is meant to support. Across five studies on epilepsy imaging, EEG triage, and segmentation supervision, we evaluate clinical models against the decisions clinicians actually make and state every assumption beside its headline number."
 venues:
@@ -52,7 +52,7 @@ provenance:
 <section class="pp-thread" id="t1" data-nav="Detection">
   <p class="pj-kicker"><span class="rq-pill">01</span> Can an anatomical prior recover subtle epileptic lesions missed on MRI?</p>
   <h3 class="pp-thread-title">Lobe-level multi-peak search recovers 56% of missed FCD lesions, as an oracle ceiling</h3>
-  <p class="pp-thread-sub"><a href="https://assets-eu.researchsquare.com/files/rs-10781100/v1_covered_c4e41a01-c529-4c4c-9f29-4a2239e4a388.pdf?c=1788849251" target="_blank" rel="noopener noreferrer">Recovering Failures in Brain Lesion Detection: Multimodal EEG-MRI Approach for Epilepsy</a> &middot; Oral at AI4M3D, ECCV 2026<br>
+  <p class="pp-thread-sub"><a href="https://assets-eu.researchsquare.com/files/rs-10781100/v1_covered_c4e41a01-c529-4c4c-9f29-4a2239e4a388.pdf?c=1788849251" target="_blank" rel="noopener noreferrer">Recovering Failures in Brain Lesion Detection: Multimodal EEG-MRI Approach for Epilepsy</a>, Oral at AI4M3D, ECCV 2026<br>
   <strong>Subramanian</strong>, Esmeraldo, Ikedo, Gatidis, Chambers, Holland, Kumar, Vasanawala, Soares.</p>
 
   <p>Focal cortical dysplasia (FCD) lesions are often small and low-contrast. A single global threshold on a 3D nnU-Net either misses faint lesions or floods the output with false positives. Without retraining the detector, we condition its threshold on SynthSeg anatomical parcels, lowering the threshold inside the suspected lobe, raising it to 0.90 outside, and searching for multiple candidate peaks rather than a single global maximum.</p>
@@ -112,7 +112,7 @@ provenance:
 <section class="pp-thread" id="t5" data-nav="Seven failures">
   <p class="pj-kicker"><span class="rq-pill">05</span> How can an exact metric still support the wrong clinical conclusion?</p>
   <h3 class="pp-thread-title">Seven self-reported evaluation failures in EEG localization</h3>
-  <p class="pp-thread-sub">Right Number, Wrong Conclusion: Seven Failures in Clinical ML Evaluation &middot; Oral at RCMLR, NeurIPS 2026.</p>
+  <p class="pp-thread-sub">Right Number, Wrong Conclusion: Seven Failures in Clinical ML Evaluation. Oral at RCMLR, NeurIPS 2026.</p>
 
   <p>Each entry below comes from a real correction in our own EEG-localization work where the arithmetic was exact, but a simple control overturned the claim it supported. Six required only a quick check; the seventh (break-even accuracy) required an 8-seed sweep.</p>
 

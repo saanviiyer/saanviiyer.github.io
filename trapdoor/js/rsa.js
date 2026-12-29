@@ -129,7 +129,7 @@
   </section>
 
   <section class="block" id="rsa-attacks">
-    <header><span class="eyebrow">Part 5 · advanced</span><h3>Attacks corner</h3></header>
+    <header><span class="eyebrow">Part 5: advanced</span><h3>Attacks corner</h3></header>
     <div class="prose"><p>RSA is only as strong as the way it is used. Each panel below breaks a badly built RSA setup in your browser, using only public information. The fixes are the reasons real RSA looks the way it does.</p></div>
 
     <div class="bench" id="atk-factor">

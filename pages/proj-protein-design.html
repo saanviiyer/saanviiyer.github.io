@@ -12,7 +12,7 @@ redirect_from:
   - /pages/projects/crosstalk/
   - /pages/projects/shibboleth/
 authors: "Saanvi S. Subramanian"
-affiliation: "California Institute of Technology &middot; with AITHYRA (co-authored threads with Gabriela Lobinska; verifier and benchmark threads sole-author)"
+affiliation: "California Institute of Technology, with AITHYRA (co-authored threads with Gabriela Lobinska; verifier and benchmark threads sole-author)"
 shorttitle: "Protein-design agents"
 summary: "A closed-loop protein-design agent proposes edits, scores embeddings, delegates to a verified scorer, and trusts benchmark correlations. Each component passes static validation, then breaks once an optimizer selects on it. Across six computational audits, we measure where those numbers stop holding."
 venues:
@@ -60,7 +60,7 @@ provenance:
 <section class="pp-thread" id="t1" data-nav="PRISM">
   <p class="pj-kicker"><span class="rq-pill">01</span> Does a DNA mutational signature leave a mechanism-specific trace in protein embeddings?</p>
   <h3 class="pp-thread-title">Length and amino-acid composition account for almost all apparent embedding steering</h3>
-  <p class="pp-thread-sub">PRISM: Towards RL Environments for De Novo Protein Design &middot; Oral at IEEE CIBCB 2026 &middot; <strong>Subramanian</strong>, Lobinska (with AITHYRA).</p>
+  <p class="pp-thread-sub">PRISM: Towards RL Environments for De Novo Protein Design. Oral at IEEE CIBCB 2026. <strong>Subramanian</strong>, Lobinska (with AITHYRA).</p>
 
   <p>Across all 78 COSMIC signatures in ESM-2 8M, SBS17a initially appears to steer coding sequences toward Pfam family PF17041 (SasG_E) across two independent clans. Once stop codons are read through instead of truncating translation, six signatures select PF17041 as their modal target and hub-corrected enrichment drops from 60.7&times; to 18.7&times;.</p>
 
@@ -81,7 +81,7 @@ provenance:
 <section class="pp-thread" id="t2" data-nav="Identifiability">
   <p class="pj-kicker"><span class="rq-pill">02</span> Can the scorer tell biologically distinct design actions apart?</p>
   <h3 class="pp-thread-title">The scorer compresses the 78-action space 120&times;</h3>
-  <p class="pp-thread-sub">Action Identifiability in Protein-Design Agents &middot; MoML 2026 &amp; NeurIPS AgenticLS 2026 &middot; <strong>Subramanian</strong>, Lobinska.</p>
+  <p class="pp-thread-sub">Action Identifiability in Protein-Design Agents. MoML 2026 &amp; NeurIPS AgenticLS 2026. <strong>Subramanian</strong>, Lobinska.</p>
 
   <p>Across all 3,003 pairs of COSMIC signatures, median pairwise distance collapses from 0.815 in 96-channel spectrum space to 0.0068 in ESM-2 outcome space (120&times; compression). Exactly 1,780 pairs (59.3%) lie &gt;0.5 apart as processes yet fall within 0.011 after scoring; for instance, ageing (SBS1) and UV exposure (SBS7a) are 0.952 apart as spectra and 0.0055 apart as outcomes. Context separates destinations by 0.0081 &plusmn; 0.0016 (above the 0.0014 seed floor), which is 3.6–7.3&times; smaller than broad substitution composition.</p>
 
@@ -132,7 +132,7 @@ provenance:
 <section class="pp-thread" id="t4" data-nav="Verifier">
   <p class="pj-kicker"><span class="rq-pill">04</span> Can a trust gate safely certify an external scorer?</p>
   <h3 class="pp-thread-title">In-sample gates certify memorization; detection fails without a strong fallback</h3>
-  <p class="pp-thread-sub">Red-Teaming Agent Verification Where Ground Truth Exists &middot; NeurIPS Verify-Agents 2026 &middot; 41 DMS scans + 5 multi-round campaigns.</p>
+  <p class="pp-thread-sub">Red-Teaming Agent Verification Where Ground Truth Exists. NeurIPS Verify-Agents 2026 (41 DMS scans + 5 multi-round campaigns).</p>
 
   <p>A trust gate that vets a supplied scorer on already-measured outcomes certifies a scorer that memorizes past assays and outputs noise on the unmeasured pool, scoring AUROC 0.991 (100% pass rate) against 0.663 (77.2%) for a truthful zero-shot scorer (+1.082 yield), costing ~1.05 good candidates per batch. Even 25% leakage passes 77% of trials. Forward validation (scoring only on measurements acquired after submission) closes memorization, keeping the truthful scorer at 0.687 (79.5%) while pushing leaked scorers to chance (0.495, 34.8%).</p>
 
@@ -153,7 +153,7 @@ provenance:
 <section class="pp-thread" id="t5" data-nav="Benchmarks">
   <p class="pj-kicker"><span class="rq-pill">05</span> Does bulk benchmark correlation predict top-tail campaign selection?</p>
   <h3 class="pp-thread-title">Variance explained drops from 50% at top-10% to 16% at top-1%</h3>
-  <p class="pp-thread-sub">NeurIPS Trust-AI-Eval 2026 &amp; GEM-Bio 2026 &middot; 70 units across ProteinGym (41), SSMuLA (16), Rubisco (3), and PETML (10).</p>
+  <p class="pp-thread-sub">NeurIPS Trust-AI-Eval 2026 &amp; GEM-Bio 2026: 70 units across ProteinGym (41), SSMuLA (16), Rubisco (3), and PETML (10).</p>
 
   <p>Protein benchmarks report full-assay Spearman correlation, whereas campaigns test only the top ~1% of ranked candidates. Across 60 units, reported correlation explains 50% of selection-value variance at top-10% (&rho; = +0.707) but only 16% at top-1% (&rho; = +0.404), where three of 41 ProteinGym assays yield worse-than-random selections despite positive correlations (worst: &minus;0.300 utility at &rho; = +0.105).</p>
 
@@ -174,7 +174,7 @@ provenance:
 <section class="pp-thread" id="t6" data-nav="Proxies">
   <p class="pj-kicker"><span class="rq-pill">06</span> Do zero-shot protein LM proxies beat simple baselines on measured assays?</p>
   <h3 class="pp-thread-title">On PET-hydrolase activity, ESM-2 650M loses to counting mutations</h3>
-  <p class="pp-thread-sub">protein-lm-audits (Gauntlet, Crosstalk, Shibboleth) &middot; Gauntlet poster at AI for Science, NeurIPS 2026.</p>
+  <p class="pp-thread-sub">protein-lm-audits (Gauntlet, Crosstalk, Shibboleth). Gauntlet poster at AI for Science, NeurIPS 2026.</p>
 
   <p>Across 504 measured PET-hydrolase variants from 25 studies, within-study zero-shot ESM-2 650M scores correlate with catalytic activity at Spearman 0.01, below hydropathy and far below a plain mutation count at 0.25. Two companion audits show analogous breakdowns: binding specificity degrades rather than improves with scale (<em>Crosstalk</em>), and biosecurity screening proxies degrade sharply at realistic low false-positive operating points (<em>Shibboleth</em>).</p>
 
