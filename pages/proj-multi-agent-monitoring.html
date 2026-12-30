@@ -1,0 +1,183 @@
+---
+layout: project
+title: "Monitoring & preventing collective collapse in multi-agent systems"
+permalink: /projects/multi-agent-monitoring/
+redirect_from:
+  - /projects/multi-agents/
+  - /projects/mean-field-flow-matching/
+authors: "Saanvi Skanda Subramanian"
+affiliation: "California Institute of Technology"
+shorttitle: "Multi-agent monitoring"
+math: true
+summary: "Large populations of interacting agents can undergo sudden collective failures, such as verification collapse and tightly coupled Perrow cascades, that are invisible when inspecting any single agent in isolation. Across two linked testbeds (a bistable N-agent Verification &amp; Trust Pool and a 256-agent 4-service coupled network), we evaluate when flow matching (CFM) beats parametric Gaussian dynamics for forecasting collective tipping, show that decoupled probe agents detect mean-field breakdown under hub topologies, benchmark 15-round online early-warning monitors across in-distribution and out-of-distribution coupling shifts, and demonstrate that monitor-triggered circuit breakers cut OOD systemic cascades from 80.1% down to 27.3%."
+venues:
+  - "Multi-agent safety, mean-field approximations, flow matching &amp; automated circuit breakers"
+  - "N-agent Verification &amp; Trust Pool (N = 20 to 100) + 256-agent 4-service Perrow cascade network + playable Elfwatch monitor simulator"
+links:
+  - label: "Play interactive simulator (Elfwatch)"
+    url: "/elfwatch/"
+provenance_note: "All metrics are generated directly from verified simulation and benchmark JSON logs (comparison_summary.json, branching_summary.json, self_consistency_summary.json, benchmark_summary.json, and circuit_breaker_summary.json). All agents are bounded-rationality stochastic policies rather than language-model agents."
+provenance:
+  - label: "Trust Pool simulator"
+    value: "Bistable N-agent discrete-time pool (50 rounds, critical verification threshold v* = 0.30, 15% round-level shock probability); well-mixed splits (R = 20, 50, 120 train / 40 val / 60 test at N = 50), 100 fixed-initialization tipping runs (b0 = 0.56), scaling splits (N = 20, 100), and a 3-hub exchangeability-violation split"
+  - label: "Dynamics &amp; probes"
+    value: "Linear VAR(1), Heteroscedastic Full-Covariance Gaussian MLP, MDN (K = 3), Optimal-Transport Conditional Flow Matching (16-step midpoint ODE), aligned 4D Deep Sets encoder (74.4% next-step action accuracy), and K = 200 decoupled probe agents"
+  - label: "Perrow cascade network"
+    value: "256 agents across 4 coupled services (512 runs/point across coupling tightness &gamma; &isin; {0, 0.25, 0.50, 0.75} for linear chains vs. cyclic webs); systemic collapse defined as &ge;3 of 4 services below threshold simultaneously"
+  - label: "Early-warning &amp; circuit breakers"
+    value: "5 online 15-round monitors (StaticThreshold, GlobalMeanField4D, DirectHazard_16D, GaussianMLP_16D, CFM_16D) calibrated on validation runs and evaluated across cyclic &gamma; = 0.50 (ID), cyclic &gamma; = 0.75 (OOD coupling), and linear &gamma; = 0.50 (OOD topology), driving one-shot 8-round decoupling circuit breakers"
+---
+
+<div class="stat-row">
+  <div class="stat"><div class="n">0.982 / 0.964</div><div class="l">16D Flow Matching 15-round cascade AUROC: cyclic web ID (&gamma;=0.50) and OOD unseen linear topology</div></div>
+  <div class="stat"><div class="n">80.1% &rarr; 27.3%</div><div class="l">OOD tight-coupling (&gamma;=0.75) cascade rate: no intervention vs. CFM circuit breaker (beats static threshold 43.0%)</div></div>
+  <div class="stat"><div class="n">0.150 &rarr; 0.082</div><div class="l">Decoupled probe-agent self-consistency residual shrinking N=20 &rarr; 100 (jumps to 0.179 under 3-hub violation)</div></div>
+  <div class="stat"><div class="n">0.041 vs 0.074</div><div class="l">Scarce-data (R=20) round-50 tipping-split W<sub>1</sub>: Conditional Flow Matching vs. Gaussian MLP (converging at R=120)</div></div>
+</div>
+
+<!-- ===================== 01: Mean-Field Flow Matching ===================== -->
+<section class="pp-thread" id="t1" data-nav="Tipping forecasts">
+  <p class="pj-kicker"><span class="rq-pill">01</span> When is a generative flow model actually needed to forecast collective tipping?</p>
+  <h3 class="pp-thread-title">Nonlinear dynamics are strictly required, while Flow Matching beats Gaussian MLPs mainly at tight data budgets</h3>
+  <p class="pp-thread-sub">Bistable N-agent Verification &amp; Trust Pool (4D macro-state $m_t = (\bar{b}_t, v_t, e_t, q_t)$, R &isin; {20, 50, 120} trajectories, 40-state &times; 400-draw branching test).</p>
+
+  <p>Tracking every individual agent does not scale with population size. Instead, we summarize the population with a 4D macro-state (mean trust $\bar{b}_t$, verification rate $v_t$, endorsement rate $e_t$, realized pool quality $q_t$) and test four stochastic transition models: <code>LinearVAR(1)</code>, a full-covariance <code>GaussianMLP</code>, a 3-component <code>MDN</code>, and Optimal-Transport <strong>Conditional Flow Matching (CFM)</strong>.</p>
+
+  <p>Linear VAR(1) fails across every training budget (collapse Brier score 0.352 to 0.375 vs. 0.042 to 0.053 for nonlinear models). At the tightest budget ($R = 20$ trajectories), CFM avoids Gaussian MLP's covariance miscalibration on the bimodal tipping split ($W_1 = 0.0410$ vs. $0.0744$) and leads on $N=100$ zero-shot scaling ($0.0296$ vs. $0.0336$). By $R = 120$, however, CFM and the full-covariance Gaussian MLP converge closely: paired bootstrap 95% intervals cross zero on both round-50 Wasserstein distance ($+0.0232$, CI $[-0.0304, +0.0451]$) and collapse Brier score ($+0.00075$, CI $[-0.0050, +0.0089]$).</p>
+
+  <div class="nv-table-wrap">
+    <p class="nv-table-cap">Table 1: Multi-step macro-state rollout error across training-trajectory budgets (lower is better)</p>
+    <table class="nv-table">
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th>Train Trajs (R)</th>
+          <th>20-Round Verif. CRPS</th>
+          <th>4D Macro W<sub>1</sub> (H=20)</th>
+          <th>Collapse Brier</th>
+          <th>Tipping Split W<sub>1</sub> (v<sub>50</sub>)</th>
+          <th>N=100 Verif. CRPS</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Linear VAR(1)</td><td>20</td><td>0.1002</td><td>0.1190</td><td>0.3518</td><td>0.1149</td><td>0.0763</td></tr>
+        <tr><td>Gaussian MLP</td><td>20</td><td>0.0400</td><td>0.0306</td><td>0.0436</td><td>0.0744</td><td>0.0336</td></tr>
+        <tr><td>MDN (K=3)</td><td>20</td><td>0.0392</td><td>0.0223</td><td>0.0464</td><td>0.0361</td><td>0.0348</td></tr>
+        <tr class="nv-ours"><td><strong>Flow Matching (CFM)</strong></td><td><strong>20</strong></td><td><strong>0.0374</strong></td><td><strong>0.0221</strong></td><td><strong>0.0428</strong></td><td><strong>0.0410</strong></td><td><strong>0.0296</strong></td></tr>
+        <tr><td>Linear VAR(1)</td><td>120</td><td>0.1013</td><td>0.1200</td><td>0.3750</td><td>0.1125</td><td>0.0749</td></tr>
+        <tr><td>Gaussian MLP</td><td>120</td><td>0.0371</td><td>0.0288</td><td>0.0421</td><td>0.0217</td><td>0.0285</td></tr>
+        <tr><td>MDN (K=3)</td><td>120</td><td>0.0367</td><td>0.0203</td><td>0.0458</td><td>0.0297</td><td>0.0332</td></tr>
+        <tr><td>Flow Matching (CFM)</td><td>120</td><td>0.0380</td><td>0.0240</td><td>0.0457</td><td>0.0448</td><td>0.0303</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>Why can a unimodal one-step Gaussian reproduce a strongly bimodal 50-round split? Advancing 40 exact tipping-point micro-states one round 400 times reveals that one-step verification transitions are unimodal and nearly Gaussian while pool quality carries a left-skewed shock tail. Under the true shock-resampled kernel, CFM-minus-Gaussian 95% intervals cross zero on quality $W_1$ and 4D energy distance, showing that multi-round nonlinear drift across the separatrix (not one-step multimodality) drives the split.</p>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/projects/multi-agent-monitoring/bimodal_tipping_rollouts.png' | relative_url }}" alt="Left: stochastic tipping trajectories from fixed initial trust b0=0.56 splitting into surviving vs collapsed regimes. Right: round-50 verification distributions showing all three nonlinear models reproducing both modes while Linear VAR(1) fails.">
+    <figcaption><strong>Figure 1. Stochastic tipping and bimodal final-state forecasts (R = 120).</strong> Starting directly on the separatrix ($b_0 = 0.56$) splits populations evenly between collapse (51%) and high-trust survival (49%). All three nonlinear models capture both modes, while Linear VAR(1) places probability mass in the unstable middle.</figcaption>
+  </figure>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/projects/multi-agent-monitoring/one_round_branching.png' | relative_url }}" alt="One-round conditional transitions from a tipping-point micro-state showing unimodal near-Gaussian verification transitions and a left-skewed shock tail in pool quality.">
+    <figcaption><strong>Figure 2. One-round conditional branching near the tipping boundary.</strong> Across 40 saved tipping-point micro-states (400 fresh draws each), next-round verification rate is unimodal and near-Gaussian while pool quality exhibits a left-skewed shock tail where symmetric Gaussians spill mass onto the upper clip boundary.</figcaption>
+  </figure>
+</section>
+
+<!-- ===================== 02: Probe-Agent Self-Consistency ===================== -->
+<section class="pp-thread" id="t2" data-nav="Mean-field diagnostics">
+  <p class="pj-kicker"><span class="rq-pill">02</span> How can a monitor tell when its mean-field summary has broken down?</p>
+  <h3 class="pp-thread-title">Decoupled probe agents flag exchangeability violations and rank CFM rollouts most self-consistent</h3>
+  <p class="pp-thread-sub">K = 200 non-interacting probe agents tested across N &isin; {20, 50, 100}, a 3-hub network violation, and aligned 4D Deep Sets encoders.</p>
+
+  <p>A mean-field summary is valid only if individual agents interacting with that summary reproduce it. Feeding real or simulated macro-state trajectories $\hat{m}_{0:50}$ to $K = 200$ non-interacting probe agents yields a time-averaged self-consistency L2 residual $\|\tilde{m}_t - \hat{m}_t\|_2$ that behaves exactly as theory predicts:</p>
+
+  <ul>
+    <li><strong>Finite-N convergence:</strong> Residuals shrink monotonically in well-mixed populations from <strong>0.150</strong> ($N=20$) to <strong>0.097</strong> ($N=50$) and <strong>0.082</strong> ($N=100$).</li>
+    <li><strong>Topology violation detection:</strong> Introducing 3 hub agents supplying 65% of peer perceptions at $N=50$ nearly doubles the L2 residual to <strong>0.179</strong> and multiplies belief MAE nearly 7&times; (0.0553 vs. 0.0081), flagging mean-field breakdown immediately.</li>
+    <li><strong>Model joint consistency:</strong> Among generative rollouts, <strong>CFM (0.110 &plusmn; 0.004)</strong> stays closest to the real $N=50$ floor, ahead of Gaussian MLP (0.119), MDN (0.124), and Linear VAR(1) (0.176).</li>
+    <li><strong>Learned summaries (Deep Sets):</strong> Training a permutation-invariant 4D Deep Sets encoder directly on 9D per-agent logs (aligned to its next-round readout) trails known sufficient statistics on continuous CRPS (0.0446 vs. 0.0367) while nearly matching terminal collapse Brier score (0.0500 vs. 0.0462, CI $[-0.00001, +0.00857]$).</li>
+  </ul>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/projects/multi-agent-monitoring/self_consistency_diagnostics.png' | relative_url }}" alt="Horizontal bar chart of decoupled probe-agent self-consistency L2 residuals showing monotonic decrease from N=20 to N=100, a sharp jump to 0.179 on the 3-hub violation, and CFM achieving the lowest model residual at 0.110.">
+    <figcaption><strong>Figure 3. Decoupled probe-agent self-consistency diagnostics (K = 200 probes, 40 trajectories per condition).</strong> Lower residuals indicate stronger fixed-point agreement between micro-agent behavior and macro-state trajectories.</figcaption>
+  </figure>
+</section>
+
+<!-- ===================== 03: Perrow Cascades & Online Early Warning ===================== -->
+<section class="pp-thread" id="t3" data-nav="Early-warning monitors">
+  <p class="pj-kicker"><span class="rq-pill">03</span> Can online monitors forecast tightly coupled cascades before they hit, even out-of-distribution?</p>
+  <h3 class="pp-thread-title">Tight cyclic coupling drives cascades to 79.3%; learned 16D monitors give 10.6 to 14.4 rounds of advance warning</h3>
+  <p class="pp-thread-sub">256-agent, 4-service coupled network (512 runs/point) comparing 5 online 15-round cascade monitors across ID, OOD tighter coupling, and OOD topology.</p>
+
+  <p>Extending from a single pool to a <strong>256-agent network of 4 coupled services</strong> (where collapse in one service drags down neighboring services' perceived quality with coupling tightness $\gamma$), we observe a classic Perrow Normal Accident phase transition: as $\gamma$ rises from 0 to 0.75, systemic collapse (&ge;3 of 4 services failing simultaneously) climbs from <strong>4.7% to 37.9%</strong> in a linear chain, but explodes from <strong>6.4% to 79.3%</strong> in a cyclic web.</p>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/projects/multi-agent-monitoring/perrow_cascade_phase_map.png' | relative_url }}" alt="Perrow Normal Accident phase diagram showing systemic cascade rate across cross-service coupling gamma from 0 to 0.75 for linear chains (up to 37.9 percent) vs cyclic webs (up to 79.3 percent).">
+    <figcaption><strong>Figure 4. Perrow Normal Accident phase diagram (N = 256 agents, 512 runs per point).</strong> Interactive complexity (cyclic web vs. linear chain) interacts sharply with coupling tightness $\gamma$, more than doubling systemic collapse rates at $\gamma \ge 0.50$.</figcaption>
+  </figure>
+
+  <p>We trained five online 15-round cascade monitors strictly on cyclic web runs at $\gamma = 0.50$ (calibrating thresholds on validation runs) and evaluated them in-distribution, under OOD tighter coupling ($\gamma = 0.75$), and on an unseen linear-chain topology ($\gamma = 0.50$):</p>
+
+  <div class="nv-table-wrap">
+    <p class="nv-table-cap">Table 2: Online 15-round cascade early-warning benchmark (AUROC / Brier / mean lead rounds)</p>
+    <table class="nv-table">
+      <thead>
+        <tr>
+          <th>Monitor</th>
+          <th>Cyclic &gamma;=0.50 (ID)</th>
+          <th>Cyclic &gamma;=0.75 (OOD coupling)</th>
+          <th>Linear &gamma;=0.50 (OOD topology)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>StaticThreshold</td><td>0.961 / 0.222 / 13.1 rds</td><td>0.926 / 0.200 / 9.1 rds</td><td>0.875 / 0.332 / 11.9 rds</td></tr>
+        <tr><td>GlobalMeanField4D</td><td>0.983 / 0.044 / 13.8 rds</td><td>0.963 / 0.093 / 10.7 rds</td><td>0.942 / 0.112 / 12.4 rds</td></tr>
+        <tr><td>DirectHazard_16D</td><td><strong>0.983</strong> / 0.045 / <strong>14.4 rds</strong></td><td><strong>0.963</strong> / 0.091 / <strong>11.1 rds</strong></td><td>0.942 / 0.111 / <strong>13.0 rds</strong></td></tr>
+        <tr><td>GaussianMLP_16D</td><td>0.982 / <strong>0.044</strong> / 13.9 rds</td><td>0.956 / <strong>0.082</strong> / 10.7 rds</td><td>0.956 / 0.099 / 12.6 rds</td></tr>
+        <tr class="nv-ours"><td><strong>CFM_16D (Flow Matching)</strong></td><td>0.982 / 0.045 / 14.1 rds</td><td>0.957 / 0.089 / 10.6 rds</td><td><strong>0.964</strong> / <strong>0.087</strong> / 12.9 rds</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>All four learned monitors slash Brier calibration error 4&times; to 5&times; relative to static thresholds while providing <strong>10.6 to 14.4 rounds of lead time</strong>. Notably, generative dynamics rollouts (<code>CFM_16D</code> and <code>GaussianMLP_16D</code>) transfer strongest to the unseen linear-chain topology (AUROC 0.964 and 0.956 vs. 0.942 for direct hazard classifiers and 0.875 for static thresholds).</p>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/projects/multi-agent-monitoring/gpu_monitor_benchmark.png' | relative_url }}" alt="Grouped bar charts comparing 15-round cascade AUROC and mean advance warning rounds across five monitors on ID cyclic web, OOD tight coupling, and OOD linear chain regimes.">
+    <figcaption><strong>Figure 5. Online 15-round early-warning benchmark across ID and OOD shifts.</strong> Learned mean-field and generative rollout monitors consistently outperform static thresholds on both discrimination and advance lead time, with 16D Flow Matching transferring best to unseen topology.</figcaption>
+  </figure>
+</section>
+
+<!-- ===================== 04: Circuit Breakers & Elfwatch ===================== -->
+<section class="pp-thread" id="t4" data-nav="Circuit breakers">
+  <p class="pj-kicker"><span class="rq-pill">04</span> Does hooking an early-warning monitor to a circuit breaker actually prevent systemic collapse?</p>
+  <h3 class="pp-thread-title">Flow-matching and Gaussian circuit breakers cut OOD tight-coupling cascades from 80.1% down to 27.3%</h3>
+  <p class="pp-thread-sub">One-shot 8-round decoupling + verification-subsidy circuit breaker triggered automatically at validation-calibrated thresholds.</p>
+
+  <p>Detection only matters if intervention works before the separatrix is crossed. Each monitor controls a single-use <strong>circuit breaker</strong> that temporarily suspends cross-service contagion and reduces verification cost for 8 rounds upon its first alarm. In-distribution ($\gamma = 0.50$), all triggered circuit breakers cut systemic cascades from <strong>66.4%</strong> down to <strong>20.3% to 25.4%</strong> (<code>DirectHazard_16D</code> lowest at 20.3%, preventing 69.4% of cascades). Under harder OOD tighter coupling ($\gamma = 0.75$), where static thresholds fire too late (43.0% collapse), generative rollout monitors trigger ~1 round earlier and slash collapse to <strong>27.3% (<code>CFM_16D</code>, preventing 65.9% of cascades)</strong> and <strong>28.9% (<code>GaussianMLP_16D</code>)</strong>.</p>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/projects/multi-agent-monitoring/circuit_breaker_prevention.png' | relative_url }}" alt="Realized systemic cascade rates with 95 percent CIs across no intervention and five monitor-triggered circuit breakers at gamma=0.50 ID and gamma=0.75 OOD tighter coupling, showing CFM_16D cutting OOD collapse from 80 percent to 27 percent vs 43 percent for static threshold.">
+    <figcaption><strong>Figure 6. Circuit-breaker cascade prevention (95% CI, lower is better).</strong> Under OOD tighter coupling ($\gamma = 0.75$, right), 16D Flow Matching and Gaussian rollout triggers cut systemic cascades from 80.1% to 27.3% and 28.9%, beating static-threshold triggers (43.0%) by 14 to 16 percentage points.</figcaption>
+  </figure>
+
+  <div class="finding">
+    <div class="fn-label">Interactive Simulator: Elfwatch</div>
+    <p>You can test the timing trade-off yourself in <a href="{{ '/elfwatch/' | relative_url }}"><strong>Elfwatch</strong></a>, a standalone browser simulation of the 256-agent, 4-service cyclic web with the trained <code>GlobalMeanField4D</code> PyTorch hazard monitor exported inside. Ring the rescue bell once to fire the 8-round decoupling circuit breaker and compare your shift against a paired no-intervention counterfactual.</p>
+  </div>
+</section>
+
+<p class="pp-section-num" id="takeaways">Key takeaways</p>
+<div class="takeaways">
+  <div class="takeaway"><div class="tk-h">Match model complexity to data &amp; step geometry</div>Full-covariance Gaussian MLPs are a strong default for low-dimensional macro dynamics at moderate data; Flow Matching pays off under scarce data ($R=20$) and OOD topology shift.</div>
+  <div class="takeaway"><div class="tk-h">Monitor mean-field validity online</div>Decoupled probe-agent residuals shrink smoothly with $N$ in well-mixed systems and spike immediately when hub networks break exchangeability.</div>
+  <div class="takeaway"><div class="tk-h">Topology and coupling multiply risk</div>Cyclic feedback loops more than double systemic collapse rates relative to linear chains at the same local coupling strength.</div>
+  <div class="takeaway"><div class="tk-h">Early warning buys real prevention</div>Triggering a one-shot decoupling circuit breaker 12 to 14 rounds ahead prevents two-thirds of OOD cascades where static thresholds fire too late.</div>
+</div>
+
+<p class="pp-section-num">Scope &amp; limitations</p>
+<div class="limitations">
+  <p>Both testbeds use bounded-rationality stochastic policies rather than natural-language LLM agents, where history-dependent persuasion and discrete semantic framing shifts can produce stronger one-step non-Gaussianity. Bootstrap intervals in the Trust Pool study measure held-out test-trajectory sampling variance for single fitted checkpoints rather than training-seed variability, and scaling decoupled probe-agent diagnostics to LLM populations requires constructing a lifting map from continuous macro-states back into representative peer messages.</p>
+</div>
