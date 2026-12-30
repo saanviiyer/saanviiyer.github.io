@@ -107,6 +107,104 @@ description: "Research and engineering experience across Google DeepMind, Aureka
       margin: 6px 0 0 56px;
     }
   }
+  .aw-section {
+    margin-top: 52px;
+    padding-top: 44px;
+    border-top: 1px solid var(--border);
+  }
+  .aw-title {
+    font-family: var(--sans);
+    font-size: 1.55rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    margin: 0 0 28px;
+  }
+  .aw-group {
+    margin-bottom: 30px;
+  }
+  .aw-group:last-child {
+    margin-bottom: 0;
+  }
+  .aw-group-title {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 10px;
+  }
+  .aw-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .aw-item {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 11px 0;
+    border-top: 1px solid var(--read-card-edge);
+  }
+  .aw-item:first-child {
+    border-top: none;
+  }
+  .aw-body {
+    flex: 1;
+    min-width: 0;
+  }
+  .aw-name {
+    font-size: 0.96rem;
+    font-weight: 500;
+    line-height: 1.42;
+    color: var(--ink);
+    margin: 0 0 3px;
+  }
+  .aw-name a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--link-underline);
+    transition: color 0.15s ease, text-decoration-color 0.15s ease;
+  }
+  .aw-name a:hover {
+    color: var(--accent);
+    text-decoration-color: var(--accent);
+  }
+  .aw-desc {
+    font-size: 0.84rem;
+    line-height: 1.56;
+    color: var(--ink);
+    opacity: 0.76;
+    margin: 0;
+  }
+  .aw-desc a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .aw-desc a:hover {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .aw-date {
+    font-size: 0.84rem;
+    line-height: 1.45;
+    color: var(--ink);
+    opacity: 0.6;
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+    margin: 0;
+  }
+  @media (max-width: 600px) {
+    .aw-item {
+      flex-direction: column;
+      gap: 3px;
+    }
+  }
 </style>
 
 <section class="wk">
@@ -282,5 +380,118 @@ description: "Research and engineering experience across Google DeepMind, Aureka
       </a>
     </div>
 
+  </div>
+
+  <div class="aw-section" id="awards">
+    <h2 class="aw-title">accomplishments i'm proud of</h2>
+
+    <div class="aw-group">
+      <h3 class="aw-group-title">research &amp; university</h3>
+      <ul class="aw-list">
+
+        <li class="aw-item">
+          <div class="aw-body">
+            <p class="aw-name">Conference Oral Presentations &amp; Lightning Talks</p>
+            <p class="aw-desc">Oral talks at the ASPNR Annual Meeting (2027), ECCV AI4M3D (2026), NeurIPS RCMLR (2026), and IEEE CIBCB (2026), plus a lightning talk at IEEE IROS RoBoWoMo (2026).</p>
+          </div>
+          <p class="aw-date">2026 - 2027</p>
+        </li>
+
+        <li class="aw-item">
+          <div class="aw-body">
+            <p class="aw-name">Caltech SURF &amp; Thinking About Thinking Fellowship</p>
+            <p class="aw-desc">Supported summer clinical neurotech research at Stanford Medicine and independent technical writing.</p>
+          </div>
+          <p class="aw-date">2026</p>
+        </li>
+
+        <li class="aw-item">
+          <div class="aw-body">
+            <p class="aw-name">1st Place, Caltech SpaceXAI Hackathon</p>
+          </div>
+          <p class="aw-date">2026</p>
+        </li>
+
+        <li class="aw-item">
+          <div class="aw-body">
+            <p class="aw-name">Best Undergraduate Proposal, Caltech Integrated Core</p>
+            <p class="aw-desc">Grant proposal on ML-guided directed evolution of PETases, alongside a nomination for Caltech's Hixon Writing Prize.</p>
+          </div>
+          <p class="aw-date">2026</p>
+        </li>
+
+        <li class="aw-item">
+          <div class="aw-body">
+            <p class="aw-name"><a href="https://med.stanford.edu/cancer/about/news/internal/2024_poster_winners.html" target="_blank" rel="noopener">People's Choice Award, Stanford CCRTP</a></p>
+            <p class="aw-desc">Poster recognition for computational medulloblastoma research with the Pattwell Lab at Seattle Children's.</p>
+          </div>
+          <p class="aw-date">2024</p>
+        </li>
+
+      </ul>
+    </div>
+
+    <div class="aw-group">
+      <h3 class="aw-group-title">earlier</h3>
+      <ul class="aw-list">
+
+        <li class="aw-item">
+          <div class="aw-body">
+            <p class="aw-name">NASA TechRise Student Challenge</p>
+            <p class="aw-desc">Our Bothell team's project, <em>The Cloud Buffer</em>, was selected for a NASA-sponsored flight test.</p>
+          </div>
+          <p class="aw-date">2024 - 2025</p>
+        </li>
+
+        <li class="aw-item">
+          <div class="aw-body">
+            <p class="aw-name">Parvaiyattam &amp; DECA</p>
+            <p class="aw-desc">Project-managed two dance productions raising $22,568 to help fund 400 cataract surgeries in rural Sri Lanka, placing 1st at DECA Internationals in Project Management Community Giving, alongside 1st at Washington State in Finance Operations Research.</p>
+          </div>
+          <p class="aw-date">2024</p>
+        </li>
+
+        <li class="aw-item">
+          <div class="aw-body">
+            <p class="aw-name"><a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4931474" target="_blank" rel="noopener">RF Energy Harvesters &amp; Side Hardware Builds</a></p>
+            <p class="aw-desc">Built three working UHF RF energy-harvesting prototypes at the UW Sensor Systems Lab (1st Place trophy, AFCEA Excellence in Technology, and Sigma Xi Interdisciplinary Research awards at WSSEF), and built an ocean-trash cleaning robot in Fred Hutch Girls Who Code.</p>
+          </div>
+          <p class="aw-date">2023 - 2024</p>
+        </li>
+
+        <li class="aw-item">
+          <div class="aw-body">
+            <p class="aw-name">Science Olympiad</p>
+            <p class="aw-desc">Varsity captain with 30+ medals across nationals, state, and regionals (1st in Detector Building at MIT and WA State, 8th in Figure That! at MIT, 3rd in Codebusters at BirdSO, 4th in Code Analysis and 6th in Detector Building at Boyceville, 1st in WiFi Lab and 2nd in Astronomy and Codebusters at State), and helped organize and write tests for three middle school competitions.</p>
+          </div>
+          <p class="aw-date">2022 - 2024</p>
+        </li>
+
+        <li class="aw-item">
+          <div class="aw-body">
+            <p class="aw-name">Bothell SWENext, Accessibility &amp; Games</p>
+            <p class="aw-desc">Founded Bothell SWENext and ran beginner STEM workshops and hackathons (SWENext Global Innovator, SWE WE Local, 2&times; STEM in Action, 2&times; NCWIT Impact Award, 3&times; Affiliate Winner), led beginner coders to 2nd statewide in Microsoft <em>Hunt the Wumpus</em>, and built a prototype one-handed eye-tracking game console at UW Changemakers in Computing.</p>
+          </div>
+          <p class="aw-date">2022 - 2024</p>
+        </li>
+
+        <li class="aw-item">
+          <div class="aw-body">
+            <p class="aw-name">WMEA All-State &amp; All-Northwest Honor Choirs</p>
+            <p class="aw-desc">Selected and performed in Washington All-State and All-Northwest treble, symphonic, and mixed honor choirs all years of high school, and sang lead alto in jazz choir.</p>
+          </div>
+          <p class="aw-date">2022 - 2025</p>
+        </li>
+
+        <li class="aw-item">
+          <div class="aw-body">
+            <p class="aw-name">Cricket Scorekeeping App</p>
+            <p class="aw-desc">Built a cricket scorekeeping app for my dad's league when I was 12 that grew to over 5,000 users.</p>
+          </div>
+          <p class="aw-date">Age 12</p>
+        </li>
+
+      </ul>
+    </div>
   </div>
 </section>
