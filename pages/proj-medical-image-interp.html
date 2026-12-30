@@ -1,0 +1,229 @@
+---
+layout: project
+title: "Auditing hidden signals in 3D brain MRI: Concept-Invariant Fine-Tuning & BrainLesionBench"
+permalink: /projects/medical-image-interp/
+redirect_from:
+  - /projects/cift-brain-mri/
+  - /projects/brainlesionbench/
+authors: "Saanvi Skanda Subramanian"
+affiliation: "California Institute of Technology"
+shorttitle: "Medical image interpretability"
+math: true
+summary: "Medical imaging models pick up hidden hospital and demographic cues humans cannot see, cutting both ways: they can silently drive shortcuts or uncover clinical blind spots. Building on Goodfire and Mayo Clinic's Concept-Invariant Fine-Tuning (CIFT) in 2D chest X-rays, we test whether an unfrozen end-to-end 3D brain-MRI lesion segmenter (nnU-Net across 155 public FCD scans from Bonn, IDEAS, and MR-RATE) can stop relying on acquisition site while keeping its features intact, and whether that improves generalization to unseen hospitals. CIFT cuts lesion site reliance 3.8&times; and whole-patch reliance 33&times; while linear site AUROC stays at 0.9967 (surviving a fixed original-coordinate audit), and reduces unseen-hospital false-positive clusters by 35% without raising recall. A companion 9,800-call evaluation of 7 open-weight VLMs (BrainLesionBench) finds only 1 of 49 cells clears chance, constant-answer, and grey-image floors after Holm correction."
+venues:
+  - "Independent follow-up to Goodfire &amp; Mayo Clinic's Concept-Invariant Fine-Tuning in Radiology (Gallent, Fang, Wang et al., 2026)"
+  - "155 public 3D FLAIR scans (Bonn, IDEAS, MR-RATE) across 5-fold mixed CV &amp; 3-site Leave-One-Site-Out + BrainLesionBench (7 VLMs, 9,800 calls)"
+links:
+  - label: "Clinical AI page"
+    url: "/projects/clinical-ml/"
+  - label: "Goodfire CIFT paper"
+    url: "https://www.goodfire.com/research/concept-invariance-radiology"
+provenance_note: "All experiments use strictly public cohorts (Bonn, IDEAS, MR-RATE, and UCSF-PDGM for BrainLesionBench). No institutional clinical scans were used, and all 9,800 VLM evaluations ran locally on open weights with zero missing records."
+provenance:
+  - label: "3D lesion segmenter"
+    value: "5-fold full-resolution 3D nnU-Net trained on 155 public T2-FLAIR FCD scans across 3 cohorts: Bonn (n = 75), IDEAS (n = 31), and MR-RATE (n = 49); both encoder and decoder updated end-to-end"
+  - label: "Hidden-signal &amp; CIFT audit"
+    value: "Rank-2 site span estimated from spatially pooled training-site encoder means (rank-1 in 2-site LOSO), tested against ERM, site-balanced sampling, and equal-rank random-span controls, plus a fixed original-coordinate audit"
+  - label: "Unseen-hospital transfer"
+    value: "Fresh 100-epoch 3D nnU-Nets trained from scratch on each source-site pair with rebuilt preprocessing, adapted for 20 epochs, and evaluated Leave-One-Site-Out on the excluded hospital (90 planned tests, Holm-adjusted)"
+  - label: "BrainLesionBench VLMs"
+    value: "7 open-weight VLMs (incl. HuatuoGPT-Vision-7B and Lingshu-7B) across 700 questions from 176 public patients and 7 localization tasks, paired with 700 matched solid-grey blank controls (9,800 calls, 49 model &times; task cells)"
+---
+
+<div class="stat-row">
+  <div class="stat"><div class="n">0.9995</div><div class="l">Site linear probe AUROC on 3D encoder features (stays &gt;0.99 under blur, high-pass, noise, and quantile matching)</div></div>
+  <div class="stat"><div class="n">3.8&times; / 33&times;</div><div class="l">Drop in lesion and whole-patch site reliance under CIFT ($\lambda=1$) while site AUROC stays 0.9967</div></div>
+  <div class="stat"><div class="n">&minus;35% FP</div><div class="l">Pooled false-positive cluster reduction across 3 unseen hospitals (LOSO, $N = 155$) without lifting recall</div></div>
+  <div class="stat"><div class="n">1 / 49</div><div class="l">BrainLesionBench VLM &times; task cells clearing chance, constant-answer, and grey-image floors after Holm correction</div></div>
+</div>
+
+<figure class="pp-fig" id="video-explainer">
+  <video id="ciftExplainerVideo" controls playsinline preload="metadata" poster="{{ '/assets/images/projects/medical-image-interp/cift-brain-mri-poster.png' | relative_url }}" style="width:100%;border-radius:10px;border:1px solid var(--border);background:#fafbfd;display:block">
+    <source src="{{ '/assets/videos/cift-brain-mri-explainer.mp4' | relative_url }}" type="video/mp4">
+    Your browser does not support embedded video. <a href="{{ '/assets/videos/cift-brain-mri-explainer.mp4' | relative_url }}">Download the 72-second walkthrough (MP4)</a>.
+  </video>
+  <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px" role="group" aria-label="Video chapters">
+    <button type="button" onclick="ciftSeek(0)" style="font:600 12px/1.2 inherit;padding:5px 10px;border-radius:999px;border:1px solid var(--border);background:var(--accent-soft);color:var(--accent);cursor:pointer">0:00 Intro</button>
+    <button type="button" onclick="ciftSeek(7)" style="font:600 12px/1.2 inherit;padding:5px 10px;border-radius:999px;border:1px solid var(--border);background:var(--accent-soft);color:var(--accent);cursor:pointer">0:07 1. Why It Matters</button>
+    <button type="button" onclick="ciftSeek(17.5)" style="font:600 12px/1.2 inherit;padding:5px 10px;border-radius:999px;border:1px solid var(--border);background:var(--accent-soft);color:var(--accent);cursor:pointer">0:18 2. Hidden Signals</button>
+    <button type="button" onclick="ciftSeek(28.5)" style="font:600 12px/1.2 inherit;padding:5px 10px;border-radius:999px;border:1px solid var(--border);background:var(--accent-soft);color:var(--accent);cursor:pointer">0:29 3. CIFT in 3D</button>
+    <button type="button" onclick="ciftSeek(39.5)" style="font:600 12px/1.2 inherit;padding:5px 10px;border-radius:999px;border:1px solid var(--border);background:var(--accent-soft);color:var(--accent);cursor:pointer">0:40 4. Mixed-Site CV</button>
+    <button type="button" onclick="ciftSeek(51.5)" style="font:600 12px/1.2 inherit;padding:5px 10px;border-radius:999px;border:1px solid var(--border);background:var(--accent-soft);color:var(--accent);cursor:pointer">0:52 5. Unseen Sites</button>
+    <button type="button" onclick="ciftSeek(63.5)" style="font:600 12px/1.2 inherit;padding:5px 10px;border-radius:999px;border:1px solid var(--border);background:var(--accent-soft);color:var(--accent);cursor:pointer">1:04 6. Takeaways</button>
+  </div>
+  <script>
+    function ciftSeek(sec) {
+      var v = document.getElementById('ciftExplainerVideo');
+      if (!v) return;
+      var go = function () { v.currentTime = sec; v.play(); };
+      if (v.readyState >= 1) { go(); } else { v.addEventListener('loadedmetadata', go, { once: true }); v.load(); }
+    }
+  </script>
+  <figcaption><strong>72-second animated walkthrough.</strong> Connects Gichoya et al.'s hidden-proxy findings and Emma Pierson's knee X-ray blind-spot work to Goodfire and Mayo Clinic's Concept-Invariant Fine-Tuning (CIFT), walking through how CIFT behaves in an unfrozen 3D brain-MRI lesion segmenter across mixed-site CV and unseen hospitals.</figcaption>
+</figure>
+
+<!-- ===================== 01: Hidden Signals ===================== -->
+<section class="pp-thread" id="t1" data-nav="Hidden signals">
+  <p class="pj-kicker"><span class="rq-pill">01</span> Why audit hidden signals in 3D brain MRI, and where does site live in the encoder?</p>
+  <h3 class="pp-thread-title">Acquisition site is linearly decodable at 0.9995 AUROC, even under blur, noise, and quantile matching</h3>
+  <p class="pp-thread-sub">Gichoya-style corruption ablations and stage-by-stage erasure across 155 public FCD FLAIR scans (Bonn, IDEAS, MR-RATE).</p>
+
+  <p>Work by <a href="https://news.mit.edu/2022/artificial-intelligence-predicts-patients-race-from-medical-images-0520" target="_blank" rel="noopener">Gichoya, Ghassemi, Celi, and colleagues</a> showed that deep models can infer hidden demographic and acquisition cues from medical images even after extreme degradation, whereas <a href="https://www.nature.com/articles/s41591-020-01192-7" target="_blank" rel="noopener">Emma Pierson et al.</a> showed that superhuman visual sensitivity can also surface real physical sources of pain that radiologists miss. Whether those hidden capabilities become shortcuts or clinical breakthroughs depends on inspecting what a model reads and controlling what its prediction relies on.</p>
+
+  <p>On a 5-fold 3D full-resolution nnU-Net segmenting focal cortical dysplasia (FCD) lesions across three public cohorts (<code>Bonn</code> n = 75, <code>IDEAS</code> n = 31, <code>MR-RATE</code> n = 49), a linear probe on spatially pooled encoder features predicts acquisition site at <strong>0.9995 macro AUROC</strong> (95% CI 0.9982 to 1.0000), staying above <strong>0.99</strong> under Gaussian blur (<code>lp8</code>: 0.9961), high-pass filtering (<code>hp2</code>: 0.9908), and additive noise (0.9995). Harmonizing nonzero intensity quantiles across sites drops raw histogram AUROC from 0.9888 to 0.9259, yet encoder AUROC stays at <strong>0.9967</strong> and lesion erasure sensitivity drops only modestly (2.77 to 2.26 logits).</p>
+
+  <p>Stage-by-stage erasure reveals a clean split between <em>encoding</em> and <em>reliance</em>: erasing <strong>Stage 0 alone</strong> shifts lesion logits by a median <strong>2.28</strong> (out of 2.77 joint), whereas erasing <strong>Stage 5</strong> moves lesion logits by only <strong>0.025</strong> even though Stage 5 still decodes site at <strong>0.900 AUROC</strong>.</p>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/projects/medical-image-interp/fig1_site_probing_ablation.png' | relative_url }}" alt="Site linear probe AUROC under blur, high-pass, noise, voxel shuffle, and quantile matching alongside stage-by-stage erasure sensitivity across encoder depths.">
+    <figcaption><strong>Figure 1. Hidden hospital cues in 3D brain MRI.</strong> Linear site decoding survives heavy spatial blur, high-pass filtering, additive noise, and quantile intensity matching. Shuffling voxels within patches breaks deep spatial cues (stages 4 to 5 drop to 0.600 and 0.572), and causal sensitivity concentrates sharply in early encoder stages rather than tracking linear decodability.</figcaption>
+  </figure>
+</section>
+
+<!-- ===================== 02: CIFT Dissociation ===================== -->
+<section class="pp-thread" id="t2" data-nav="3D CIFT">
+  <p class="pj-kicker"><span class="rq-pill">02</span> Does Goodfire's CIFT dissociation (encoded &ne; relied on) survive end-to-end 3D fine-tuning?</p>
+  <h3 class="pp-thread-title">CIFT cuts lesion site reliance 3.8&times; and whole-patch reliance 33&times; while leaving site decodable at 0.9967 AUROC</h3>
+  <p class="pp-thread-sub">5-fold mixed-site cross-validation (N = 155) with ERM, site-balanced, random-span, and fixed-coordinate controls.</p>
+
+  <p>Goodfire and Mayo Clinic's <a href="https://www.goodfire.com/research/concept-invariance-radiology" target="_blank" rel="noopener">Concept-Invariant Fine-Tuning (CIFT)</a> trains a model so resetting a confound subspace does not change its predictions, separating what is <em>encoded</em> from what is <em>relied on</em>. Unlike frozen RAD-DINO 2D chest X-ray classifiers, our 3D nnU-Net updates both encoder and decoder end-to-end under a voxelwise foreground-minus-background logit penalty over the training-site mean span (rank 2 in mixed-site CV, rank 1 in 2-site LOSO).</p>
+
+  <div class="nv-table-wrap">
+    <p class="nv-table-cap">Table 1: Public 5-fold mixed-site validation (N = 155), comparing CIFT against four controls</p>
+    <table class="nv-table">
+      <thead>
+        <tr>
+          <th>Arm</th>
+          <th>Detections (/155)</th>
+          <th>Median Dice</th>
+          <th>Site AUROC</th>
+          <th>Lesion &Delta; logit</th>
+          <th>Whole-patch &Delta; logit</th>
+          <th>Patch flips (lost / gained)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>orig</code></td><td>133 (85.8%)</td><td>0.677</td><td>0.9968</td><td>2.767</td><td>1.860</td><td>5 (3 / 2)</td></tr>
+        <tr><td><code>erm</code></td><td>134 (86.5%)</td><td>0.675</td><td>0.9967</td><td>2.605</td><td>1.700</td><td>6 (5 / 1)</td></tr>
+        <tr><td><code>balanced</code></td><td>133 (85.8%)</td><td>0.685</td><td>0.9968</td><td>2.835</td><td>1.713</td><td>9 (6 / 3)</td></tr>
+        <tr><td><code>rand_l1</code> (random span)</td><td>134 (86.5%)</td><td>0.685</td><td>0.9987</td><td>2.144</td><td>0.683</td><td>5 (4 / 1)</td></tr>
+        <tr><td><code>cift_l0.1</code></td><td>133 (85.8%)</td><td>0.685</td><td>0.9973</td><td>1.286</td><td>0.180</td><td>5 (3 / 2)</td></tr>
+        <tr><td><strong><code>cift_l1</code></strong></td><td><strong>132 (85.2%)</strong></td><td><strong>0.688</strong></td><td><strong>0.9967</strong></td><td><strong>0.731</strong></td><td><strong>0.056</strong></td><td><strong>1 (0 / 1)</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>Under <code>cift_l1</code>, lesion reliance drops <strong>3.8&times;</strong> (2.77 to 0.73 logits) and whole-patch reliance drops <strong>33&times;</strong> (1.86 to 0.056 logits), clearing 20-test Holm correction against all four controls ($p_{\text{Holm}} \le 9.8 \times 10^{-26}$) with no significant loss in detection or Dice ($p_{\text{Holm}} = 1$). Because an unfrozen encoder could simply rotate features away from its own penalty span, we ran a <strong>fixed original-coordinate audit</strong> resetting the <em>original</em> model's fixed site span versus an equal-rank fixed random span: median within-case excess sensitivity (site minus random) still drops from <strong>2.074</strong> (<code>orig</code>) and <strong>1.651</strong> (<code>rand_l1</code>) to <strong>0.370 logits</strong> under <code>cift_l1</code> ($p_{\text{Holm}} = 1.31 \times 10^{-22}$).</p>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/projects/medical-image-interp/fig2_cift_dissociation.png' | relative_url }}" alt="Four-panel CIFT dissociation figure showing 3.8x lesion and 33x whole-patch erasure drop under CIFT lambda=1 while site probe AUROC stays 0.9967 and scan detection and median Dice stay matched across Bonn, IDEAS, and MR-RATE.">
+    <figcaption><strong>Figure 2. Encoded vs. relied-on dissociation in 3D nnU-Net.</strong> CIFT ($\lambda = 1$) collapses site-erasure sensitivity across both lesion and whole-patch voxels while keeping linear site AUROC at 0.9967 and preserving whole-scan detection and median Dice across all three sites.</figcaption>
+  </figure>
+</section>
+
+<!-- ===================== 03: Unseen Hospitals (LOSO) ===================== -->
+<section class="pp-thread" id="t3" data-nav="Unseen sites">
+  <p class="pj-kicker"><span class="rq-pill">03</span> Does suppressing site reliance improve generalization on unseen hospitals?</p>
+  <h3 class="pp-thread-title">Across 3 unseen hospitals, CIFT cuts false-positive clusters by 35% rather than lifting recall</h3>
+  <p class="pp-thread-sub">Leakage-free Leave-One-Site-Out training from scratch (100 epochs + 20-epoch adaptation) across Bonn (75), IDEAS (31), and MR-RATE (49).</p>
+
+  <p>To test true unseen-hospital transfer with zero preprocessing leakage, we rebuilt preprocessing and trained fresh 100-epoch 3D nnU-Nets from scratch on every pair of source hospitals, adapted each arm for 20 epochs, and evaluated on the held-out third hospital.</p>
+
+  <div class="nv-table-wrap">
+    <p class="nv-table-cap">Table 2: Pooled Leave-One-Site-Out performance across all 3 unseen hospitals (N = 155)</p>
+    <table class="nv-table">
+      <thead>
+        <tr>
+          <th>Arm</th>
+          <th>Bonn (/75)</th>
+          <th>IDEAS (/31)</th>
+          <th>MR-RATE (/49)</th>
+          <th>Total (/155)</th>
+          <th>Mean Dice</th>
+          <th>Mean FP clusters / scan</th>
+          <th>Mean FP volume (mL)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>base</code> (scratch)</td><td>42</td><td>24</td><td>41</td><td>107 (69.0%)</td><td>0.361</td><td>2.30</td><td>1.48</td></tr>
+        <tr><td><code>erm</code></td><td>39</td><td>24</td><td>40</td><td>103 (66.5%)</td><td>0.344</td><td>2.20</td><td>1.37</td></tr>
+        <tr><td><code>balanced</code></td><td>44</td><td>23</td><td>41</td><td>108 (69.7%)</td><td>0.350</td><td>2.26</td><td>1.76</td></tr>
+        <tr><td><code>random</code></td><td>44</td><td>24</td><td>41</td><td>109 (70.3%)</td><td>0.355</td><td>2.23</td><td>1.61</td></tr>
+        <tr><td><code>cift01</code> ($\lambda=0.1$)</td><td>39</td><td>24</td><td>41</td><td>104 (67.1%)</td><td>0.353</td><td>1.90</td><td>1.25</td></tr>
+        <tr><td><strong><code>cift1</code> ($\lambda=1$)</strong></td><td><strong>42</strong></td><td><strong>23</strong></td><td><strong>38</strong></td><td><strong>103 (66.5%)</strong></td><td><strong>0.346</strong></td><td><strong>1.50</strong></td><td><strong>1.13</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>Moving CIFT into end-to-end volumetric segmentation does not raise unseen-site lesion recall (<code>cift1</code> detects 103/155, matching <code>erm</code> with 4 gained and 4 lost). Instead, its consistent out-of-distribution effect is cutting spurious predictions: <strong>&minus;35% false-positive clusters per scan</strong> (2.30 to 1.50) and <strong>&minus;24% false-positive volume</strong> (1.48 to 1.13 mL), clearing 90-test Holm correction on both Bonn ($p_{\text{Holm}} \le 0.027$ vs. <code>base</code>, $3.2 \times 10^{-6}$ vs. <code>random</code>) and MR-RATE ($p_{\text{Holm}} \le 3.4 \times 10^{-5}$). On IDEAS, gentler <code>cift01</code> keeps full 24/31 detection while cutting FP clusters from 1.81 (<code>erm</code>) to 0.65.</p>
+
+  <div class="finding">
+    <div class="fn-label">Why recall did not rise</div>
+    <p>In a 3D segmentation patch, almost all voxels are background, so a whole-patch CIFT penalty strongly stabilizes background logits (slashing false positives) while slightly shrinking unperturbed lesion margins (8.795 to 6.527 logits; pushing $\lambda$ to 3 or 10 on fold 0 drops mean Dice from 0.688 to 0.639 / 0.591). Estimating tissue-stratified site directions and orthogonalizing them against the lesion direction (mirroring &sect;4.3 of Gallent et al.) is the clean next step.</p>
+  </div>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/projects/medical-image-interp/fig3_interventions.png' | relative_url }}" alt="Four-panel figure showing stage-level site AUROC, single-stage erasure curves, Leave-One-Site-Out held-out detection rates across Bonn/IDEAS/MR-RATE, and fold-0 penalty strength sweep from lambda=0.1 to lambda=10.">
+    <figcaption><strong>Figure 3. Stage interventions, unseen-hospital transfer, and penalty sweep.</strong> Top: site AUROC remains high across depths while CIFT suppresses early-stage causal reliance. Bottom: held-out cohort detection across three unseen hospitals and the mixed-site fold-0 penalty trade-off from $\lambda = 0.1$ to $\lambda = 10$.</figcaption>
+  </figure>
+</section>
+
+<!-- ===================== 04: BrainLesionBench ===================== -->
+<section class="pp-thread" id="t4" data-nav="BrainLesionBench">
+  <p class="pj-kicker"><span class="rq-pill">04</span> Are open-weight VLMs ready for mechanistic shaping on brain MRI?</p>
+  <h3 class="pp-thread-title">BrainLesionBench: only 1 of 49 VLM cells clears chance, constant-answer, and grey-image floors</h3>
+  <p class="pp-thread-sub">9,800 local evaluations across 7 open-weight VLMs (including HuatuoGPT-Vision-7B and Lingshu-7B), 700 MRI questions, and 700 matched solid-grey controls.</p>
+
+  <p>Goodfire also extended CIFT via LoRA to generative chest-radiography VLMs (MAIRA-2, CheXOne). To test whether open-weight VLMs have enough baseline visual localization on neuro-MRI to warrant representation shaping, we built <strong>BrainLesionBench</strong>: 700 questions across 176 public patients (FCD cohorts + <code>UCSF-PDGM</code>) and 7 localization tasks, paired with 700 identical prompts showing solid-grey blank images. Because lesion locations are skewed (~47% frontal, 56% one hemisphere), every model &times; task cell must clear <strong>three floors</strong> after 49-test Holm correction: uniform chance, the best fixed answer, and the same model's accuracy on grey blanks.</p>
+
+  <div class="nv-table-wrap">
+    <p class="nv-table-cap">Table 3: BrainLesionBench pooled results across 7 open-weight VLMs (700 MRI + 700 grey items each)</p>
+    <table class="nv-table">
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th>MRI Acc [95% CI]</th>
+          <th>Grey Blank %</th>
+          <th>MRI &minus; Grey (pp)</th>
+          <th>RMS Cal. Error</th>
+          <th>Mean Conf. (Right / Wrong)</th>
+          <th>Cells Clearing 3 Floors</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>HuatuoGPT-Vision-7B</code> (med)</td><td>45.9% [41.2, 50.6]</td><td>40.4%</td><td>+5.4</td><td>50.0%</td><td>94.6% / 94.3%</td><td>0 / 7</td></tr>
+        <tr><td><code>Qwen2.5-VL-3B</code></td><td>45.7% [41.0, 50.4]</td><td>42.0%</td><td>+3.7</td><td>50.6%</td><td>95.0% / 94.8%</td><td>0 / 7</td></tr>
+        <tr><td><strong><code>Qwen3-VL-8B</code></strong></td><td>43.1% [39.3, 47.2]</td><td>0.0%*</td><td>+43.1*</td><td>51.5%</td><td>96.4% / 96.0%</td><td><strong>1 / 7</strong> (<code>slice_pick</code>)</td></tr>
+        <tr><td><code>Lingshu-7B</code> (med)</td><td>42.9% [39.1, 46.9]</td><td>30.0%</td><td>+12.9</td><td>52.3%</td><td>94.5% / 94.1%</td><td>0 / 7</td></tr>
+        <tr><td><code>Qwen2.5-VL-7B</code></td><td>42.6% [38.7, 46.5]</td><td>29.7%</td><td>+12.9</td><td>49.6%</td><td>92.2% / 90.3%</td><td>0 / 7</td></tr>
+        <tr><td><code>Qwen3-VL-4B</code></td><td>40.6% [36.3, 45.0]</td><td>10.9%*</td><td>+29.7*</td><td>51.8%</td><td>95.0% / 95.1%</td><td>0 / 7</td></tr>
+        <tr><td><code>Qwen2-VL-2B</code></td><td>35.3% [31.4, 39.5]</td><td>36.6%</td><td>&minus;1.3</td><td>41.4%</td><td>75.5% / 75.2%</td><td>0 / 7</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>Only <strong>1 of 49 cells</strong> passes all three floors after Holm correction: <code>Qwen3-VL-8B</code> on 4-slice <code>slice_pick</code> (53% vs. 25% chance, 27% constant, 0% grey; $p_{\text{Holm}} = 0.0131$; *on grey blanks, <code>Qwen3-VL-8B</code> abstained on all 700 items, so its grey contrast blends abstention with visual skill). Medical fine-tuning offers no statistically significant lift over <code>Qwen2.5-VL-7B</code> (<code>HuatuoGPT-Vision-7B</code> +3.29 pp, 95% CI [&minus;1.50, +7.99]; <code>Lingshu-7B</code> +0.29 pp, [&minus;4.42, +4.80]), and stated confidence sits around 92% to 96% regardless of accuracy.</p>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/projects/medical-image-interp/fig2_floors.png' | relative_url }}" alt="BrainLesionBench 7-task by 7-model heatmap comparing MRI accuracy against uniform chance, best constant answer, and solid-grey blank controls; only Qwen3-VL-8B on slice choice clears all three floors after Holm correction.">
+    <figcaption><strong>Figure 4. BrainLesionBench three-floor audit.</strong> MRI accuracy (top) vs. matched grey-blank accuracy (bottom) across 7 localization tasks and 7 open-weight VLMs. Most above-chance scores collapse once compared against class-prior constants or grey images.</figcaption>
+  </figure>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/projects/medical-image-interp/fig4_calibration.png' | relative_url }}" alt="Reliability and confidence calibration curves across 7 open-weight VLMs on BrainLesionBench showing 92 to 96 percent stated confidence despite 35 to 46 percent accuracy.">
+    <figcaption><strong>Figure 5. Calibration gap on BrainLesionBench.</strong> Models report near-identical 92% to 96% confidence whether right or wrong (and 90% to 95% on solid-grey blanks for non-Qwen3 models), confirming that baseline neuro-MRI perception and calibration must come before mechanistic shaping in VLMs.</figcaption>
+  </figure>
+</section>
+
+<p class="pp-section-num" id="takeaways">Key takeaways</p>
+<div class="takeaways">
+  <div class="takeaway"><div class="tk-h">Decoding &ne; reliance</div>Encoder Stage 5 decodes site at 0.900 AUROC yet moves lesion logits by only 0.025, whereas Stage 0 drives 2.28 of 2.77 logits.</div>
+  <div class="takeaway"><div class="tk-h">3D CIFT holds in fixed coordinates</div>End-to-end CIFT cuts lesion reliance 3.8&times; and whole-patch reliance 33&times; while keeping site AUROC at 0.9967, surviving a fixed original-coordinate audit.</div>
+  <div class="takeaway"><div class="tk-h">Precision vs. recall OOD</div>Across 3 unseen hospitals, whole-patch CIFT cuts false-positive clusters by 35% without raising lesion recall, pointing directly to lesion-orthogonalized directions next.</div>
+  <div class="takeaway"><div class="tk-h">Audit VLM floors first</div>On BrainLesionBench, only 1 of 49 VLM cells clears chance, constant, and grey-image floors, with 92% to 96% overconfidence on right and wrong answers alike.</div>
+</div>
+
+<p class="pp-section-num">Scope &amp; limitations</p>
+<div class="limitations">
+  <p>Acquisition site blends scanner hardware with site-level case mix, so our activation intervention tests sensitivity to the cohort direction rather than a counterfactual same-patient scanner swap. All 155 FCD scans contain an annotated lesion, so we report whole-scan detection, Dice, and non-overlapping false-positive clusters/volume rather than lesion-free scan specificity. In BrainLesionBench, <code>Qwen3-VL-8B</code> abstains on all 700 grey blanks (mixing abstention with localization in its blank contrast), and VLM evaluations reflect local open-weight models rather than proprietary frontier systems.</p>
+</div>
