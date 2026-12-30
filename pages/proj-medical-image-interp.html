@@ -18,6 +18,25 @@ links:
     url: "/projects/clinical-ml/"
   - label: "Goodfire CIFT paper"
     url: "https://www.goodfire.com/research/concept-invariance-radiology"
+hero_video:
+  src: "/assets/videos/cift-brain-mri-explainer.mp4"
+  poster: "/assets/images/projects/medical-image-interp/cift-brain-mri-poster.png"
+  caption: "<strong>72-second animated walkthrough.</strong> Connects Gichoya et al.'s hidden-proxy findings and Emma Pierson's knee X-ray blind-spot work to Goodfire and Mayo Clinic's Concept-Invariant Fine-Tuning (CIFT), walking through how CIFT behaves in an unfrozen 3D brain-MRI lesion segmenter across mixed-site CV and unseen hospitals."
+  chapters:
+    - label: "0:00 Intro"
+      time: 0
+    - label: "0:07 1. Why It Matters"
+      time: 7
+    - label: "0:18 2. Hidden Signals"
+      time: 17.5
+    - label: "0:29 3. CIFT in 3D"
+      time: 28.5
+    - label: "0:40 4. Mixed-Site CV"
+      time: 39.5
+    - label: "0:52 5. Unseen Sites"
+      time: 51.5
+    - label: "1:04 6. Takeaways"
+      time: 63.5
 provenance_note: "All experiments use strictly public cohorts (Bonn, IDEAS, MR-RATE, and UCSF-PDGM for BrainLesionBench). No institutional clinical scans were used, and all 9,800 VLM evaluations ran locally on open weights with zero missing records."
 provenance:
   - label: "3D lesion segmenter"
@@ -36,31 +55,6 @@ provenance:
   <div class="stat"><div class="n">&minus;35% FP</div><div class="l">Pooled false-positive cluster reduction across 3 unseen hospitals (LOSO, $N = 155$) without lifting recall</div></div>
   <div class="stat"><div class="n">1 / 49</div><div class="l">BrainLesionBench VLM &times; task cells clearing chance, constant-answer, and grey-image floors after Holm correction</div></div>
 </div>
-
-<figure class="pp-fig" id="video-explainer">
-  <video id="ciftExplainerVideo" controls playsinline preload="metadata" poster="{{ '/assets/images/projects/medical-image-interp/cift-brain-mri-poster.png' | relative_url }}" style="width:100%;border-radius:10px;border:1px solid var(--border);background:#fafbfd;display:block">
-    <source src="{{ '/assets/videos/cift-brain-mri-explainer.mp4' | relative_url }}" type="video/mp4">
-    Your browser does not support embedded video. <a href="{{ '/assets/videos/cift-brain-mri-explainer.mp4' | relative_url }}">Download the 72-second walkthrough (MP4)</a>.
-  </video>
-  <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px" role="group" aria-label="Video chapters">
-    <button type="button" onclick="ciftSeek(0)" style="font:600 12px/1.2 inherit;padding:5px 10px;border-radius:999px;border:1px solid var(--border);background:var(--accent-soft);color:var(--accent);cursor:pointer">0:00 Intro</button>
-    <button type="button" onclick="ciftSeek(7)" style="font:600 12px/1.2 inherit;padding:5px 10px;border-radius:999px;border:1px solid var(--border);background:var(--accent-soft);color:var(--accent);cursor:pointer">0:07 1. Why It Matters</button>
-    <button type="button" onclick="ciftSeek(17.5)" style="font:600 12px/1.2 inherit;padding:5px 10px;border-radius:999px;border:1px solid var(--border);background:var(--accent-soft);color:var(--accent);cursor:pointer">0:18 2. Hidden Signals</button>
-    <button type="button" onclick="ciftSeek(28.5)" style="font:600 12px/1.2 inherit;padding:5px 10px;border-radius:999px;border:1px solid var(--border);background:var(--accent-soft);color:var(--accent);cursor:pointer">0:29 3. CIFT in 3D</button>
-    <button type="button" onclick="ciftSeek(39.5)" style="font:600 12px/1.2 inherit;padding:5px 10px;border-radius:999px;border:1px solid var(--border);background:var(--accent-soft);color:var(--accent);cursor:pointer">0:40 4. Mixed-Site CV</button>
-    <button type="button" onclick="ciftSeek(51.5)" style="font:600 12px/1.2 inherit;padding:5px 10px;border-radius:999px;border:1px solid var(--border);background:var(--accent-soft);color:var(--accent);cursor:pointer">0:52 5. Unseen Sites</button>
-    <button type="button" onclick="ciftSeek(63.5)" style="font:600 12px/1.2 inherit;padding:5px 10px;border-radius:999px;border:1px solid var(--border);background:var(--accent-soft);color:var(--accent);cursor:pointer">1:04 6. Takeaways</button>
-  </div>
-  <script>
-    function ciftSeek(sec) {
-      var v = document.getElementById('ciftExplainerVideo');
-      if (!v) return;
-      var go = function () { v.currentTime = sec; v.play(); };
-      if (v.readyState >= 1) { go(); } else { v.addEventListener('loadedmetadata', go, { once: true }); v.load(); }
-    }
-  </script>
-  <figcaption><strong>72-second animated walkthrough.</strong> Connects Gichoya et al.'s hidden-proxy findings and Emma Pierson's knee X-ray blind-spot work to Goodfire and Mayo Clinic's Concept-Invariant Fine-Tuning (CIFT), walking through how CIFT behaves in an unfrozen 3D brain-MRI lesion segmenter across mixed-site CV and unseen hospitals.</figcaption>
-</figure>
 
 <!-- ===================== 01: Hidden Signals ===================== -->
 <section class="pp-thread" id="t1" data-nav="Hidden signals">

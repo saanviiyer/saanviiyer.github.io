@@ -31,6 +31,22 @@ layout: default
     <p class="pj-authors">{{ page.authors | default: "Saanvi S. Subramanian" }}{% if page.affiliation %} <span class="pj-affil">{{ page.affiliation }}</span>{% endif %}</p>
     {% if page.venues %}<ul class="pj-venues">{% for v in page.venues %}<li>{{ v }}</li>{% endfor %}</ul>{% endif %}
     {% if page.links %}<p class="pj-links">{% for l in page.links %}<a{% if forloop.first %} class="pj-btn-primary"{% endif %} href="{{ l.url }}"{% if l.url contains '://' %} target="_blank" rel="noopener"{% endif %}>{{ l.label }}</a>{% endfor %}<a class="pj-cite-jump" href="#cite" hidden>BibTeX</a></p>{% endif %}
+    {% if page.hero_video %}
+    <figure class="pj-hero-video" id="video-explainer" style="margin:26px 0 28px">
+      <video id="pjHeroVideo" controls playsinline preload="metadata" poster="{{ page.hero_video.poster | relative_url }}" style="width:100%;border-radius:10px;border:1px solid var(--border);background:#fafbfd;display:block">
+        <source src="{{ page.hero_video.src | relative_url }}" type="video/mp4">
+        Your browser does not support embedded video. <a href="{{ page.hero_video.src | relative_url }}">Download walkthrough (MP4)</a>.
+      </video>
+      {% if page.hero_video.chapters %}
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px" role="group" aria-label="Video chapters">
+        {% for ch in page.hero_video.chapters %}
+        <button type="button" onclick="(function(s){var v=document.getElementById('pjHeroVideo');if(!v)return;var g=function(){v.currentTime=s;v.play();};if(v.readyState>=1){g();}else{v.addEventListener('loadedmetadata',g,{once:true});v.load();}})({{ ch.time }})" style="font:600 12px/1.2 inherit;padding:5px 10px;border-radius:999px;border:1px solid var(--border);background:var(--accent-soft);color:var(--accent);cursor:pointer">{{ ch.label }}</button>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% if page.hero_video.caption %}<figcaption style="margin-top:10px;font-size:0.86rem;line-height:1.55;color:var(--muted)">{{ page.hero_video.caption }}</figcaption>{% endif %}
+    </figure>
+    {% endif %}
     {% if page.summary or page.hook %}<p class="pj-summary">{{ page.summary | default: page.hook }}</p>{% endif %}
   </header>
 
@@ -162,7 +178,7 @@ layout: default
    prefers-reduced-motion, and marks everything visible at once if the browser
    has no IntersectionObserver. */
 (function () {
-  var sel = '.pj .pp-fig, .pj figure, .pj .finding, .pj .takeaway, .pj .stat, ' +
+  var sel = '.pj .pp-fig, .pj figure:not(.pj-hero-video), .pj .finding, .pj .takeaway, .pj .stat, ' +
             '.pj .concept-card, .pj .limitations, .pj .why-box, .pj .nv-table-wrap, ' +
             '.pj .pp-thread-title, .pj .pp-section-title';
   var els = [].slice.call(document.querySelectorAll(sel));
