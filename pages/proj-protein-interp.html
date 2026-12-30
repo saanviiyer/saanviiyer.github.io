@@ -34,7 +34,7 @@ provenance:
     value: "Matched active dimensionality k = 64 (proteins, d = 1280) and k = 16 (genomic LMs); ResBSF (g = 4, c = 512, 10&times; smaller than TopK SAE c = 5,120) with periodic block-wise QR retraction; Fac-ResBSF (16&times;4 site, 8&times;4 residue, 128&times;4 interaction, c = 608) fit on unlabeled ANOVA tables"
   - label: "Causal steering panel"
     value: "ESM-2 650M across 23 held-out proteins &times; 8 layers (184 cells/split, &alpha; = 4) and pre-registered 23 &times; 3 layer ablation ({16, 24, 30}, 69 cells/split, unit-normalized to ||v_full||, common measured DMS target at layer 33)"
-  - label: "Companion structural &amp; null audits"
+  - label: "Companion structural &amp; null evaluations"
     value: "1,500 fold-split SCOPe domains (135 held-out folds, 55,817 test residues, 6.4M pairs, rank-64 bilinear probes) and HyenaDNA reading-frame test on 24 coding sequences vs. order-0/order-2 periodic Markov chains"
 ---
 
@@ -86,7 +86,7 @@ provenance:
 
   <p>Protein-specific biochemical function lives in the context interaction $I_{sa}$. Yet calibrating against 20 exact cell permutations per protein reveals a stark two-sided geometry: $I_{sa}$ sits far above zero (34.0&ndash;37.7% in ESM pooled activations; 40.2% in causal ZymCTRL; 50.0% in NT-v2; 43.6% in HyenaDNA) while sitting strictly below its permutation null in 45/45 units ($p = 5.7 \times 10^{-14}$). On native mutated-token activations of ESM-2 650M, site ($S_s$) and residue ($A_a$) consume 99.0% of variance, leaving just <strong>1.0%</strong> for $I_{sa}$ against its 86.0% null.</p>
 
-  <p>Auditing reconstructions across panel TopK SAEs, published UniRef50 InterPLM ReLU SAEs (10,240 latents, layers 18/24/30), ZymCTRL, NT-v2 250M, and HyenaDNA shows that 1D SAEs systematically under-recover context interactions in 138/138 held-out comparisons and <strong>30/30 matched-FVU cells</strong> where closed-form dense PCA leaves near-zero gap:</p>
+  <p>Evaluating reconstructions across panel TopK SAEs, published UniRef50 InterPLM ReLU SAEs (10,240 latents, layers 18/24/30), ZymCTRL, NT-v2 250M, and HyenaDNA shows that 1D SAEs systematically under-recover context interactions in 138/138 held-out comparisons and <strong>30/30 matched-FVU cells</strong> where closed-form dense PCA leaves near-zero gap:</p>
 
   $$\cos(\hat{A}, A) \;>\; \cos(\hat{S}, S) \;>\; \cos(\hat{I}, I).$$
 
@@ -228,17 +228,17 @@ provenance:
   </div>
 </section>
 
-<!-- ===================== 06: Companion structural & null-model audits ===================== -->
+<!-- ===================== 06: Companion structural & null-model evaluations ===================== -->
 <section class="pp-thread" id="t6" data-nav="Structure &amp; nulls">
-  <p class="pj-kicker"><span class="rq-pill">06</span> Companion audits: fold-split 3D structure decoding and genomic null-model checks</p>
+  <p class="pj-kicker"><span class="rq-pill">06</span> Companion evaluations: fold-split 3D structure decoding and genomic null-model checks</p>
   <h3 class="pp-thread-title">Separating decodability from causal use in SCOPe folds and HyenaDNA reading frames</h3>
   <p class="pp-thread-sub">1,500 fold-split SCOPe domains (135 unseen folds, 6.4M residue pairs) and 24 HyenaDNA coding sequences vs. periodic Markov nulls.</p>
 
-  <p>Our companion structural and null-model audits reinforce the same methodological lesson across domains. On 1,500 SCOPe domains split strictly by SCOP fold, ESM-2 650M cleanly decodes 3-state secondary structure (0.956 vs. 0.780 one-hot window), solvent accessibility (0.906 vs. 0.765), binding sites (0.843 vs. 0.652 untrained 650M), and contacts (0.909 vs. 0.695 length-and-separation). Yet projecting out the top 8 probe directions inside the forward pass shifts ESM-2's own attention contact head by at most <strong>0.014</strong> (while a positive control ablating top-8 embedding PCs collapses the contact head from 0.922 to 0.646), and selecting the unsupervised intrinsic-dimension minimum (layer 23) loses &minus;0.133 contact AUC relative to peak structural layers (32&ndash;33). Likewise, on 24 coding sequences, an order-0 periodic Markov chain that cannot represent codons passes a frame-anchored stop-codon probe (+0.00092, 22/24) that HyenaDNA fails (+0.00058, $p = 0.54$), demonstrating why interpretability probes require null models as well as null sequences.</p>
+  <p>Our companion structural and null-model evaluations reinforce the same methodological lesson across domains. On 1,500 SCOPe domains split strictly by SCOP fold, ESM-2 650M cleanly decodes 3-state secondary structure (0.956 vs. 0.780 one-hot window), solvent accessibility (0.906 vs. 0.765), binding sites (0.843 vs. 0.652 untrained 650M), and contacts (0.909 vs. 0.695 length-and-separation). Yet projecting out the top 8 probe directions inside the forward pass shifts ESM-2's own attention contact head by at most <strong>0.014</strong> (while a positive control ablating top-8 embedding PCs collapses the contact head from 0.922 to 0.646), and selecting the unsupervised intrinsic-dimension minimum (layer 23) loses &minus;0.133 contact AUC relative to peak structural layers (32&ndash;33). Likewise, on 24 coding sequences, an order-0 periodic Markov chain that cannot represent codons passes a frame-anchored stop-codon probe (+0.00092, 22/24) that HyenaDNA fails (+0.00058, $p = 0.54$), demonstrating why interpretability probes require null models as well as null sequences.</p>
 
   <figure class="pp-fig">
     <img src="{{ '/assets/images/protein-lm-interpretability/redundancy-and-edit.png' | relative_url }}" alt="Panel A: contact AUC before and after removing top-8 and all-64 probe directions with refitting. Panel B: ESM-2 contact-head AUC when projecting out top-8 probe directions vs. random directions across layers.">
-    <figcaption><strong>Figure 3. Companion SCOPe audit: ablating contact-probe directions offline vs. inside the forward pass.</strong> Refitting dissolves most of the apparent localization drop (0.909 &rarr; 0.854 frozen &rarr; 0.889 refit; 0.847 after deleting all 64 directions), and projecting the top 8 probe directions out of the residual stream shifts ESM-2's contact head by at most 0.014 at layer 29.</figcaption>
+    <figcaption><strong>Figure 3. Companion SCOPe evaluation: ablating contact-probe directions offline vs. inside the forward pass.</strong> Refitting dissolves most of the apparent localization drop (0.909 &rarr; 0.854 frozen &rarr; 0.889 refit; 0.847 after deleting all 64 directions), and projecting the top 8 probe directions out of the residual stream shifts ESM-2's contact head by at most 0.014 at layer 29.</figcaption>
   </figure>
 
   <figure class="pp-fig">
@@ -251,7 +251,7 @@ provenance:
 <div class="takeaways">
   <div class="takeaway"><div class="tk-h">Match dictionary geometry to manifolds</div>Replace competing 1D rays with orthogonal block-sparse pursuit (ResBSF) to prevent scaffold double-counting and retain dual $(\|\mathbf{z}_g\|_2, \mathbf{z}_g)$ codes.</div>
   <div class="takeaway"><div class="tk-h">Exploit unlabeled experimental design</div>Where scientific inputs factorize, decouple $(S_s, A_a, I_{sa})$ before featurization (Fac-ResBSF) and calibrate variance shares against exact cell-permutation nulls.</div>
-  <div class="takeaway"><div class="tk-h">Audit per-factor recovery &amp; function</div>Evaluate dictionaries at matched active budget and FVU against dense controls (<code>Dense_NN</code>, PCA) and test pure function beyond BLOSUM62.</div>
+  <div class="takeaway"><div class="tk-h">Monitor per-factor recovery &amp; function</div>Evaluate dictionaries at matched active budget and FVU against dense controls (<code>Dense_NN</code>, PCA) and test pure function beyond BLOSUM62.</div>
   <div class="takeaway"><div class="tk-h">Enforce falsifiable causal discipline</div>Verify per-unit sign consistency, unit-normalize steering arms, check additivity against arbitrary splits, and score all baselines on one shared functional target.</div>
 </div>
 

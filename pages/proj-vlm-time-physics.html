@@ -106,7 +106,7 @@ provenance:
 
 <p class="pp-section-num" id="takeaways">Key takeaways</p>
 <div class="takeaways">
-  <div class="takeaway"><div class="tk-h">Audit readout before adding more frames</div>A 27.6K-parameter readout adapter lifts Qwen2-VL from 50% to 95% on gravity without modifying its vision backbone.</div>
+  <div class="takeaway"><div class="tk-h">Probe readout before adding more frames</div>A 27.6K-parameter readout adapter lifts Qwen2-VL from 50% to 95% on gravity without modifying its vision backbone.</div>
   <div class="takeaway"><div class="tk-h">Give 3D video encoders a multiplicative clock</div>3D encoders track frame-relative speed $\omega$; stamping timestamps on pixels backfires ($\rho = -0.737$), whereas $\hat{\omega} \times \mathrm{FPS}$ reaches $R^2 = 0.952$.</div>
   <div class="takeaway"><div class="tk-h">Tap intermediate layers of JEPA encoders</div>Final-layer patch prediction re-specializes toward static appearance; L12 to L18 carries the cleanest cross-skin physical invariants.</div>
   <div class="takeaway"><div class="tk-h">Spend spatial tokens on multi-object binding</div>Single-object physics compresses 512&times; to 1 token, while multi-object color-speed binding requires retaining spatial structure.</div>

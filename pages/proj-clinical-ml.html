@@ -40,7 +40,7 @@ provenance:
   <div class="stat"><div class="n">14 / 25</div><div class="l">Missed lesions recovered under oracle lobe localization (56% vs. 1.4 chance, P &lt; 0.001)</div></div>
   <div class="stat"><div class="n">88.4% vs 70.0%</div><div class="l">EEG triage accuracy at 40% coverage: self-agreement vs. model confidence</div></div>
   <div class="stat"><div class="n">Reversed</div><div class="l">Training on degraded masks flips scribble vs. box rankings on ADE20K &amp; COCO</div></div>
-  <div class="stat"><div class="n">7 audits</div><div class="l">Evaluation failure modes where exact arithmetic still licensed a wrong conclusion</div></div>
+  <div class="stat"><div class="n">7 cases</div><div class="l">Evaluation failure modes where exact arithmetic still licensed a wrong conclusion</div></div>
 </div>
 
 <figure class="pp-fig">
@@ -88,7 +88,7 @@ provenance:
 <section class="pp-thread" id="t3" data-nav="Supervision">
   <p class="pj-kicker"><span class="rq-pill">03</span> What does a standard label-degradation benchmark actually measure?</p>
   <h3 class="pp-thread-title">Scoring a fixed model ranks the corruption; training on degraded masks reverses the order</h3>
-  <p class="pp-thread-sub">Segmentation supervision audit across ADE20K, COCO, and PASCAL-Part (motivated by FCD MRI mask annotations).</p>
+  <p class="pp-thread-sub">Segmentation supervision evaluation across ADE20K, COCO, and PASCAL-Part (motivated by FCD MRI mask annotations).</p>
 
   <p>Annotation quality is commonly tested by holding a trained segmenter fixed and scoring it against degraded masks. Starting on FCD MRI, we found that an eroded copy of the expert mask reproduces the exact same ranking of corruption types with no learned model at all: the fixed-model protocol measures distance to the reference mask rather than what a model can learn from imperfect supervision.</p>
 
@@ -136,13 +136,13 @@ provenance:
 <div class="takeaways">
   <div class="takeaway"><div class="tk-h">Label oracle assumptions</div>Anatomical priors recover 14/25 missed lesions as an oracle ceiling; wrong priors actively suppress detection (1/25).</div>
   <div class="takeaway"><div class="tk-h">Evaluate the triage decision</div>Routing on cross-segment self-agreement reaches 88.4% at 40% coverage versus 70.0% for model confidence.</div>
-  <div class="takeaway"><div class="tk-h">Audit the protocol first</div>Fixed-model mask degradation ranks the corruption operator; training on degraded labels reverses scribble vs. box rankings.</div>
+  <div class="takeaway"><div class="tk-h">Monitor the protocol first</div>Fixed-model mask degradation ranks the corruption operator; training on degraded labels reverses scribble vs. box rankings.</div>
   <div class="takeaway"><div class="tk-h">Check beyond arithmetic</div>Six of seven clinical evaluation errors were caught by matched controls, proper floors, or seed sweeps.</div>
 </div>
 
 <p class="pp-section-num">Scope &amp; limitations</p>
 <div class="limitations">
-  <p>The lesion-recovery study uses simulated SynthSeg lobe zones rather than raw EEG, fixed hyperparameters without an external test split, and includes 18 cases from the detector's training fold (requiring healthy-control specificity checks and measured EEG inputs next). EEG routing is an offline replay without prospective clinical deferral outcomes. The supervision reversal is established on natural images (ADE20K, COCO, PASCAL-Part) and not yet replicated on lesion masks; the medical video tie is preliminary; and the seven-failures catalogue is a self-audit of our own EEG pipelines. Two additional CT-genomics threads at Caltech CV Lab (CLIP-style renal CT-to-mutation alignment and genomic representation probing) are in progress.</p>
+  <p>The lesion-recovery study uses simulated SynthSeg lobe zones rather than raw EEG, fixed hyperparameters without an external test split, and includes 18 cases from the detector's training fold (requiring healthy-control specificity checks and measured EEG inputs next). EEG routing is an offline replay without prospective clinical deferral outcomes. The supervision reversal is established on natural images (ADE20K, COCO, PASCAL-Part) and not yet replicated on lesion masks; the medical video tie is preliminary; and the seven-failures catalogue is a self-evaluation of our own EEG pipelines. Two additional CT-genomics threads at Caltech CV Lab (CLIP-style renal CT-to-mutation alignment and genomic representation probing) are in progress.</p>
 </div>
 
 <p class="pp-section-num" id="cite">Cite</p>

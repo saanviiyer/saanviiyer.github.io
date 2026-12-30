@@ -1002,6 +1002,53 @@ footer a:hover { text-decoration: underline; }
   border: 1px solid var(--border);
   background: var(--paper);
   margin-bottom: 16px;
+  perspective: 900px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.home-photo-wrap:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.home-photo-flipper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.home-photo-wrap:hover .home-photo-flipper,
+.home-photo-wrap.is-flipped .home-photo-flipper {
+  transform: rotateY(180deg);
+}
+
+.home-photo-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.home-photo-back {
+  transform: rotateY(180deg);
+  background: #ffffff;
+}
+
+.home-sketch-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sketch-pen {
+  transition: opacity 0.22s ease;
+  pointer-events: none;
 }
 
 .home-photo {
@@ -1013,6 +1060,10 @@ footer a:hover { text-decoration: underline; }
   object-position: 50% 56%;
   border: none;
   box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-photo-flipper { transition: none; }
 }
 
 .home-card {

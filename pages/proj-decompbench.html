@@ -6,7 +6,7 @@ authors: "Saanvi S. Subramanian"
 affiliation: "California Institute of Technology"
 shorttitle: "DecompBench"
 math: true
-summary: "DecompBench evaluates whether audio and audio-visual systems can decompose tightly blended 4-part (SATB) vocal harmonies back into their constituent Soprano, Alto, Tenor, and Bass tracks under an AST-audited zero-leakage firewall. Across 17 pieces (68 synced vocal tracks spanning popular classical synth, real human choirs from Cantoria and CSD, and original Duke Ellington-style jazz choir arrangements), harmonic spectral masking reaches 50.7% F0 raw pitch accuracy vs. 23.9% for bandpass filtering and 9.9% for the mixture floor, while close-position jazz tensions crush Soprano recovery (-5.75 dB SI-SDR) and real inner Alto tracks remain near -8.35 dB, leaving wide headroom to the 100% oracle ceiling."
+summary: "DecompBench evaluates whether audio and audio-visual systems can decompose tightly blended 4-part (SATB) vocal harmonies back into their constituent Soprano, Alto, Tenor, and Bass tracks under an AST-verified zero-leakage firewall. Across 17 pieces (68 synced vocal tracks spanning popular classical synth, real human choirs from Cantoria and CSD, and original Duke Ellington-style jazz choir arrangements), harmonic spectral masking reaches 50.7% F0 raw pitch accuracy vs. 23.9% for bandpass filtering and 9.9% for the mixture floor, while close-position jazz tensions crush Soprano recovery (-5.75 dB SI-SDR) and real inner Alto tracks remain near -8.35 dB, leaving wide headroom to the 100% oracle ceiling."
 venues:
   - "17-piece / 68-track SATB staged benchmark with Tier-1C anti-leakage firewall"
   - "Real human choirs (Cantoria &amp; CSD) + original Ellington-style jazz choir stress suite"
@@ -24,7 +24,7 @@ provenance:
 ---
 
 <div class="stat-row">
-  <div class="stat"><div class="n">3/3 PASS</div><div class="l">Tier-1C anti-leakage firewall: directory hygiene, AST solver audit, and SHA-256 + sum residual (9.2e-5)</div></div>
+  <div class="stat"><div class="n">3/3 PASS</div><div class="l">Tier-1C anti-leakage firewall: directory hygiene, AST solver check, and SHA-256 + sum residual (9.2e-5)</div></div>
   <div class="stat"><div class="n">50.7% vs 23.9%</div><div class="l">Overall F0 RPA @50c: harmonic spectral masking vs. bandpass register (mixture floor 9.9%, oracle 100%)</div></div>
   <div class="stat"><div class="n">-5.75 vs +0.39 dB</div><div class="l">Stage 2 Ellington jazz SI-SDR: close-packed Soprano collapses while walking Bass separates cleanly (+6.99 dB SI-SDRi)</div></div>
   <div class="stat"><div class="n">-8.35 dB / 23.5%</div><div class="l">Real human inner Alto recovery (Stage 1B), marking the hardest blind choral separation frontier</div></div>
@@ -40,7 +40,7 @@ provenance:
   <p class="pj-kicker"><span class="rq-pill">01</span> How do we prevent source-separation benchmarks from silently leaking ground-truth stems?</p>
   <h3 class="pp-thread-title">A three-part Tier-1C firewall verifies blind evaluation by directory hygiene, AST analysis, and acoustic hashing</h3>
 
-  <p>Multi-track benchmarks often fail silently when evaluation scripts touch ground-truth directories, rely on leaky metadata keys, or skip sample-exact mixture consistency. DecompBench enforces an automated 3-check audit before scoring (`leakage_check.json`): (1) `blind_eval/` contains strictly 1 clean manifest, 17 `mix.wav` files, and 8 `choir_video.mp4` clips with zero symlinks or stem references; (2) a static Python AST and regex audit parses all 429 lines of `blind_solvers.py` to guarantee zero forbidden paths or truth identifiers; and (3) every blind mixture matches its ground-truth SHA-256 hash (`17/17`) with global acoustic sum residual `max(|sum(stems) - mix|) = 0.000092`.</p>
+  <p>Multi-track benchmarks often fail silently when evaluation scripts touch ground-truth directories, rely on leaky metadata keys, or skip sample-exact mixture consistency. DecompBench enforces an automated 3-check monitor before scoring (`leakage_check.json`): (1) `blind_eval/` contains strictly 1 clean manifest, 17 `mix.wav` files, and 8 `choir_video.mp4` clips with zero symlinks or stem references; (2) a static Python AST and regex check parses all 429 lines of `blind_solvers.py` to guarantee zero forbidden paths or truth identifiers; and (3) every blind mixture matches its ground-truth SHA-256 hash (`17/17`) with global acoustic sum residual `max(|sum(stems) - mix|) = 0.000092`.</p>
 </section>
 
 <!-- ===================== 02: Stage 1 vs Stage 2 results ===================== -->
@@ -81,7 +81,7 @@ provenance:
   <div class="takeaway"><div class="tk-h">Homogeneous timbre defeats register filters</div>Unlike pop stem separation (drums/bass/vocals), four blended human voices overlap heavily in frequency, causing naive bandpass filters to lose -5.39 dB SI-SDRi on real choirs.</div>
   <div class="takeaway"><div class="tk-h">Jazz tensions flip outer-voice difficulty</div>Tight Ellington upper voicings drop Soprano recovery by -4.96 dB SI-SDR from Stage 1 to Stage 2, while independent walking Bass lines jump to +6.99 dB SI-SDRi.</div>
   <div class="takeaway"><div class="tk-h">Inner human voices are the key frontier</div>Real human Alto tracks sit at -8.35 dB SI-SDR and 23.5% F0 RPA, creating a clean testbed for audio-visual choir separators that use lip and breath cues.</div>
-  <div class="takeaway"><div class="tk-h">Audit leakage automatically on every run</div>Enforcing directory hygiene, AST checks, and acoustic sum residuals turns blind evaluation into a verifiable receipt.</div>
+  <div class="takeaway"><div class="tk-h">Monitor leakage automatically on every run</div>Enforcing directory hygiene, AST checks, and acoustic sum residuals turns blind evaluation into a verifiable receipt.</div>
 </div>
 
 <p class="pp-section-num">Scope &amp; limitations</p>

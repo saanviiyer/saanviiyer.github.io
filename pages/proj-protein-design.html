@@ -1,6 +1,6 @@
 ---
 layout: project
-title: "Auditing protein-design agents"
+title: "Evaluating & monitoring protein-design agents"
 permalink: /projects/protein-design/
 redirect_from:
   - /projects/agent-evals-life-sciences/
@@ -14,7 +14,7 @@ redirect_from:
 authors: "Saanvi S. Subramanian"
 affiliation: "California Institute of Technology, with AITHYRA (co-authored threads with Gabriela Lobinska; verifier and benchmark threads sole-author)"
 shorttitle: "Protein-design agents"
-summary: "A closed-loop protein-design agent proposes edits, scores embeddings, delegates to a verified scorer, and trusts benchmark correlations. Each component passes static validation, then breaks once an optimizer selects on it. Across six computational audits, we measure where those numbers stop holding."
+summary: "A closed-loop protein-design agent proposes edits, scores embeddings, delegates to a verified scorer, and trusts benchmark correlations. Each component passes static validation, then breaks once an optimizer selects on it. Across six evaluations and monitoring studies, we measure where those representations and scores stop holding."
 venues:
   - "Oral, IEEE CIBCB 2026 (PRISM)"
   - "MoML 2026 (MIT)"
@@ -24,9 +24,9 @@ links:
     url: "https://github.com/saanviiyer/PRISM"
   - label: "Identifiability code"
     url: "https://github.com/saanviiyer/action-identifiability"
-  - label: "Audit battery"
+  - label: "Evaluation suite"
     url: "https://github.com/saanviiyer/protein-lm-audits"
-provenance_note: "All experiments are computational audits on published assays (no new wet-lab experiments or harmful sequence generation; action space restricted to characterized mutational processes)."
+provenance_note: "All experiments are computational evaluations on published assays (no new wet-lab experiments or harmful sequence generation; action space restricted to characterized mutational processes)."
 provenance:
   - label: "Models"
     value: "ESM-2 8M and 650M (shared training corpus and tokenization); ESM-C on selection-utility checks"
@@ -38,7 +38,7 @@ provenance:
     value: "41 deep mutational scans (1,800–7,900 variants each) + 5 multi-round campaigns from ProteinGym, FLIP, and PETML"
   - label: "Benchmark corpora"
     value: "70 units: 41 ProteinGym scans, 16 SSMuLA libraries, 3 Rubisco kinetic axes (8,760 single mutants), 10 PETML campaigns"
-  - label: "Proxy audit"
+  - label: "Proxy evaluation"
     value: "504 PET-hydrolase variants (25 studies) and 376 melting-temperature variants (15 studies), evaluated within study"
   - label: "Splits & seeds"
     value: "5 seeds per steering arm, protein-grouped policy split, and 60 trajectories per compute budget"
@@ -53,7 +53,7 @@ provenance:
 
 <figure class="pp-fig">
   <img src="{{ '/assets/images/prism-signature-steering/pipeline-schematic.png' | relative_url }}" alt="Pipeline diagram: a mutational signature samples coding mutations, the wild-type and mutant proteins are embedded with ESM-2, and displacement is measured as the change in cosine distance toward a Pfam family centroid.">
-  <figcaption><strong>Figure 1. The PRISM measurement loop.</strong> Each of 78 COSMIC signatures samples coding substitutions, translates mutants, embeds wild-type and mutant clouds with ESM-2, and scores displacement by cosine distance to 27,481 Pfam family centroids. The six studies below audit each link in this stack under optimization pressure.</figcaption>
+  <figcaption><strong>Figure 1. The PRISM measurement loop.</strong> Each of 78 COSMIC signatures samples coding substitutions, translates mutants, embeds wild-type and mutant clouds with ESM-2, and scores displacement by cosine distance to 27,481 Pfam family centroids. The six studies below evaluate and monitor each link in this stack under optimization pressure.</figcaption>
 </figure>
 
 <!-- ===================== 01: PRISM ===================== -->
@@ -174,13 +174,13 @@ provenance:
 <section class="pp-thread" id="t6" data-nav="Proxies">
   <p class="pj-kicker"><span class="rq-pill">06</span> Do zero-shot protein LM proxies beat simple baselines on measured assays?</p>
   <h3 class="pp-thread-title">On PET-hydrolase activity, ESM-2 650M loses to counting mutations</h3>
-  <p class="pp-thread-sub">protein-lm-audits (Gauntlet, Crosstalk, Shibboleth). Gauntlet poster at AI for Science, NeurIPS 2026.</p>
+  <p class="pp-thread-sub">Gauntlet, Crosstalk, and Shibboleth. Gauntlet poster at AI for Science, NeurIPS 2026.</p>
 
-  <p>Across 504 measured PET-hydrolase variants from 25 studies, within-study zero-shot ESM-2 650M scores correlate with catalytic activity at Spearman 0.01, below hydropathy and far below a plain mutation count at 0.25. Two companion audits show analogous breakdowns: binding specificity degrades rather than improves with scale (<em>Crosstalk</em>), and biosecurity screening proxies degrade sharply at realistic low false-positive operating points (<em>Shibboleth</em>).</p>
+  <p>Across 504 measured PET-hydrolase variants from 25 studies, within-study zero-shot ESM-2 650M scores correlate with catalytic activity at Spearman 0.01, below hydropathy and far below a plain mutation count at 0.25. Two companion evaluations show analogous breakdowns: binding specificity degrades rather than improves with scale (<em>Crosstalk</em>), and biosecurity screening proxies degrade sharply at realistic low false-positive operating points (<em>Shibboleth</em>).</p>
 
   <figure class="pp-fig">
     <img src="{{ '/assets/images/projects/eval/gauntlet-proxy-audit.png' | relative_url }}" alt="Within-study rank correlation for four scorers on PET-hydrolytic activity and melting temperature.">
-    <figcaption><strong>Figure 11. Within-study proxy audit.</strong> Rank correlation across 504 PET-hydrolase variants (25 studies) and 376 melting-temperature variants (15 studies). Zero-shot ESM-2 650M sits near zero on activity (0.01) versus 0.25 for counting mutations.</figcaption>
+    <figcaption><strong>Figure 11. Within-study proxy evaluation.</strong> Rank correlation across 504 PET-hydrolase variants (25 studies) and 376 melting-temperature variants (15 studies). Zero-shot ESM-2 650M sits near zero on activity (0.01) versus 0.25 for counting mutations.</figcaption>
   </figure>
 </section>
 
@@ -194,7 +194,7 @@ provenance:
 
 <p class="pp-section-num">Scope &amp; limitations</p>
 <div class="limitations">
-  <p>All six audits are computational evaluations on published corpora rather than prospective wet-lab campaigns. ESM-2 8M and 650M share training data and tokenization; a 650M Pfam library covers too few clan-restricted families for catalogue-wide PRISM replication. Verifier experiments are offline counterfactual replays across six non-LLM policy classes (LLM-agent transfer is untested; the 33-campaign corpus is an author compilation). Benchmark family offsets are estimated on ProteinGym vs. SSMuLA (where mutation regime confounds family), and the 10-study PETML corpus is underpowered for between-corpus comparisons.</p>
+  <p>All six studies are computational evaluations on published corpora rather than prospective wet-lab campaigns. ESM-2 8M and 650M share training data and tokenization; a 650M Pfam library covers too few clan-restricted families for catalogue-wide PRISM replication. Verifier experiments are offline counterfactual replays across six non-LLM policy classes (LLM-agent transfer is untested; the 33-campaign corpus is an author compilation). Benchmark family offsets are estimated on ProteinGym vs. SSMuLA (where mutation regime confounds family), and the 10-study PETML corpus is underpowered for between-corpus comparisons.</p>
 </div>
 
 <p class="pp-section-num" id="cite">Cite</p>

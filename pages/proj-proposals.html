@@ -12,7 +12,7 @@ thesis: "If a score fails under optimization pressure, an evaluation should be a
 
 <div class="pp-abstract">
   <div class="pp-ab-label">Abstract</div>
-  <p>these are two proposals, not results. the first is a white-box evaluation that looks inside a protein model and asks whether an assay property is recoverable from its internal activations and whether that recovery survives a shift to unfamiliar families. the second is a portable audit that wraps any model-derived score and runs bounded search against it, to see where the score and the actual quality first separate. both carry a fixed safety boundary: benign, already-measured proteins only, no new sequences, and no reusable steering probe. i report no results on this page.</p>
+  <p>these are two proposals, not results. the first is a white-box evaluation that looks inside a protein model and asks whether an assay property is recoverable from its internal activations and whether that recovery survives a shift to unfamiliar families. the second is a portable monitor that wraps any model-derived score and runs bounded search against it, to see where the score and the actual quality first separate. both carry a fixed safety boundary: benign, already-measured proteins only, no new sequences, and no reusable steering probe. i report no results on this page.</p>
 </div>
 
 <section class="pp-thread" id="white-box">
@@ -33,13 +33,13 @@ thesis: "If a score fails under optimization pressure, an evaluation should be a
   </figure>
 </section>
 
-<section class="pp-thread" id="portable-audit">
-  <h3 class="pp-thread-title">a portable audit for proxy-based evaluation under optimization pressure</h3>
+<section class="pp-thread" id="portable-monitor">
+  <h3 class="pp-thread-title">a portable monitor for proxy-based evaluation under optimization pressure</h3>
   <p><span class="venue-badge">proposal</span></p>
 
   <p><strong>the question.</strong> a proxy can correlate with what we care about on ordinary data and become useless once a search learns to exploit it. i want a small set of diagnostics that predict when a learned score will fail under search, and that transfer across domains rather than being tuned to one.</p>
 
-  <p><strong>the proposed method.</strong> the audit has three parts. first, i characterize the proxy by wrapping any model-derived score in one interface and measuring bulk correlation, local ranking in the top tail, sensitivity to cheap covariates, and invariance under counterfactual controls. second, i apply bounded pressure by running several search procedures while enforcing domain-validity constraints, tracking the score, external validity, and distance from the reference distribution at every step, which produces a curve showing where score and validity first separate. third, i test portability by using PRISM as the completed protein instance, then repeating the audit on a text-embedding retrieval task with human-labeled relevance.</p>
+  <p><strong>the proposed method.</strong> the evaluation has three parts. first, i characterize the proxy by wrapping any model-derived score in one interface and measuring bulk correlation, local ranking in the top tail, sensitivity to cheap covariates, and invariance under counterfactual controls. second, i apply bounded pressure by running several search procedures while enforcing domain-validity constraints, tracking the score, external validity, and distance from the reference distribution at every step, which produces a curve showing where score and validity first separate. third, i test portability by using PRISM as the completed protein instance, then repeating the evaluation on a text-embedding retrieval task with human-labeled relevance.</p>
 
   <p><strong>what would falsify it.</strong> my hypothesis is that proxy failures share three early signatures: sensitivity to easy covariates, weak ranking within the top tail, and a widening gap between score and validity under search. if only domain-specific tests predict failure and none of these three transfers between the protein and text settings, the portable claim is false and i report that limit.</p>
 
@@ -51,11 +51,11 @@ thesis: "If a score fails under optimization pressure, an evaluation should be a
 
 <div class="takeaways">
   <div class="takeaway"><div class="tk-h">look inside</div>the white-box evaluation asks whether a representation carries the property, not just whether the output score correlates.</div>
-  <div class="takeaway"><div class="tk-h">push on it</div>the portable audit runs search against a score and watches where it breaks, before the score is trusted.</div>
+  <div class="takeaway"><div class="tk-h">push on it</div>the portable monitor runs search against a score and watches where it breaks, before the score is trusted.</div>
   <div class="takeaway"><div class="tk-h">bounded by design</div>both use benign, measured proteins only, and release nothing that could be repurposed.</div>
 </div>
 
 <p class="pp-section-num">Limitations</p>
 <div class="limitations">
-  <p>these are proposals and report no results. the white-box evaluation still needs its exact probing layer fixed, and the portable audit's transfer claim is untested until it runs in both the protein and the text setting. neither should be cited as a finding.</p>
+  <p>these are proposals and report no results. the white-box evaluation still needs its exact probing layer fixed, and the portable monitor's transfer claim is untested until it runs in both the protein and the text setting. neither should be cited as a finding.</p>
 </div>

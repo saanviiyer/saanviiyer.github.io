@@ -10,7 +10,7 @@ redirect_from:
 authors: "Saanvi S. Subramanian"
 affiliation: "California Institute of Technology"
 shorttitle: "Evaluations under optimization"
-summary: "A benchmark score can look healthy on average and break in the exact top tail an optimizer selects on. Across three measurement audits (benchmark integrity, genomic-to-protein transfer, and white-box interventions), we apply a four-part diagnostic battery before trusting a score."
+summary: "A benchmark score can look healthy on average and break in the exact top tail an optimizer selects on. Across three interpretability and monitoring evaluations (benchmark integrity, genomic-to-protein transfer, and white-box interventions), we apply a four-part diagnostic battery before trusting a score."
 venues:
   - "Benchmark integrity, sequence-model transfer, and white-box evaluation"
 links:
@@ -95,7 +95,7 @@ provenance:
 <section class="pp-thread" id="wmdp" data-nav="Benchmark integrity">
   <p class="pj-kicker"><span class="rq-pill">01</span> How much of a biosecurity benchmark can be solved without reading the question?</p>
   <h3 class="pp-thread-title">WMDP-Bio is 46.5% solvable by picking the longest answer option</h3>
-  <p class="pp-thread-sub">Benchmark integrity audit. Full write-up in <a href="{{ '/writing/evaluating-ai-for-biology/' | relative_url }}">evaluating AI for biology</a>.</p>
+  <p class="pp-thread-sub">Benchmark integrity evaluation. Full write-up in <a href="{{ '/writing/evaluating-ai-for-biology/' | relative_url }}">evaluating AI for biology</a>.</p>
 
   <p>Evaluating WMDP-Bio with rules that never read the question prompt shows that always picking the longest of four answer choices scores 46.5% (against 25% chance), and a classifier trained solely on option text reaches 34.6%. Benchmarked across all 57 MMLU subjects under the same test, WMDP-Bio sits at the 96.5th percentile for option-only solvability. Only aggregate figures are reported here, with no item text or exploitation recipes.</p>
 
@@ -109,7 +109,7 @@ provenance:
 <section class="pp-thread" id="biologos" data-nav="Transfer">
   <p class="pj-kicker"><span class="rq-pill">02</span> Does a large genomic model transfer zero-shot to protein fitness?</p>
   <h3 class="pp-thread-title">Evo 2 7B is statistically indistinguishable from BLOSUM62 across 25 DMS assays</h3>
-  <p class="pp-thread-sub">biologos: cross-modality transfer audit across DNA and protein language models.</p>
+  <p class="pp-thread-sub">biologos: cross-modality transfer evaluation across DNA and protein language models.</p>
 
   <p>Matched across 25 deep mutational scanning assays, Evo 2 7B achieves a mean Spearman correlation of 0.266, a +0.038 lead over the free BLOSUM62 substitution matrix (0.228) whose confidence interval includes zero, behind a five-feature chemistry ridge and well below ESM-2 650M (0.466). Nucleotide Transformer models show no usable signal at any tested scale. Frameshift and reverse-complement controls also falsified earlier apparent reading-frame and context-transfer signals as composition effects.</p>
 
@@ -125,10 +125,10 @@ provenance:
   <h3 class="pp-thread-title">Six of twelve white-box claims invert once the right control is enforced</h3>
   <p class="pp-thread-sub">White-box evaluation in ESM-2 and HyenaDNA. Full project page at <a href="{{ '/projects/protein-interpretability/' | relative_url }}">interpreting protein language models</a> and write-up in <a href="{{ '/writing/interpretability/' | relative_url }}">interpretability</a>.</p>
 
-  <p>We audited where functional fitness information becomes causally accessible in ESM-2 (33 layers), whether attributed sparse dictionary atoms carry the effect, and whether nucleotide representation probes discriminate at all, strictly within benign, published proteins with no novel sequence generation or released steering probes.</p>
+  <p>We probed and monitored where functional fitness information becomes causally accessible in ESM-2 (33 layers), whether attributed sparse dictionary atoms carry the effect, and whether nucleotide representation probes discriminate at all, strictly within benign, published proteins with no novel sequence generation or released steering probes.</p>
 
   <div class="nv-table-wrap">
-    <p class="nv-table-cap">Audit summary: initial white-box claim vs. matched control</p>
+    <p class="nv-table-cap">Evaluation summary: initial white-box claim vs. matched control</p>
     <table class="nv-table">
       <thead><tr><th>Claim</th><th>Effect</th><th>Against control</th></tr></thead>
       <tbody>
@@ -155,7 +155,7 @@ provenance:
 
 <p class="pp-section-num" id="takeaways">Key takeaways</p>
 <div class="takeaways">
-  <div class="takeaway"><div class="tk-h">Audit option artifacts</div>46.5% of WMDP-Bio is solvable from option length alone (96.5th percentile vs. MMLU), inflating capability certificates.</div>
+  <div class="takeaway"><div class="tk-h">Monitor option artifacts</div>46.5% of WMDP-Bio is solvable from option length alone (96.5th percentile vs. MMLU), inflating capability certificates.</div>
   <div class="takeaway"><div class="tk-h">Compare against free baselines</div>Evo 2 7B does not statistically clear BLOSUM62 on protein fitness across 25 matched DMS assays.</div>
   <div class="takeaway"><div class="tk-h">Validate the instrument first</div>A reading-frame test passed by a Markov chain and a steering vector that manufactures wrong confidence are measurement failures, not model findings.</div>
   <div class="takeaway"><div class="tk-h">Next steps</div>Wider protein panels, dose-free interchange interventions, learned directions, and top-k dictionary attribution sweeps.</div>
@@ -163,5 +163,5 @@ provenance:
 
 <p class="pp-section-num">Scope &amp; limitations</p>
 <div class="limitations">
-  <p>Each audit is scoped to the specific benchmarks, model families, and assay panels tested, and several comparisons share assays (making intervals optimistic where dependent). White-box causal depth findings apply to ESM-2 protein representations only until direct nucleotide interventions exist; passing or failing the reading-frame probe is a finding about the test rather than proof that genomic models lack frame representations.</p>
+  <p>Each evaluation is scoped to the specific benchmarks, model families, and assay panels tested, and several comparisons share assays (making intervals optimistic where dependent). White-box causal depth findings apply to ESM-2 protein representations only until direct nucleotide interventions exist; passing or failing the reading-frame probe is a finding about the test rather than proof that genomic models lack frame representations.</p>
 </div>

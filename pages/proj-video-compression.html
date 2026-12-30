@@ -28,7 +28,7 @@ provenance:
     value: "36 bench clips stratified evenly across all 6 bench plates (Plates 1, 2, 3, 4, 5, 9; 3 frames @ 1920&times;1080 color; 12–100 KB budgets) decoded directly into the unmodified fpvgrid + wide/narrow 96-well CNN reader scored clip-by-clip without sequence-order priors (Run 15)"
   - label: "TED 11-speaker lip ROI"
     value: "22 medium-shot 768&times;432 color clips across 11 genuinely distinct TED speakers (2 off-center clips/speaker, strict 11-fold leave-one-speaker-out + speaker-clustered bootstrap), evaluated on mouth-ROI MSE (8–135 KB) and unmodified MediaPipe FaceLandmarker 40-point lip geometry at 8–27 KB (Run 17)"
-  - label: "Baselines audited"
+  - label: "Baselines evaluated"
     value: "Uniform 8–32 frames at matched bytes, x264 AQ-off (MBQ_AQ=0), spectral-residual saliency, pixel-motion maps, fixed centre/mean-position priors, hard &plusmn;12 cliffs across all backbones, top-p foreground patch pruning, and non-learned block-averaged frame differences"
 ---
 
@@ -86,7 +86,7 @@ provenance:
   <h3 class="pp-thread-title">Catching two spatial confounds and hitting the accuracy–aggressiveness wall</h3>
   <p class="pp-thread-sub">Runs 4–8, 9B, and 11–11b: Broadcast diving vs. moving-camera FPV pipetting (18 clips, 7 held-out plates, 137 marked moments).</p>
 
-  <p>Per-macroblock QP maps work mechanically (&minus;6 QP on 8 of 64 blocks cuts block MSE 2.3&times;, 90 &rarr; 39), but auditing learned maps against simple priors exposed two spatial confounds:</p>
+  <p>Per-macroblock QP maps work mechanically (&minus;6 QP on 8 of 64 blocks cuts block MSE 2.3&times;, 90 &rarr; 39), but evaluating learned maps against simple priors exposed two spatial confounds:</p>
 
   <ul>
     <li><strong>Centre prior &amp; unsupervised failure (Runs 4–5):</strong> On broadcast diving, a fixed centre box hit 96% (beating 86% learned semantic tokens). Moving to head-mounted FPV pipetting collapsed the centre prior to 21% (oracle tip MSE 22.6 vs. 53.4 plain), while unsupervised Layer-24 maps locked onto background plates and hurt tip MSE (+15 [+5, +26]).</li>

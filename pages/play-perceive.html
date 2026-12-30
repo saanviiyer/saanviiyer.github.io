@@ -399,12 +399,12 @@ details.abstract p { margin: .6rem 0 0; font-size: 16px; line-height: 1.6; max-w
       <h1>World models that keep a stable picture of physical reality</h1>
       <p class="opener">I'm excited about world models and about building more aligned simulations of physical reality, for applications in robotics and scientific reasoning. The world doesn't operate through language. It follows physical laws and constructs, and models that can understand them are better equipped to address the world's critical needs. Perceive is four small labs that run in the browser. Each one asks whether a model holds a stable, physically faithful picture of its world, using measurements borrowed from neuroscience.</p>
       <div class="intro-cols">
-        <div><h2>Generated worlds: what this is</h2><p>A simulated 3D room is rendered twice along the same camera path. One render comes from a ground-truth simulator. The other comes from a stand-in world model that predicts the room from the agent's actions alone and forgets objects that stay out of view too long. The audit reads only the rendered frames and reports how long the model's picture of the room stays consistent, using the place-field analyses used to study the hippocampus. The stand-in model is synthetic and its failures are planted on purpose, so this lab tests the measurement itself. It has not yet been run on a real video world model.</p></div>
+        <div><h2>Generated worlds: what this is</h2><p>A simulated 3D room is rendered twice along the same camera path. One render comes from a ground-truth simulator. The other comes from a stand-in world model that predicts the room from the agent's actions alone and forgets objects that stay out of view too long. The monitor reads only the rendered frames and reports how long the model's picture of the room stays consistent, using the place-field analyses used to study the hippocampus. The stand-in model is synthetic and its failures are planted on purpose, so this lab tests the measurement itself. It has not yet been run on a real video world model.</p></div>
         <div><h2>Why I looked at it</h2><p>A robot trained inside a generated world needs that world to still be there when it turns around. Frame-quality scores do not check this, because they judge short clips and never ask about the return trip. From neurobiology, the standard test for whether an animal holds a stable map is whether its place cells keep the same firing fields when it comes back to an unchanged room. I wanted to see whether the same test gives a useful number for generated environments.</p></div>
       </div>
     </header>
     <aside class="rail">
-      <div class="rail-head"><span class="eyebrow">Controls</span><p>Pick a world model, change how it forgets, and run the audit.</p></div>
+      <div class="rail-head"><span class="eyebrow">Controls</span><p>Pick a world model, change how it forgets, and run the evaluation.</p></div>
       <div class="rail-group">
         <div class="ctl">
           <label for="preset">World model</label>
@@ -423,13 +423,13 @@ details.abstract p { margin: .6rem 0 0; font-size: 16px; line-height: 1.6; max-w
         <div class="ctl"><label for="N">Rollout length <output id="oN"></output></label><input type="range" id="N" min="600" max="2400" step="200"></div>
         <div class="ctl"><label for="E">Training episode <output id="oE"></output></label><input type="range" id="E" min="50" max="1000" step="25"></div>
         <div class="actions">
-          <button class="primary" id="run">Run audit</button>
+          <button class="primary" id="run">Run evaluation</button>
           <button id="layout">New room</button>
           <button id="undo">Remove object</button>
         </div>
       </div>
       <div class="rail-group">
-        <div class="verdict"><span class="pill idle" id="pill">Running</span><h3 id="vtitle">Auditing the default rollout…</h3></div>
+        <div class="verdict"><span class="pill idle" id="pill">Running</span><h3 id="vtitle">Evaluating the default rollout…</h3></div>
         <div class="mlist">
           <div class="metric"><span class="k">Memory horizon</span><span class="v" id="mH">–</span><span class="d" id="mHd">Revisit gap at which the model has lost a fifth of its short-gap consistency.</span></div>
           <div class="metric"><span class="k">Remapping index</span><span class="v" id="mR">–</span><span class="d" id="mRd">0 = as stable as the simulator, 1 = no better than shuffled.</span></div>
@@ -439,7 +439,7 @@ details.abstract p { margin: .6rem 0 0; font-size: 16px; line-height: 1.6; max-w
       </div>
       <details class="how">
         <summary>How it works</summary>
-        <p>The world model here is a controlled stand-in. It re-imagines objects that stay out of view past the memory limit, and its camera drifts. Planting known failures shows whether the audit catches them before it is pointed at a real checkpoint.</p>
+        <p>The world model here is a controlled stand-in. It re-imagines objects that stay out of view past the memory limit, and its camera drifts. Planting known failures shows whether the monitor catches them before it is pointed at a real checkpoint.</p>
         <p><b>View cells.</b> Frames are downsampled to 24×18 colour pixels. 64 units each respond to one reference view, exp(−(1−cos)/τ). One bank reads both sources.</p>
         <p><b>Spatial information.</b> Skaggs bits over a 10×10 room grid, against 40 circular shifts of each activity trace.</p>
         <p><b>Remapping.</b> Split-half rate-map correlation, scaled between the simulator (0) and a shuffle null (1). The room never changes, so any change is spurious.</p>
@@ -466,7 +466,7 @@ details.abstract p { margin: .6rem 0 0; font-size: 16px; line-height: 1.6; max-w
         </div>
       </div>
       <div class="panels">
-        <div class="card"><div class="tag" style="margin-bottom:.6rem">Read-out</div><ol class="why" id="why"><li>Waiting for the audit to finish.</li></ol></div>
+        <div class="card"><div class="tag" style="margin-bottom:.6rem">Read-out</div><ol class="why" id="why"><li>Waiting for the evaluation to finish.</li></ol></div>
         <div class="card"><div class="tag" style="margin-bottom:.6rem">Planted-failure log <i>validation only</i></div><div class="log" id="log">No events yet.</div></div>
       </div>
     </div>
@@ -690,20 +690,20 @@ details.abstract p { margin: .6rem 0 0; font-size: 16px; line-height: 1.6; max-w
       <div class="about-grid">
         <div>
           <h3>From video to an environment you can walk back into</h3>
-          <p>A video world model can look photoreal frame by frame and still be unusable as an environment. Frame metrics such as FVD score short clips and never ask about the return trip. The generated-worlds audit extends to real posed video:</p>
+          <p>A video world model can look photoreal frame by frame and still be unusable as an environment. Frame metrics such as FVD score short clips and never ask about the return trip. The generated-worlds monitor extends to real posed video:</p>
           <ol class="steps">
             <li><b>Poses</b> from the action stream, or structure-from-motion for raw video.</li>
             <li><b>Revisit graph</b> of frame pairs close in pose and far apart in time.</li>
             <li><b>Features</b> from a frozen self-supervised encoder in place of pixels.</li>
-            <li><b>Audit</b>: memory horizon, remapping and per-region stability, each with a null.</li>
+            <li><b>Monitor</b>: memory horizon, remapping and per-region stability, each with a null.</li>
             <li><b>Build</b>: fuse only consistent regions into 3D (e.g. Gaussian splats); re-anchor the rest.</li>
           </ol>
         </div>
         <div>
           <h3>Next experiments</h3>
           <ol class="steps">
-            <li>Run the audit on real checkpoints and report memory horizon next to FVD.</li>
-            <li>Validate it: train one navigation policy inside rollouts from checkpoints with different horizons and test transfer to the reference simulator. The audit is only useful if horizon predicts transfer, and that test can fail.</li>
+            <li>Run the evaluation on real checkpoints and report memory horizon next to FVD.</li>
+            <li>Validate it: train one navigation policy inside rollouts from checkpoints with different horizons and test transfer to the reference simulator. The evaluation is only useful if horizon predicts transfer, and that test can fail.</li>
             <li>Ablate a learned model's action, observation and memory pathways and match its rollouts against the fly-compass lesion atlas.</li>
             <li>Test pose-indexed memory against plain longer context at matched compute.</li>
           </ol>
@@ -713,9 +713,9 @@ details.abstract p { margin: .6rem 0 0; font-size: 16px; line-height: 1.6; max-w
       <h3 class="about-sub">Prior work this builds on</h3>
       <div class="work">
         <article><div class="venue"><b>RoBoWoMo</b>IEEE IROS 2026 workshop, poster and lightning talk</div><div><p>Blackout training makes a faithful heading ring emerge in action-conditioned world models with no pose supervision: 0.860 fidelity for the lowest blackout model against 0.613 for the best control, across 36 models with no overlap. <a href="#robowomo">Runs live in the RoBoWoMo tab.</a></p></div></article>
-        <article><div class="venue"><b>Scaffold WM</b>in progress</div><div><p>A small world model joined to a hippocampus-style memory, after the spatial-scaffold account of Chandra, Sharma, Chaudhuri and Fiete (Nature 2025). It targets the forgetting the generated-worlds audit measures.</p></div></article>
+        <article><div class="venue"><b>Scaffold WM</b>in progress</div><div><p>A small world model joined to a hippocampus-style memory, after the spatial-scaffold account of Chandra, Sharma, Chaudhuri and Fiete (Nature 2025). It targets the forgetting the generated-worlds monitor measures.</p></div></article>
         <article><div class="venue"><b>NeuroDev WM</b>in progress</div><div><p>What fixes the order in which world-model capabilities emerge, compared with rodent head-direction development. Appearance arrives near step 8, the heading coordinate between steps 63 and 106.</p></div></article>
-        <article><div class="venue"><b>CortSeer</b>ECCV &amp; NeurIPS 2026 workshop orals</div><div><p>Routing clinical brain-lesion decisions on self-agreement instead of confidence: 88.4% against 70.0% accuracy at 40% coverage. The generated-worlds audit applies the same idea: agreement with itself at a revisit beats how good one frame looks.</p></div></article>
+        <article><div class="venue"><b>CortSeer</b>ECCV &amp; NeurIPS 2026 workshop orals</div><div><p>Routing clinical brain-lesion decisions on self-agreement instead of confidence: 88.4% against 70.0% accuracy at 40% coverage. The generated-worlds monitor applies the same idea: agreement with itself at a revisit beats how good one frame looks.</p></div></article>
         <article><div class="venue"><b>Noema</b>Manraj Mondair, open source (MIT)</div><div><p>Neural population modelling for brain–computer interfaces: 0.367 bits per spike on NLB MC_Maze, 94% of a known-condition oracle, with the remaining gap argued to be information the observed neurons lack. <a href="#noema">Rebuilt as a synthetic lab in the Noema tab.</a> <a href="https://github.com/manrajmondair/noema" target="_blank" rel="noopener">Code</a>.</p></div></article>
         <article><div class="venue"><b>Neuro-VLA IB</b>pilot</div><div><p>Ring and grid latents in language-conditioned world models. The pilot came back negative and was reported that way: a neural analogy has to beat its control.</p></div></article>
       </div>
@@ -918,7 +918,7 @@ mapC.addEventListener("click", e => {
   if (Math.abs(x) > 3.6 || Math.abs(z) > 3.6) return;
   layout.push({ x, z, shape: SHAPES[shapeCycle++ % 3], color: PALETTE[layout.length % PALETTE.length], scale: 1.0 });
   live = null; drawMap(); idlePreview();
-  $("#readout").textContent = `Room has ${layout.length} objects. Run the audit to test the new layout.`;
+  $("#readout").textContent = `Room has ${layout.length} objects. Run the evaluation to test the new layout.`;
 });
 $("#undo").addEventListener("click", () => { if (running || !layout.length) return; layout.pop(); live = null; drawMap(); idlePreview(); $("#readout").textContent = `Room has ${layout.length} objects.`; });
 $("#layout").addEventListener("click", () => { if (running) return; layoutSeed++; layout = makeLayout(layoutSeed); live = null; drawMap(); runAudit(); });
@@ -1017,7 +1017,7 @@ async function runAudit() {
   renderResults(res);
   $("#readout").textContent = `Done, ${N} frames, ${res.nPairs.toLocaleString()} revisit pairs, ${layout.length} objects`;
   running = false;
-  $("#run").textContent = "Run audit"; ["#run", "#layout", "#undo"].forEach(s => $(s).disabled = false);
+  $("#run").textContent = "Run evaluation"; ["#run", "#layout", "#undo"].forEach(s => $(s).disabled = false);
 }
 
 // ---------- analysis ----------
@@ -1176,12 +1176,12 @@ function renderResults(R) {
     : `<b>Spurious remapping:</b> split-half map correlation drops from ${R.Sg.toFixed(2)} in the simulator to ${R.Sw.toFixed(2)} in the model, with nothing in the room changed. Remapping index ${R.remap.toFixed(2)}.`);
   why.push(`<b>Spatial information:</b> ${R.sigG} of ${R.K} units carry significant position information on the simulator's frames and ${R.sigW} on the model's (circular-shift null, p &lt; .05). ${R.sigW >= R.sigG - 3 ? "Units can still be spatial while the map underneath them moves, which is why stability is the stronger test." : "The model's frames lose position information outright."}`);
   why.push(cls === "good"
-    ? `<b>Decision:</b> horizon ${cens ? "&gt;" : ""}${hz} frames against a ${E}-frame episode. Safe to train in, as far as this audit can tell.`
+    ? `<b>Decision:</b> horizon ${cens ? "&gt;" : ""}${hz} frames against a ${E}-frame episode. Safe to train in, as far as this monitor can tell.`
     : `<b>Fix to try:</b> store what the agent has seen in a pose-indexed memory and re-render it on revisit, or cap episodes below ${hz} frames and re-anchor to a real observation between them.`);
   $("#why").innerHTML = why.map(s => `<li>${s}</li>`).join("");
 
   const ev = R.events;
-  if (!ev.length) $("#log").textContent = "No planted failures. The audit should report this model as consistent.";
+  if (!ev.length) $("#log").textContent = "No planted failures. The evaluation should report this model as consistent.";
   else {
     const byKind = {}; ev.forEach(e => byKind[e.kind] = (byKind[e.kind] || 0) + 1);
     const meanGone = ev.reduce((a, e) => a + e.gone, 0) / ev.length;

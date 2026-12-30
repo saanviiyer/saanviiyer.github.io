@@ -11,8 +11,15 @@ description: >-
   {% comment %} The back-of-envelope sketches moved to /more-me/ on request. {% endcomment %}
   <div class="home-grid">
     <aside class="home-aside">
-      <div class="home-photo-wrap">
-        <img class="home-photo" src="{{ '/assets/images/saanvi.jpg' | relative_url }}" alt="Saanvi Skanda Subramanian" width="570" height="760">
+      <div class="home-photo-wrap" id="home-photo-flip" tabindex="0" role="button" aria-label="Hover or tap to flip portrait and watch a dark-pink pen sketch">
+        <div class="home-photo-flipper">
+          <div class="home-photo-face home-photo-front">
+            <img class="home-photo" src="{{ '/assets/images/saanvi.jpg' | relative_url }}" alt="Saanvi Skanda Subramanian" width="570" height="760">
+          </div>
+          <div class="home-photo-face home-photo-back" aria-hidden="true">
+            <svg class="home-sketch-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"></svg>
+          </div>
+        </div>
       </div>
       <div class="home-card">
         <p class="home-card-name">saanvi s. subramanian</p>
@@ -35,13 +42,9 @@ description: >-
 
       <p>i'm saanvi, and i'm studying computer science and neurobiology at caltech. i am excited about frontier ai and its positive applications in science, specifically neuroscience, biology, and research. recently, i've been curious about alignment<sup id="ref1"><a href="#fn1">1</a></sup> and interpretability, models that can understand world mechanics, and the safe interfacing of human minds and machines.</p>
 
-      <h2 class="home-subhead">research &amp; labs</h2>
-
       <p>currently, i'm part of the <a href="https://www.yisongyue.com/about" target="_blank" rel="noopener">yue crew</a> working on interpretability-guided video encoder architectures, and working on computational de novo enzyme design with the <a href="https://fhalab.caltech.edu/" target="_blank" rel="noopener">arnold lab</a>. i also started the caltech neuro club and connect with ambitious, humble founders as an <a href="https://www.ovofund.com/" target="_blank" rel="noopener">ovo fund</a> campus associate.</p>
 
       <p>previously, i worked jointly with the <a href="https://www.vision.caltech.edu/" target="_blank" rel="noopener">perona lab</a> and <a href="https://pachterlab.github.io/" target="_blank" rel="noopener">pachter lab</a> at caltech, completed a summer research fellowship in clinical neurotech with <a href="https://radiology.stanford.edu/" target="_blank" rel="noopener">stanford radiology</a>, and spent two summers at the <a href="https://www.seattlechildrens.org/directory/siobhan-pattwell/" target="_blank" rel="noopener">pattwell lab</a> in the <a href="https://www.seattlechildrens.org/research/centers-programs/childhood-cancer/" target="_blank" rel="noopener">ben towne center for childhood cancer</a> at seattle children's. i'm advised by <a href="https://meisterlab.caltech.edu/" target="_blank" rel="noopener">markus meister</a>.</p>
-
-      <h2 class="home-subhead">outside the lab</h2>
 
       <p>in my free time, i love listening to music<sup id="ref2"><a href="#fn2">2</a></sup> and dj-ing, <a href="https://www.instagram.com/sundamusingh/" target="_blank" rel="noopener">singing and songwriting</a><sup id="ref3"><a href="#fn3">3</a></sup>, and playing tennis<sup id="ref4"><a href="#fn4">4</a></sup>. i sing in caltech's a cappella group, <a href="https://www.instagram.com/ooc.caltech/" target="_blank" rel="noopener">out of context</a>, and enjoy being a <a href="http://wellness.caltech.edu/advocate-programs/peer-advocate" target="_blank" rel="noopener">peer advocate</a> at caltech. doing impactful work on interesting problems, retaining my childlike curiosity, putting my soul into things, and being surrounded by creativity matter deeply to me. <a class="home-statement-link" href="{{ '/pages/personal-statement/' | relative_url }}">read more of my personal statement &rarr;</a></p>
 
@@ -74,8 +77,8 @@ description: >-
               <img src="{{ '/assets/images/projects/medical-image-interp/fig2_cift_dissociation.png' | relative_url }}" alt="CIFT dissociation in 3D brain MRI" loading="lazy">
             </a>
             <div class="home-pub-body">
-              <h3 class="home-pub-title"><a href="{{ '/projects/medical-image-interp/' | relative_url }}">Auditing Hidden Signals in 3D Brain MRI: CIFT &amp; BrainLesionBench</a></h3>
-              <p class="home-pub-desc">Follow-up to Goodfire &amp; Mayo Clinic's CIFT in an unfrozen 3D nnU-Net: cuts lesion site reliance 3.8&times; (site AUROC 0.9967) and unseen-hospital false positives 35%, plus a 9,800-call VLM floor audit.</p>
+              <h3 class="home-pub-title"><a href="{{ '/projects/medical-image-interp/' | relative_url }}">Interpreting Hidden Signals in 3D Brain MRI: CIFT &amp; BrainLesionBench</a></h3>
+              <p class="home-pub-desc">Follow-up to Goodfire &amp; Mayo Clinic's CIFT in an unfrozen 3D nnU-Net: cuts lesion site reliance 3.8&times; (site AUROC 0.9967) and unseen-hospital false positives 35%, plus a 9,800-call VLM floor evaluation.</p>
               <p class="home-pub-meta">3D medical image interpretability, 3-site LOSO &amp; BrainLesionBench</p>
               <div class="home-pub-links">
                 <a href="{{ '/projects/medical-image-interp/' | relative_url }}">[project]</a>
@@ -119,7 +122,7 @@ description: >-
             </a>
             <div class="home-pub-body">
               <h3 class="home-pub-title"><a href="{{ '/projects/clinical-ml/' | relative_url }}">Clinical AI for Brain Lesions</a></h3>
-              <p class="home-pub-desc">An anatomical localization prior recovers 14 of 25 epileptogenic lesions missed by an image-only 3D detector, alongside audits of EEG routing and clinical ML evaluation failures.</p>
+              <p class="home-pub-desc">An anatomical localization prior recovers 14 of 25 epileptogenic lesions missed by an image-only 3D detector, alongside monitoring of EEG routing and clinical ML evaluation failures.</p>
               <p class="home-pub-meta">Brain Informatics 2026; Oral at AI4M3D (ECCV 2026) &amp; RCMLR (NeurIPS 2026)</p>
               <div class="home-pub-links">
                 <a href="{{ '/projects/clinical-ml/' | relative_url }}">[project]</a>
@@ -134,8 +137,8 @@ description: >-
               <img src="{{ '/assets/images/projects/agentevals/identifiability-signatures.png' | relative_url }}" alt="Protein-design agent identifiability signatures" loading="lazy">
             </a>
             <div class="home-pub-body">
-              <h3 class="home-pub-title"><a href="{{ '/projects/protein-design/' | relative_url }}">Auditing Protein-Design Agents</a></h3>
-              <p class="home-pub-desc">Six computational audits of scorers, trust gates, verifiers, and zero-shot proxies under closed-loop selection in de novo protein design.</p>
+              <h3 class="home-pub-title"><a href="{{ '/projects/protein-design/' | relative_url }}">Evaluating &amp; Monitoring Protein-Design Agents</a></h3>
+              <p class="home-pub-desc">Six evaluations and monitoring tests of scorers, trust gates, verifiers, and zero-shot proxies under closed-loop selection in de novo protein design.</p>
               <p class="home-pub-meta">Oral at IEEE CIBCB 2026; MoML 2026; NeurIPS 2026 workshops</p>
               <div class="home-pub-links">
                 <a href="{{ '/projects/protein-design/' | relative_url }}">[project]</a>
@@ -201,3 +204,4 @@ description: >-
     </div>
   </div>
 </section>
+<script src="{{ '/assets/js/portrait-sketch.js' | relative_url }}?v=20261229a" defer></script>

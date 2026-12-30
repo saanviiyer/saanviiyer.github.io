@@ -26,8 +26,8 @@
   link: "https://github.com/saanviiyer/plimsoll"
   cats: ["ai", "eng"]
   bullets:
-    - "A command-line auditor that holds a research repository against twenty-two methodology gates (trivial baselines, verified nulls, decisive controls, named confounds, printed denominators) and reports where it first fails them, with the quoted evidence each verdict rests on."
-    - "Three tiers: a static check that needs no API key, a Claude-backed adjudicator that runs one prompt-cached call per gate, and an evaluation harness that scores the auditor against instances built to the same standard it audits for."
+    - "A command-line methodology monitor that holds a research repository against twenty-two methodology gates (trivial baselines, verified nulls, decisive controls, named confounds, printed denominators) and reports where it first fails them, with the quoted evidence each verdict rests on."
+    - "Three tiers: a static check that needs no API key, a Claude-backed adjudicator that runs one prompt-cached call per gate, and an evaluation harness that scores the monitor against instances built to the same standard it checks for."
     - "Separates \"does not apply\" from \"fails\" as distinct verdict states, so an inapplicable gate is never scored as a miss, and turns its own gates on itself. CI re-runs the tool under two interpreter hash seeds and fails the build if the output differs."
     - "Built to be run, with pre-flight checks that catch semantically unsafe lab protocols and a zero-trust sandbox with its own red team for agents doing variant-effect work."
 
@@ -70,7 +70,7 @@
   link: ""
   cats: ["ai", "compbio"]
   bullets:
-    - "An audit harness for protein design. It stress-tests the fitness proxies that generative pipelines optimize against, checking them for trivial-baseline dominance and reward-hacking before an objective is trusted."
+    - "An evaluation harness for protein design. It stress-tests the fitness proxies that generative pipelines optimize against, checking them for trivial-baseline dominance and reward-hacking before an objective is trusted."
     - "Scores coverage of the viable set, not only ranking averages. Someone probing a detector needs one viable thing it misses, while the detector needs the whole viable space handled."
 
 - title: "Self-Defeating Surrogates"

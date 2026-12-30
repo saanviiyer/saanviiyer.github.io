@@ -22,7 +22,7 @@ excerpt: "Passive CoT monitoring and post-hoc probes fail for one shared reason:
 
 Researchers usually treat passive Chain-of-Thought (CoT) monitoring and post-hoc mechanistic interpretability (linear probes, post-hoc SAEs) as separate fields. Both fail for one shared reason: **an unmonitored residual side-channel $H_t^\perp$**.
 
-When we only audit a model after training, or supervise a monitored slot $S_t$ without closing $H_t^\perp$, a capable model builds a fake front end. Its prose or linear probe looks 100% readable while the real computation runs silently through $H_t^\perp$.
+When we only inspect a model after training, or supervise a monitored slot $S_t$ without closing $H_t^\perp$, a capable model builds a fake front end. Its prose or linear probe looks 100% readable while the real computation runs silently through $H_t^\perp$.
 
 To fix this, we change the architecture and training objective: **train the model to route its intermediate steps through a causal bottleneck** so that $H_t^\perp$ cannot carry task state from one step to the next.
 
