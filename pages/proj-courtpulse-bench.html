@@ -1,0 +1,145 @@
+---
+layout: project
+title: "CourtPulse-Bench: edge ONNX vs. frozen video encoders on real tennis footage"
+permalink: /projects/courtpulse-bench/
+redirect_from:
+  - /projects/courtpulse/
+authors: "Saanvi Skanda Subramanian"
+affiliation: "California Institute of Technology"
+shorttitle: "CourtPulse-Bench"
+math: true
+summary: "A multimodal sports-perception benchmark comparing CourtPulse's 13.2 MB edge ONNX stack (WASB, TrackNetV3, RTMO-t, and 600 to 4800 Hz Audio Impact DSP) against frozen video foundation models (V-JEPA 2 ViT-L, DINOv2-Large, SigLIP-SO400M) and zero-shot Qwen2-VL-2B on synchronized two-camera CalTennis night match footage. The split is sharp: CourtPulse's lightweight edge stack dominates macro rally segmentation (0.961 AUC, 90.9% IoU, 75.0% idle removed at 95% live play kept), whereas fine-grained racket-ball contact verification is a genuine spatiotemporal dynamics task where hitter-cropped V-JEPA 2 jumps +0.231 AUC over full-frame (0.463 to 0.694), fuses with CourtPulse to 0.699 CV-AUC / 0.939 strict temporal holdout, and recovers the full hybrid peak when escalating only 50% of uncertain edge clips."
+venues:
+  - "Synchronized two-camera CalTennis night match benchmark (cameras X1 &amp; X4, 169 s continuous stream + 43 visually verified acoustic events)"
+  - "Edge ONNX perception vs. frozen 3D/2D video encoders, static-frame controls, cross-camera transfer &amp; selective edge-to-cloud escalation"
+provenance_note: "All metrics come directly from benchmark_summary.json on synchronized two-camera CalTennis session 01_28_2026_19_00_ath (cameras X1 and X4). All neural models are evaluated strictly out-of-fold with zero access to CSV motion_score selection metadata."
+provenance:
+  - label: "Benchmark 1 (Contact)"
+    value: "43 unambiguous visually verified acoustic events (16 true racket-ball contacts, 27 non-contacts) in 2.0 s windows ([-1.0 s, +1.0 s]), evaluated under 5-fold stratified CV (1,000x bootstrap 95% CI), strict chronological holdout (26 train &rarr; 17 test), and zero-shot cross-camera transfer (X1 &harr; X4)"
+  - label: "Benchmark 2 (Rally)"
+    value: "169 s audio-synchronized continuous stream (50 Hz bandpass cross-correlation r = 0.424 at exact lag t_X1 = t_X4 + 10.18 s; 13 rallies, 76.3% active play, 97 event bins), strict temporal holdout (first 100 s &rarr; final 69 s) using IoU and Idle Removed @ &ge;95% Live Kept"
+  - label: "Models benchmarked"
+    value: "CourtPulse ONNX (TrackNetV3 1.35 MB, WASB 4.9 MB, RTMO-t 6.9 MB, Audio DSP; 13.2 MB total), frozen V-JEPA 2 ViT-L (8 frames @ 4 Hz, full-frame vs. 2.2x RTMO-t hitter crop), DINOv2-Large, SigLIP-SO400M, zero-shot Qwen2-VL-2B, and static 1-frame controls on Apple Silicon"
+---
+
+<div class="stat-row">
+  <div class="stat"><div class="n">0.961 / 90.9%</div><div class="l">CourtPulse 13.2 MB edge ONNX rally segmentation AUC and IoU (75.0% idle removed at &ge;95% live kept)</div></div>
+  <div class="stat"><div class="n">+0.231 AUC</div><div class="l">RTMO-t hitter-cropped V-JEPA 2 (0.694) vs. full-frame V-JEPA 2 (0.463) on racket-ball contact verification</div></div>
+  <div class="stat"><div class="n">0.650 &rarr; 0.368</div><div class="l">Static 1-frame control collapse on hitter crops, proving true spatiotemporal motion understanding</div></div>
+  <div class="stat"><div class="n">50% escalation</div><div class="l">Routing only the most uncertain 50% of edge clips to cloud V-JEPA 2 hits the full 0.699 hybrid peak at half GPU cost</div></div>
+</div>
+
+<!-- ===================== 01: Contact Verification ===================== -->
+<section class="pp-thread" id="t1" data-nav="Contact verification">
+  <p class="pj-kicker"><span class="rq-pill">01</span> Once an acoustic spike fires, can edge trackers or frozen video encoders verify true racket-ball contact?</p>
+  <h3 class="pp-thread-title">Hitter-cropped V-JEPA 2 jumps +0.231 AUC over full-frame and proves genuine motion dynamics against static controls</h3>
+  <p class="pp-thread-sub">Benchmark 1: 43 visually verified CalTennis acoustic events (16 contact, 27 non-contact), 5-fold stratified CV + strict chronological holdout.</p>
+
+  <p>After an acoustic impact transient fires, separating genuine racket-ball strikes from court bounces, footsteps, or adjacent-court hits breaks simple cues: <code>CourtPulse Audio DSP</code> drops to <strong>0.474 AUC</strong> and <code>WASB</code> drops to <strong>0.352 AUC</strong> on night side-angle footage (where WASB detects a moving ball on only 18.0% of <code>X1</code> frames, compared to 38.9% for CourtPulse's custom 344K-param <code>TrackNetV3Realtime</code>, which reaches 0.588 CV-AUC and the highest single-model cross-camera transfer at <strong>0.653</strong>).</p>
+
+  <p>Cropping to CourtPulse's own <code>RTMO-t</code> player bounding box (2.2&times; padded) transforms frozen <code>V-JEPA 2 ViT-L</code>: contact CV-AUC leaps from <strong>0.463</strong> (full-frame 2&times;2) to <strong>0.694</strong> (hitter-crop 2&times;2), and zero-label latent Jump Surprise jumps from <strong>0.414 to 0.601</strong>. Fusing hitter-cropped V-JEPA 2 with CourtPulse reaches <strong>0.699 CV-AUC</strong> and <strong>0.939 strict chronological holdout AUC</strong>. Crucially, duplicating the center contact frame 8&times; collapses V-JEPA 2 hitter-crop AUC from <strong>0.650 down to 0.368</strong> (and DINOv2-Large to 0.363), proving that racket-ball verification requires genuine 3D spatiotemporal motion where V-JEPA 2 beats 2D encoders (<code>DINOv2-L</code> 0.530, <code>SigLIP</code> 0.495) by 16 to 20 points. Meanwhile, zero-shot <code>Qwen2-VL-2B</code> predicts 100% positives full-frame (0.568 AUC) and exhibits <strong>79.1% option-order inconsistency</strong> on hitter crops (0.600 AUC).</p>
+
+  <div class="nv-table-wrap">
+    <p class="nv-table-cap">Table 1: Fine-grained racket-ball contact verification across 43 visually verified CalTennis events</p>
+    <table class="nv-table">
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th>Family</th>
+          <th>5-Fold CV AUC [95% CI]</th>
+          <th>Strict Temporal AUC</th>
+          <th>Best F1</th>
+          <th>Cross-Cam (X1 &harr; X4)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="nv-ours"><td><strong>Hybrid: CourtPulse + V-JEPA 2 Crop (2&times;2)</strong></td><td>Hybrid Fusion</td><td><strong>0.699</strong> [0.51, 0.87]</td><td><strong>0.939</strong></td><td>0.622</td><td>n/a</td></tr>
+        <tr class="nv-ours"><td><strong>V-JEPA 2 Hitter-Crop (2&times;2)</strong></td><td>V-JEPA 2 Frozen</td><td><strong>0.694</strong> [0.51, 0.87]</td><td>0.712</td><td><strong>0.651</strong></td><td>0.506</td></tr>
+        <tr><td>V-JEPA 2 Hitter-Crop (1 tok)</td><td>V-JEPA 2 Frozen</td><td>0.650 [0.47, 0.84]</td><td>0.803</td><td>0.619</td><td>0.486</td></tr>
+        <tr><td>CourtPulse RTMO-t (pose kinematics)</td><td>CourtPulse ONNX</td><td>0.648 [0.47, 0.81]</td><td>0.439</td><td>0.593</td><td>0.359</td></tr>
+        <tr><td>CourtPulse Full Multimodal</td><td>CourtPulse ONNX</td><td>0.637 [0.46, 0.80]</td><td>0.515</td><td>0.634</td><td>0.447</td></tr>
+        <tr><td>V-JEPA 2 Jump Surprise Crop (0-label)</td><td>V-JEPA 2 (0-label)</td><td>0.601 [0.43, 0.77]</td><td>0.561</td><td>0.619</td><td>n/a</td></tr>
+        <tr><td>Qwen2-VL-2B Hitter-Crop (0-shot)</td><td>Zero-Shot VLM</td><td>0.600 [0.41, 0.78]</td><td>0.371</td><td>0.571</td><td>n/a</td></tr>
+        <tr><td>CourtPulse TrackNetV3 (ball)</td><td>CourtPulse ONNX</td><td>0.588 [0.41, 0.76]</td><td>0.500</td><td>0.581</td><td><strong>0.653</strong></td></tr>
+        <tr><td>DINOv2-Large Hitter-Crop (delta)</td><td>2D Vision Baseline</td><td>0.530 [0.35, 0.73]</td><td>0.515</td><td>0.545</td><td>0.528</td></tr>
+        <tr><td>SigLIP-SO400M Hitter-Crop (mean)</td><td>2D Vision Baseline</td><td>0.495 [0.32, 0.67]</td><td>0.727</td><td>0.566</td><td>0.568</td></tr>
+        <tr><td>CourtPulse Audio DSP</td><td>CourtPulse ONNX</td><td>0.474 [0.30, 0.65]</td><td>0.576</td><td>0.556</td><td>0.398</td></tr>
+        <tr><td>V-JEPA 2 Full-Frame (2&times;2)</td><td>V-JEPA 2 Frozen</td><td>0.463 [0.29, 0.65]</td><td>0.424</td><td>0.545</td><td>0.516</td></tr>
+        <tr><td>V-JEPA 2 Hitter-Crop (STATIC 1-Frame Ctrl)</td><td>Static Control</td><td>0.368 [0.19, 0.54]</td><td>0.530</td><td>0.536</td><td>0.486</td></tr>
+        <tr><td>CourtPulse WASB (ball)</td><td>CourtPulse ONNX</td><td>0.352 [0.19, 0.52]</td><td>0.273</td><td>0.556</td><td>0.468</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/projects/courtpulse-bench/fig1_contact_verification.png' | relative_url }}" alt="Left: out-of-fold contact verification ROC-AUC with 95 percent bootstrap intervals across CourtPulse ONNX models, V-JEPA 2, DINOv2, SigLIP, and Qwen2-VL. Right: spatial crop gain and static 1-frame control collapse.">
+    <figcaption><strong>Figure 1. Fine-grained racket-ball contact verification and spatial/static controls.</strong> Hitter cropping yields a +0.231 AUC gain on V-JEPA 2, while static 1-frame duplication collapses all visual models below chance, verifying genuine spatiotemporal motion sensitivity.</figcaption>
+  </figure>
+</section>
+
+<!-- ===================== 02: Continuous Rally Segmentation ===================== -->
+<section class="pp-thread" id="t2" data-nav="Rally segmentation">
+  <p class="pj-kicker"><span class="rq-pill">02</span> Should a video foundation model replace lightweight edge trackers for macro rally segmentation?</p>
+  <h3 class="pp-thread-title">CourtPulse's 13.2 MB edge stack wins decisively at 0.961 AUC / 90.9% IoU, even without audio</h3>
+  <p class="pp-thread-sub">Benchmark 2: 169-second audio-synchronized continuous dual-camera stream (13 rallies, strict 100 s train &rarr; 69 s unseen test).</p>
+
+  <p>On macro rally segmentation, the ranking flips completely. CourtPulse's 13.2 MB edge ONNX stack reaches <strong>0.961 strict temporal AUC</strong>, <strong>0.989 PR-AUC</strong>, <strong>90.9% IoU</strong>, and removes <strong>75.0% of idle dead time while preserving &ge;95% of live play</strong>. Even stripping audio completely, <code>CourtPulse Visual-Only</code> (<code>WASB + TrackNetV3 + RTMO-t</code>) hits <strong>0.955 AUC / 90.9% IoU / 75.0% Idle@95Live</strong>. Frozen <code>V-JEPA 2 (delta)</code> is the strongest single vision-only foundation baseline at <strong>0.842 AUC / 82.3% IoU</strong> (+0.203 over <code>DINOv2-L delta</code>), while <code>CourtPulse Audio DSP</code> transfers strongest across opposite-side cameras (<strong>0.763 cross-camera AUC</strong> vs. 0.43 to 0.57 for visual-only probes).</p>
+
+  <div class="nv-table-wrap">
+    <p class="nv-table-cap">Table 2: Continuous 169-second rally segmentation and 1 Hz event localization</p>
+    <table class="nv-table">
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th>Strict Temporal AUC</th>
+          <th>PR-AUC</th>
+          <th>Best IoU</th>
+          <th>Idle Removed @ &ge;95% Live</th>
+          <th>Cross-Cam (X1 &harr; X4)</th>
+          <th>1 Hz Event Loc AUC</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="nv-ours"><td><strong>CourtPulse Full Multimodal</strong></td><td><strong>0.961</strong></td><td><strong>0.989</strong></td><td><strong>90.9%</strong></td><td><strong>75.0%</strong></td><td>0.573</td><td>0.808</td></tr>
+        <tr><td>CourtPulse Visual-Only (WASB+TN+RTMO)</td><td>0.955</td><td>0.987</td><td>90.9%</td><td>75.0%</td><td>0.435</td><td>0.799</td></tr>
+        <tr><td>Hybrid: CourtPulse + V-JEPA 2 (delta)</td><td>0.943</td><td>0.983</td><td>88.3%</td><td>62.5%</td><td>0.513</td><td>n/a</td></tr>
+        <tr><td>CourtPulse WASB</td><td>0.897</td><td>0.968</td><td>83.3%</td><td>37.5%</td><td>0.566</td><td><strong>0.847</strong></td></tr>
+        <tr><td>V-JEPA 2 (delta, visual-only)</td><td>0.842</td><td>0.952</td><td>82.3%</td><td>43.8%</td><td>0.443</td><td>0.664</td></tr>
+        <tr><td>CourtPulse Audio DSP</td><td>0.777</td><td>0.905</td><td>76.8%</td><td>0.0%</td><td><strong>0.763</strong></td><td>0.785</td></tr>
+        <tr><td>DINOv2-Large (delta)</td><td>0.639</td><td>0.856</td><td>76.8%</td><td>0.0%</td><td>0.574</td><td>0.597</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/projects/courtpulse-bench/fig2_rally_segmentation.png' | relative_url }}" alt="Top: 169-second synchronized rally probability timeline across CourtPulse Full ONNX, frozen V-JEPA 2 delta, and hybrid fusion. Bottom: strict temporal holdout vs zero-shot cross-camera transfer AUC.">
+    <figcaption><strong>Figure 2. Continuous 169-second rally timeline and cross-camera transfer.</strong> CourtPulse's edge stack tracks active rallies cleanly across the held-out 100 to 169 s window (0.961 AUC), while Audio DSP retains the highest zero-shot transfer across opposite court viewpoints (0.763).</figcaption>
+  </figure>
+</section>
+
+<!-- ===================== 03: Compute Pareto & Selective Escalation ===================== -->
+<section class="pp-thread" id="t3" data-nav="Pareto &amp; escalation">
+  <p class="pj-kicker"><span class="rq-pill">03</span> How should an edge sports system combine lightweight ONNX tracking with a 1.2 GB video encoder?</p>
+  <h3 class="pp-thread-title">Escalating only the most uncertain 30% to 50% of edge clips captures the full hybrid gain at half the cloud cost</h3>
+  <p class="pp-thread-sub">Benchmark 3: Measured Apple Silicon latency, model footprint, and selective edge-to-cloud routing.</p>
+
+  <p>Running <code>V-JEPA 2 ViT-L</code> (1,220 MB, 1,206 ms per 2 s clip on MPS fp16) on every frame is unnecessary when CourtPulse's 13.2 MB edge stack already resolves macro rally boundaries and high-confidence events. Routing only the most uncertain <strong>30%</strong> of CourtPulse edge contact predictions to hitter-cropped <code>V-JEPA 2</code> lifts contact AUC from <strong>0.637 to 0.676</strong>, and escalating <strong>50%</strong> hits the full hybrid peak (<strong>0.699 AUC, 0.651 F1</strong>) at half the cloud GPU cost, while avoiding zero-shot <code>Qwen2-VL-2B</code> (4,400 MB, 3,045 ms, 79.1% option-order flip rate).</p>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/projects/courtpulse-bench/fig3_pareto_and_escalation.png' | relative_url }}" alt="Left: contact verification AUC vs measured wall-clock latency bubble plot scaled by model disk size. Right: selective edge-to-cloud escalation curve showing 50 percent routing reaching the full 0.699 hybrid peak.">
+    <figcaption><strong>Figure 3. Accuracy vs. compute Pareto frontier and selective edge-to-cloud escalation.</strong> Combining lightweight edge ONNX filtering with selective cloud V-JEPA 2 verification on uncertain hitter crops dominates both pure edge and pure VLM pipelines.</figcaption>
+  </figure>
+</section>
+
+<p class="pp-section-num" id="takeaways">Key takeaways</p>
+<div class="takeaways">
+  <div class="takeaway"><div class="tk-h">Keep edge ONNX for macro rallies</div>CourtPulse's 13.2 MB stack hits 0.961 AUC and 90.9% IoU on continuous rally segmentation, far ahead of frozen V-JEPA 2 (0.842).</div>
+  <div class="takeaway"><div class="tk-h">Crop before encoding fine motion</div>Using CourtPulse's own RTMO-t player box lifts V-JEPA 2 contact verification +0.231 AUC, while static controls confirm true 3D motion dynamics.</div>
+  <div class="takeaway"><div class="tk-h">Fuse audio for cross-camera robustness</div>Visual-only probes drop to 0.43 to 0.57 across opposite court viewpoints while Audio DSP retains 0.763 cross-camera transfer.</div>
+  <div class="takeaway"><div class="tk-h">Escalate selectively, skip zero-shot VLMs</div>Escalating 50% of uncertain edge clips recovers the full 0.699 hybrid peak, whereas Qwen2-VL-2B shows 79.1% option-order inconsistency at 3.6&times; the memory.</div>
+</div>
+
+<p class="pp-section-num">Scope &amp; limitations</p>
+<div class="limitations">
+  <p>Contact verification evaluates 43 unambiguous visually verified events from a single synchronized night session (yielding wide 95% bootstrap intervals on CV-AUC), and all latency numbers reflect Apple Silicon MPS/CoreML rather than mobile NPU deployments. Extending the exact same harness to indoor black-court matches and labeled forehand/backhand/spin windows is the direct next step.</p>
+</div>

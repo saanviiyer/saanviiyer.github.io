@@ -274,6 +274,21 @@ permalink: /projects/
       </div>
     </article>
 
+    <article class="rx-item rx-card">
+      <a class="rx-thumb" href="{{ '/projects/courtpulse-bench/' | relative_url }}" aria-label="CourtPulse-Bench: tennis multimodal edge vs video encoder benchmark">
+        <img src="{{ '/assets/images/projects/courtpulse-bench/fig1_contact_verification.png' | relative_url }}" alt="Fine-grained tennis racket-ball contact verification AUC comparing CourtPulse ONNX models, hitter-cropped V-JEPA 2, DINOv2-Large, SigLIP, Qwen2-VL-2B, and static 1-frame controls" loading="lazy">
+        <span class="rx-badge">Tennis Perception</span>
+      </a>
+      <div class="rx-card-body">
+        <h3 class="rx-title"><a href="{{ '/projects/courtpulse-bench/' | relative_url }}">CourtPulse-Bench: tennis contact &amp; rally perception</a></h3>
+        <p class="rx-meta">Two-camera CalTennis night match (169 s continuous stream + 43 verified contact events)</p>
+        <p class="rx-desc">Benchmarks CourtPulse's 13.2 MB edge ONNX stack against frozen V-JEPA 2, DINOv2-Large, SigLIP, and Qwen2-VL-2B. Edge ONNX dominates rally segmentation (0.961 AUC, 90.9% IoU), while hitter-cropped V-JEPA 2 jumps +0.231 AUC on racket-ball contact verification (static control collapses 0.650 &rarr; 0.368) and hits 0.699 hybrid AUC at 50% selective escalation.</p>
+        <div class="rx-card-actions">
+          <a class="rx-cta" href="{{ '/projects/courtpulse-bench/' | relative_url }}">Project page &rarr;</a>
+        </div>
+      </div>
+    </article>
+
   </div>
 
   <h2 class="rx-sec">Publications</h2>
