@@ -205,21 +205,6 @@ permalink: /projects/
     </article>
 
     <article class="rx-item rx-card">
-      <a class="rx-thumb" href="{{ '/projects/decompbench/' | relative_url }}" aria-label="DecompBench audio-visual choral decomposition benchmark">
-        <img src="{{ '/assets/images/projects/decompbench/fig_decompbench_overview.svg' | relative_url }}" alt="DecompBench blind pitch recovery across synth, real human SATB choir, and Ellington jazz choir alongside Soprano, Alto, Tenor, and Bass SI-SDRi breakdown" loading="lazy">
-        <span class="rx-badge">Audio Benchmarks</span>
-      </a>
-      <div class="rx-card-body">
-        <h3 class="rx-title"><a href="{{ '/projects/decompbench/' | relative_url }}">DecompBench: choral &amp; jazz track decomposition</a></h3>
-        <p class="rx-meta">17 SATB pieces (68 tracks), Tier-1C AST anti-leakage firewall PASS</p>
-        <p class="rx-desc">Blind-firewalled benchmark testing 4-part vocal decomposition across popular synth, real human choirs (Cantoria &amp; CSD), and original Ellington-style jazz arrangements. Harmonic masking hits 50.7% F0 RPA vs. 23.9% bandpass while real inner Alto (-8.35 dB) and tight jazz Soprano (-5.75 dB) expose wide headroom.</p>
-        <div class="rx-card-actions">
-          <a class="rx-cta" href="{{ '/projects/decompbench/' | relative_url }}">Project page &rarr;</a>
-        </div>
-      </div>
-    </article>
-
-    <article class="rx-item rx-card">
       <a class="rx-thumb" href="{{ '/projects/evaluations/' | relative_url }}" aria-label="When evaluations become objectives">
         <img src="{{ '/assets/images/wmdp-bio-audit/option-only.png' | relative_url }}" alt="Accuracy of two question-blind rules on WMDP-Bio against the 25 percent chance line: a longest-answer rule at 46.5 percent and a question-blind classifier at 34.6 percent" loading="lazy">
         <span class="rx-badge">Evaluations</span>
@@ -234,6 +219,57 @@ permalink: /projects/
             <a href="{{ '/writing/interpretability/' | relative_url }}">Writing</a>
             <a href="https://github.com/saanviiyer/biologos" target="_blank" rel="noopener">Code</a>
           </div>
+        </div>
+      </div>
+    </article>
+
+  </div>
+
+  <h2 class="rx-sec" id="benchmarks">Benchmarks</h2>
+
+  <div class="rx-grid">
+
+    <article class="rx-item rx-card">
+      <a class="rx-thumb" href="{{ '/writing/braingamesbench/' | relative_url }}" aria-label="BrainGamesBench: visual illusions, reasoning, and metacognition">
+        <img src="{{ '/assets/images/braingamesbench/fig1_inverted_profile.png' | relative_url }}" alt="Paired accuracy chart comparing human psychology baselines against Claude Opus 5.5, Sonnet 5.5, and Haiku 5.5 across mind tricks and simple visual puzzles" loading="lazy">
+        <span class="rx-badge">Cognitive Vision</span>
+      </a>
+      <div class="rx-card-body">
+        <h3 class="rx-title"><a href="{{ '/writing/braingamesbench/' | relative_url }}">BrainGamesBench: mind tricks &amp; visual illusions</a></h3>
+        <p class="rx-meta">80 procedural puzzles, 39 psychology baselines, 140-item Hard &amp; 392-item private splits</p>
+        <p class="rx-desc">Rebuilds challenges from National Geographic's Brain Games to compare human and AI failure modes. Claude Opus and Sonnet 5.5 score 60/60 on rewritten mind tricks (where 67 to 95% of humans fail), drop to 30 to 47.5% on simple static visual puzzles humans solve easily, and stay calibrated (8.0% RMS error).</p>
+        <div class="rx-card-actions">
+          <a class="rx-cta" href="{{ '/writing/braingamesbench/' | relative_url }}">Write-up &amp; demo &rarr;</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="rx-item rx-card">
+      <a class="rx-thumb" href="{{ '/projects/medical-image-interp/#t4' | relative_url }}" aria-label="BrainLesionBench: three-floor brain MRI localization benchmark">
+        <img src="{{ '/assets/images/projects/medical-image-interp/fig2_floors.png' | relative_url }}" alt="BrainLesionBench 7-task by 7-model heatmap comparing MRI accuracy against uniform chance, best constant answer, and matched grey-blank controls" loading="lazy">
+        <span class="rx-badge">Medical Perception</span>
+      </a>
+      <div class="rx-card-body">
+        <h3 class="rx-title"><a href="{{ '/projects/medical-image-interp/#t4' | relative_url }}">BrainLesionBench: brain-MRI lesion localization</a></h3>
+        <p class="rx-meta">700 MRI questions + 700 matched grey blanks, 7 open-weight VLMs (9,800 calls)</p>
+        <p class="rx-desc">Evaluates subtle focal cortical dysplasia and tumor localization across 176 public patients and 7 tasks against three Holm-corrected floors (uniform chance, best fixed answer, and solid-grey controls). Only 1 of 49 VLM cells clears all three floors while stated confidence sits at 92 to 96%.</p>
+        <div class="rx-card-actions">
+          <a class="rx-cta" href="{{ '/projects/medical-image-interp/#t4' | relative_url }}">Benchmark results &rarr;</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="rx-item rx-card">
+      <a class="rx-thumb" href="{{ '/projects/decompbench/' | relative_url }}" aria-label="DecompBench audio-visual choral decomposition benchmark">
+        <img src="{{ '/assets/images/projects/decompbench/fig_decompbench_overview.svg' | relative_url }}" alt="DecompBench blind pitch recovery across synth, real human SATB choir, and Ellington jazz choir alongside Soprano, Alto, Tenor, and Bass SI-SDRi breakdown" loading="lazy">
+        <span class="rx-badge">Auditory Scene Analysis</span>
+      </a>
+      <div class="rx-card-body">
+        <h3 class="rx-title"><a href="{{ '/projects/decompbench/' | relative_url }}">DecompBench: choral &amp; jazz track decomposition</a></h3>
+        <p class="rx-meta">17 SATB pieces (68 tracks), 54 audio-visual QA items, Tier-1C AST anti-leakage firewall PASS</p>
+        <p class="rx-desc">Blind-firewalled benchmark testing 4-part vocal decomposition across popular synth, real human choirs (Cantoria &amp; CSD), and original Ellington-style jazz arrangements. Harmonic masking hits 50.7% F0 RPA vs. 23.9% bandpass while real inner Alto (-8.35 dB) and tight jazz Soprano (-5.75 dB) expose wide headroom.</p>
+        <div class="rx-card-actions">
+          <a class="rx-cta" href="{{ '/projects/decompbench/' | relative_url }}">Project page &rarr;</a>
         </div>
       </div>
     </article>
