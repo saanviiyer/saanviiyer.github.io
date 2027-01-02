@@ -1,6 +1,6 @@
 ---
 layout: project
-title: "When does a visual-token readout predict causal use? LatentLens interpretability across 12 VLMs"
+title: "Do visual-token explanations predict what vision-language models actually use? (LatentLens across 12 VLMs)"
 permalink: /projects/latentlens-vlm-interp/
 redirect_from:
   - /projects/latentlens/
@@ -9,7 +9,7 @@ authors: "Saanvi Skanda Subramanian"
 affiliation: "California Institute of Technology"
 shorttitle: "LatentLens VLM interp"
 math: true
-summary: "Contextual readouts like LatentLens map visual tokens in a vision-language model to nearest-neighbor text embeddings, leaving a persistent minority that appear non-interpretable. Across 12 VLMs (all 9 LatentLens connector models plus Qwen2-VL-2B, SmolVLM-256M, and LLaVA-OneVision-0.5B), we separate descriptive readability, knockout necessity, and content-specific causal use. Massive register seas (23% to 29% of tokens) are CLIP-specific; weak readout cosine does not identify removable tokens (masking the weakest 8 matches in SmolVLM hurts caption NLL more than the strongest 8 by +0.078 nats/token); a 2x2 factorial in OneVision uncovers a +0.168 nats/token redundancy interaction hiding structural function in image_newline tokens; and a pixel-identical counterfactual recoloring test separates zero-transfer sinks from unbound global scene bias while showing that donor LatentLens verbal readout recovers 83% to 90% of target-specific nonlocal color transfer."
+summary: "Contextual readouts like LatentLens map visual tokens in a vision-language model to nearest-neighbor text embeddings, leaving a persistent minority that appear non-interpretable. Across 12 VLMs (all 9 LatentLens connector models plus Qwen2-VL-2B, SmolVLM-256M, and LLaVA-OneVision-0.5B), we separate descriptive readability, knockout necessity, and target-specific answer transfer. Massive register seas (23% to 29% of tokens) are CLIP-specific; weak readout cosine does not identify removable tokens (masking the weakest 8 matches in SmolVLM hurts caption NLL more than the strongest 8 by +0.078 nats/token); a 2x2 factorial in OneVision uncovers a +0.168 nats/token redundancy interaction hiding structural function in image_newline tokens; and a pixel-identical counterfactual recoloring test separates zero-transfer sinks from unbound global scene bias while showing that donor LatentLens verbal readout recovers 83% to 90% of target-specific nonlocal color transfer."
 venues:
   - "Working technical report across 12 VLMs (Qwen2-7B, LLaMA3-8B, OLMo-7B &times; CLIP, DINOv2, SigLIP + Qwen2-VL-2B, SmolVLM-256M, LLaVA-OneVision-0.5B)"
   - "Preregistered SHA-256-locked blinded judgment-first evaluations (&kappa; = 0.87 to 0.92), 2&times;2 redundancy factorial &amp; bit-identical counterfactual patching"
