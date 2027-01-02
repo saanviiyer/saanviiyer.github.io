@@ -1,0 +1,142 @@
+---
+layout: project
+title: "When does a visual-token readout predict causal use? LatentLens interpretability across 12 VLMs"
+permalink: /projects/latentlens-vlm-interp/
+redirect_from:
+  - /projects/latentlens/
+  - /projects/vlm-interp/
+authors: "Saanvi Skanda Subramanian"
+affiliation: "California Institute of Technology"
+shorttitle: "LatentLens VLM interp"
+math: true
+summary: "Contextual readouts like LatentLens map visual tokens in a vision-language model to nearest-neighbor text embeddings, leaving a persistent minority that appear non-interpretable. Across 12 VLMs (all 9 LatentLens connector models plus Qwen2-VL-2B, SmolVLM-256M, and LLaVA-OneVision-0.5B), we separate descriptive readability, knockout necessity, and content-specific causal use. Massive register seas (23% to 29% of tokens) are CLIP-specific; weak readout cosine does not identify removable tokens (masking the weakest 8 matches in SmolVLM hurts caption NLL more than the strongest 8 by +0.078 nats/token); a 2x2 factorial in OneVision uncovers a +0.168 nats/token redundancy interaction hiding structural function in image_newline tokens; and a pixel-identical counterfactual recoloring test separates zero-transfer sinks from unbound global scene bias while showing that donor LatentLens verbal readout recovers 83% to 90% of target-specific nonlocal color transfer."
+venues:
+  - "Working technical report across 12 VLMs (Qwen2-7B, LLaMA3-8B, OLMo-7B &times; CLIP, DINOv2, SigLIP + Qwen2-VL-2B, SmolVLM-256M, LLaVA-OneVision-0.5B)"
+  - "Preregistered SHA-256-locked blinded judgment-first evaluations (&kappa; = 0.87 to 0.92), 2&times;2 redundancy factorial &amp; bit-identical counterfactual patching"
+provenance_note: "Every metric is taken directly from verified experimental runs across COCO val2017 and Visual Genome demo exports. Blinded judgment files were SHA-256-locked prior to running masked forward passes, and pixel-identical counterfactual exteriors passed exact bit-level equality (max replay error 0.000000)."
+provenance:
+  - label: "9-model connector grid"
+    value: "Qwen2-7B, LLaMA3-8B, and OLMo-7B paired with CLIP ViT-L/14-336, DINOv2 ViT-L/14-336, and SigLIP SO400M/14-384 across 60 square-resized COCO val2017 images (34,560 to 43,740 tokens/model) plus 300 letterbox COCO images for OLMo/Qwen switch-token analysis"
+  - label: "Off-the-shelf VLMs"
+    value: "Qwen2-VL-2B-Instruct (30/50/300 COCO images across L0 to L27), SmolVLM-256M-Instruct (50 COCO images, 25 disjoint donor pairs + 12 fresh blinded images), and LLaVA-OneVision-0.5B (12 fresh blinded images + 2&times;2 global-on/off &times; image_newline/right_edge factorial)"
+  - label: "Blinded judgment protocol"
+    value: "Two independent reviewers labeled 96 uniformly sampled cells per model into {local, elsewhere, no_evident_match, uncertain} before any intervention (&kappa; = 0.923 in SmolVLM, 94.8% agreement; &kappa; = 0.871 in OneVision, 91.7% agreement)"
+  - label: "Counterfactual transfer"
+    value: "33 unique COCO val2017 scenes (15 with a second distractor object) recolored Red vs. Blue strictly inside the COCO polygon mask with bit-identical exterior pixels; bidirectional patching at L0 and mid-LLM (L14 Qwen2-VL, L15 SmolVLM)"
+---
+
+<div class="stat-row">
+  <div class="stat"><div class="n">12 VLMs</div><div class="l">All 9 LatentLens connector models (3 LLMs &times; 3 ViTs) plus Qwen2-VL-2B, SmolVLM-256M, and LLaVA-OneVision-0.5B</div></div>
+  <div class="stat"><div class="n">+0.168 nats</div><div class="l">OneVision 2&times;2 redundancy interaction: <code>image_newline</code> looks inert global-ON (&minus;0.029) but jumps to +0.140 global-OFF</div></div>
+  <div class="stat"><div class="n">83% to 90%</div><div class="l">Total nonlocal color transfer recovered from pixel-identical distant tokens by selecting k cells via donor LatentLens readout</div></div>
+  <div class="stat"><div class="n">0.2% to 0.4%</div><div class="l">Counterfactual color transfer in low-cosine distant tokens, despite causing +0.69 logit knockout loss in SmolVLM</div></div>
+</div>
+
+<!-- ===================== 01: Nine-Model Grid ===================== -->
+<section class="pp-thread" id="t1" data-nav="9-model grid">
+  <p class="pj-kicker"><span class="rq-pill">01</span> Are non-interpretable visual tokens just vision-encoder registers?</p>
+  <h3 class="pp-thread-title">Register seas are CLIP-specific, norm inheritance is LLM-specific, and OLMo creates corner switch tokens</h3>
+  <p class="pp-thread-sub">Cross-encoder diagnostics across 9 LatentLens connector models (60 COCO images) plus 300 letterbox images for OLMo-7B and Qwen2-7B.</p>
+
+  <p>Passing 60 COCO images through all three vision encoders and nine connectors from the <a href="https://arxiv.org/abs/2602.00462" target="_blank" rel="noopener">LatentLens</a> suite shows that non-interpretable tokens are not one homogeneous population. Large clumped register seas (<strong>23.2%</strong> raw tokens above 2&times; median norm, 84% background, pairwise cosine 0.932) occur <strong>only with CLIP-L/14</strong>, where Qwen2-7B and LLaMA3-8B connectors amplify them into an 18.4&times; to 20.5&times; bimodal norm gap accounting for 50% to 70% of non-interpretable real-image tokens. By contrast, DINOv2-L/14 produces only sparse classic registers (<strong>0.2%</strong>, ~1.3 tokens/image) and SigLIP-SO400M produces <strong>0.6%</strong> (~4.1 tokens/image), neither collapsing into a constant cluster after any connector (pairwise cosine 0.166 to 0.422).</p>
+
+  <p>Connector norm inheritance is controlled by the LLM backbone: Qwen2-7B and LLaMA3-8B preserve encoder norm rank across all three vision encoders (Spearman $r = +0.534$ to $+0.767$), whereas OLMo-7B decouples or inverts it ($r = -0.315$ on CLIP) and instead creates <strong>~30 position-locked switch tokens</strong> (right corners $(0,23)$ and $(23,23)$ fire in 100% of images regardless of orientation, retrieving <code>"photo"</code> and <code>"photograph"</code> rather than unrelated hub words). Excluding registers, ordinary-norm non-interpretable patches are cleanly separated by low top-1 cosine similarity to the text bank (AUROC 0.935 in <code>olmo-vit</code>, 0.867 in <code>qwen-vit</code> at L16), and blinded review of full Visual Genome demo exports confirms top- vs. bottom-cosine local separation on both DINOv2 (8/10 vs. 2/10) and SigLIP (9/10 vs. 2/10) with significant cross-encoder spatial overlap ($p = 2.76 \times 10^{-7}$ across $10!$ permutations).</p>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/projects/latentlens-vlm-interp/fig1_nine_model_grid.png' | relative_url }}" alt="Three-panel chart across all 9 LatentLens connector models and 3 vision encoders showing high-norm token share (23 to 29 percent only in CLIP), vector collapse pairwise cosine, and Spearman rank correlation with vision encoder norms.">
+    <figcaption><strong>Figure 1. High-norm token diagnostics across all 9 LatentLens connector models and 3 vision encoders (n = 60 COCO images).</strong> Massive background register seas occur only with CLIP-L/14; Qwen2 and LLaMA3 inherit encoder norm order while OLMo decouples or inverts it.</figcaption>
+  </figure>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/projects/latentlens-vlm-interp/fig2_olmo_switch_and_ordinary.png' | relative_url }}" alt="Left and center: 24x24 spatial maps of OLMo-7B + CLIP high-norm switch tokens in landscape vs portrait COCO images showing 100 percent firing in right-side corners. Right: Layer-16 AUROCs separating ordinary-norm non-interpretable tokens.">
+    <figcaption><strong>Figure 2. OLMo-7B + CLIP switch tokens and ordinary-norm fallback cues.</strong> Right-side corners fire in 100% of landscape and portrait images while remaining switch tokens track letterbox bars; among ordinary-norm patches, low top-1 text similarity dominates separation.</figcaption>
+  </figure>
+</section>
+
+<!-- ===================== 02: Qwen2-VL Mechanisms ===================== -->
+<section class="pp-thread" id="t2" data-nav="Qwen2-VL sinks">
+  <p class="pj-kicker"><span class="rq-pill">02</span> What do border tokens and interior non-interpretable tokens actually do inside an off-the-shelf VLM?</p>
+  <h3 class="pp-thread-title">Qwen2-VL-2B hands attention from right-column EOS sinks to top-row sinks while interior tokens converge by L27</h3>
+  <p class="pp-thread-sub">Layer-by-layer attention profiling (n = 30), position-resolved caption NLL interventions (n = 50), and 9-layer trajectory tracking (n = 300).</p>
+
+  <p>In <code>Qwen2-VL-2B-Instruct</code>, border tokens act as <strong>8&times; to 18&times; attention sinks</strong> with a sharp depth handoff: from the first caption token, attention concentrates on the right column in early layers (L0 to L10, peaking at $11.5 \times 10^{-3}$ at L0) before handing off to the top row in mid-to-late layers (L12 to L27, peaking at $8.5 \times 10^{-3}$ at L20). Cross-image transplants reveal distinct roles: transplanting another image's top row rescues <strong>71%</strong> of the top-row knockout penalty (+0.142 down to +0.041 nats/token), whereas transplanting another image's right column has exactly <strong>+0.000</strong> effect while knocking it out makes EOS <strong>&minus;0.247 nats cheaper</strong> (an EOS-calibration sink). Meanwhile, interior non-interpretable tokens are harmless to remove (+0.005 nats/token) and are simply <em>in transit</em>: their unfinished word-piece rate falls from 0.99 (L0) and 0.86 (L16) down to <strong>0.14 at L27</strong> (matching interpretable tokens at 0.13), whereas right-column sinks remain locked on fragments through L27 (0.71).</p>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/projects/latentlens-vlm-interp/fig3_qwen2vl_mechanisms.png' | relative_url }}" alt="Three-panel dissection of Qwen2-VL-2B: layer-by-layer attention handoff from right column to top row, position-resolved caption delta NLL under knockout/mean-replace/transplant, and 9-layer unfinished word-piece trajectory showing interior convergence by L27.">
+    <figcaption><strong>Figure 3. Mechanistic dissection of Qwen2-VL-2B-Instruct.</strong> Border attention hands off cleanly from right column (L0 to L10) to top row (L12 to L27); cross-image top-row transplant rescues 71% of knockout loss; and interior non-interpretable tokens converge to interpretable word-piece rates by L27.</figcaption>
+  </figure>
+</section>
+
+<!-- ===================== 03: Knockout Failures & Redundancy ===================== -->
+<section class="pp-thread" id="t3" data-nav="Knockout &amp; redundancy">
+  <p class="pj-kicker"><span class="rq-pill">03</span> Does weak readout alignment mean a visual token is safe to prune, and does zero knockout cost mean it is useless?</p>
+  <h3 class="pp-thread-title">Weak cosine matches cost more to mask in SmolVLM, and global-view redundancy hides image_newline function in OneVision</h3>
+  <p class="pp-thread-sub">Donor-position and coverage controls in SmolVLM-256M (n = 50), preregistered SHA-256-locked blinded judgment-first masking (96 cells each), and OneVision 2&times;2 redundancy factorial.</p>
+
+  <p>Both naive assumptions fail under controlled testing. In <code>SmolVLM-256M-Instruct</code> (n = 50 COCO images, 25 disjoint donor pairs), masking the <strong>8 weakest LatentLens cosine matches</strong> hurts caption NLL significantly <em>more</em> than masking the 8 strongest matches (<strong>+0.078 nats/token</strong>, 95% CI [+0.032, +0.126]), persisting against donor-position controls (<strong>+0.052</strong>) and COCO object-area-matched controls (<strong>+0.075</strong>, matching object coverage at 34.53% vs. 34.49%). Border importance also flips relative to Qwen2-VL: SmolVLM's bottom row costs +0.082 while its top row is +0.001.</p>
+
+  <p>Under a preregistered, <strong>SHA-256-locked blinded judgment-first protocol</strong> across 12 fresh COCO images (96 cells/model; two independent reviewers achieving $\kappa = 0.923$ in SmolVLM and $\kappa = 0.871$ in LLaVA-OneVision-0.5B before any masked forward pass), single-cell <code>no_evident_match</code> tokens still never cost less to mask than <code>local</code> matches (+0.012 matched / +0.019 all-consensus in SmolVLM; +0.0001 in OneVision). Crucially, a <strong>2&times;2 redundancy factorial</strong> in OneVision (global 729-token view ON vs. OFF &times; masking learned <code>image_newline</code> separators vs. right-edge visual cells) overturns single-condition knockout: <code>image_newline</code> looks inert when the global view is intact (&minus;0.029 nats/token) but jumps to <strong>+0.140 nats/token</strong> once the redundant global view is removed (while right-edge cells stay at +0.0008), yielding a <strong>+0.168 [+0.092, +0.255] interaction</strong>.</p>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/projects/latentlens-vlm-interp/fig5_offtheshelf_controls.png' | relative_url }}" alt="Three-panel controlled off-the-shelf VLM evaluation: SmolVLM weak-8 vs strong-8 and matched controls, blinded judgment-first single-cell masking in SmolVLM and OneVision, and OneVision 2x2 factorial showing +0.168 redundancy interaction for image_newline tokens.">
+    <figcaption><strong>Figure 4. Dissociating readability, single-condition knockout, and structural redundancy.</strong> Left: weak cosine matches cost more to mask in SmolVLM across all controls. Center: SHA-256-locked blinded consensus never favors pruning <code>no_evident_match</code>. Right: removing OneVision's redundant 729-token global view exposes genuine structural necessity in <code>image_newline</code>.</figcaption>
+  </figure>
+</section>
+
+<!-- ===================== 04: Counterfactual Pixel-Identical Transfer ===================== -->
+<section class="pp-thread" id="t4" data-nav="Counterfactual transfer">
+  <p class="pj-kicker"><span class="rq-pill">04</span> Same background pixels, different answer: when does a verbal readout predict content-specific causal transfer?</p>
+  <h3 class="pp-thread-title">Donor LatentLens readout recovers 83% to 90% of nonlocal color transfer while separating sinks from scene bias</h3>
+  <p class="pp-thread-sub">33 pixel-identical COCO Red-vs.-Blue object counterfactuals (15 dual-object scenes), bidirectional patching at L0 and mid-LLM (max replay error 0.000000).</p>
+
+  <p>Because knockout confounds content storage with attention-mass disruption, we created 33 COCO scenes recoloring a single object Red vs. Blue strictly inside its polygon mask while verifying every exterior pixel bit-for-bit identical. Patching strictly distant tokens (0% object overlap, Chebyshev distance $\ge 2$ grid steps) at L0 and mid-LLM isolates four clean causal mechanisms:</p>
+
+  <div class="nv-table-wrap">
+    <p class="nv-table-cap">Table 1: Mid-LLM counterfactual color transfer across matched-k distant subsets (k = 12 Qwen2-VL, k = 6 SmolVLM)</p>
+    <table class="nv-table">
+      <thead>
+        <tr>
+          <th>Patched subset</th>
+          <th>Qwen2-VL Shift (% gap)</th>
+          <th>Qwen2-VL tgt &minus; bg [95% CI]</th>
+          <th>SmolVLM Shift (% gap)</th>
+          <th>SmolVLM tgt &minus; bg [95% CI]</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>all_object</code> (local +ctrl)</td><td>+11.84 (+78.6%)</td><td>+8.69 [+7.56, +9.81]</td><td>+12.38 (+73.8%)</td><td>+8.13 [+5.22, +10.83]</td></tr>
+        <tr><td><code>all_distant</code> (all &ge;2 cells)</td><td>+2.73 (+17.7%)</td><td>+0.95 [+0.46, +1.50]</td><td>+2.13 (+12.4%)</td><td>+1.61 [+0.33, +3.08]</td></tr>
+        <tr class="nv-ours"><td><strong><code>k_distant_donor_readout</code></strong></td><td><strong>+2.26 (+14.5%)</strong></td><td><strong>+1.04 [+0.54, +1.63]</strong></td><td><strong>+1.98 (+11.1%)</strong></td><td><strong>+1.56 [+0.42, +2.88]</strong></td></tr>
+        <tr><td><code>k_distant_top_row</code> (Qwen sink)</td><td>+1.28 (+8.0%)</td><td><strong>&minus;0.22</strong> [&minus;0.44, &minus;0.02]</td><td>+1.13 (+6.1%)</td><td>+0.62 [&minus;0.22, +1.78]</td></tr>
+        <tr><td><code>k_distant_right_col</code> (Qwen sink)</td><td>+0.01 (+0.1%)</td><td>+0.00 [&minus;0.01, +0.02]</td><td>+0.45 (+2.3%)</td><td>+0.38 [&minus;0.02, +0.95]</td></tr>
+        <tr><td><code>k_distant_bottom_row</code> (Smol row)</td><td>+0.08 (+0.5%)</td><td>+0.06 [&minus;0.01, +0.17]</td><td>&minus;0.01 (+0.1%)</td><td>&minus;0.03 [&minus;0.10, +0.04]</td></tr>
+        <tr><td><code>k_distant_low_sim</code> (low cos)</td><td><strong>+0.03 (+0.2%)</strong></td><td>+0.01 [&minus;0.01, +0.04]</td><td><strong>+0.08 (+0.4%)</strong></td><td>+0.05 [&minus;0.05, +0.14]</td></tr>
+        <tr><td><code>k_distant_random</code></td><td>+0.08 (+0.5%)</td><td>+0.05 [&minus;0.00, +0.11]</td><td>+0.32 (+2.2%)</td><td>+0.19 [&minus;0.13, +0.69]</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <ul>
+    <li><strong>Low-cosine distant tokens store near-zero color despite knockout sensitivity:</strong> They transfer only <strong>+0.2% to +0.4%</strong> of the color margin even though knocking out those exact cells in SmolVLM degrades color discrimination by <strong>+0.69 logits</strong> ([+0.05, +1.33]).</li>
+    <li><strong>Border sinks split into zero-transfer sinks vs. unbound global scene bias:</strong> Qwen2-VL's right column (+0.01) and SmolVLM's bottom row (&minus;0.01) transmit zero color. Qwen2-VL's top row transfers +1.28 logits on the target object but shifts the unmodified background distractor <em>even more</em> (+1.50 logits; <code>tgt &minus; bg = &minus;0.22</code> [&minus;0.44, &minus;0.02]), acting as an unbound global color bias.</li>
+    <li><strong>Single-image donor LatentLens readout pinpoints entity-specific nonlocal transfer:</strong> Selecting just $k$ distant cells from the donor image's verbal <code>"red" &minus; "blue"</code> projection (with zero peeking at the recipient) recovers <strong>83% (Qwen2-VL) to 90% (SmolVLM)</strong> of all distant transfer (6&times; to 25&times; random; 25&times; to 80&times; low-cosine), stays strongly target-specific above background (+1.04 and +1.56 logits) and above a second object in Qwen2-VL (+0.85 [+0.36, +1.38]), and already originates at L0 out of the vision encoder.</li>
+  </ul>
+
+  <figure class="pp-fig">
+    <img src="{{ '/assets/images/projects/latentlens-vlm-interp/fig4_counterfactual_nonlocal.png' | relative_url }}" alt="Horizontal bar plots of counterfactual pixel-identical color transfer in Qwen2-VL-2B and SmolVLM-256M comparing target-object shift (blue) vs unmodified background distractor shift (orange) across object, distant, donor-readout, sink, and low-cosine subsets.">
+    <figcaption><strong>Figure 5. Same background pixels, different answer (n = 33 scenes in Qwen2-VL-2B, n = 29 flips in SmolVLM-256M).</strong> Single-image donor LatentLens readout concentrates 83% to 90% of nonlocal color transfer with strong target specificity, while low-cosine tokens transfer near zero and Qwen2-VL's top row acts as an unbound global bias.</figcaption>
+  </figure>
+</section>
+
+<p class="pp-section-num" id="takeaways">Key takeaways</p>
+<div class="takeaways">
+  <div class="takeaway"><div class="tk-h">Separate three distinct quantities</div>Descriptive readability, single-condition knockout necessity, and content-specific causal transfer dissociate sharply across VLM architectures.</div>
+  <div class="takeaway"><div class="tk-h">Do not prune by low readout cosine</div>Weak cosine matches hurt SmolVLM captioning more than strong matches (+0.078 nats/token) across position and object-coverage controls.</div>
+  <div class="takeaway"><div class="tk-h">Test redundancy factorials</div>Zero single-condition knockout cost can hide genuine structural function, as exposed by OneVision's +0.168 global-view &times; <code>image_newline</code> interaction.</div>
+  <div class="takeaway"><div class="tk-h">Use donor readouts on pixel-identical counterfactuals</div>Donor verbal projection isolates the sparse distant tokens carrying 83% to 90% of target-specific nonlocal transfer while exposing unbound sink biases.</div>
+</div>
+
+<p class="pp-section-num">Scope &amp; limitations</p>
+<div class="limitations">
+  <p>Counterfactual patching evaluates luminance-preserving Red-vs.-Blue object edits on 33 COCO scenes across 2B and 256M off-the-shelf VLMs; replicating on larger 3B to 7B VLMs with stronger dual-object binding, non-color attributes, and bank-swapped retrieval dictionaries (separating token properties from text-bank coverage) are the direct next steps. Live CUDA execution of the packaged OLMo-7B switch-token sufficiency rescue harness also remains open.</p>
+</div>

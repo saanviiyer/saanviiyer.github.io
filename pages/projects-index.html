@@ -14,6 +14,21 @@ permalink: /projects/
   <div class="rx-grid">
 
     <article class="rx-item rx-card">
+      <a class="rx-thumb" href="{{ '/projects/latentlens-vlm-interp/' | relative_url }}" aria-label="When does a visual-token readout predict causal use? LatentLens interpretability across 12 VLMs">
+        <img src="{{ '/assets/images/projects/latentlens-vlm-interp/fig4_counterfactual_nonlocal.png' | relative_url }}" alt="Counterfactual pixel-identical color transfer in Qwen2-VL-2B and SmolVLM-256M showing donor LatentLens readout recovering 83 to 90 percent of nonlocal transfer while low-cosine tokens transfer near zero" loading="lazy">
+        <span class="rx-badge">VLM Interp</span>
+      </a>
+      <div class="rx-card-body">
+        <h3 class="rx-title"><a href="{{ '/projects/latentlens-vlm-interp/' | relative_url }}">When does a visual-token readout predict causal use? (LatentLens across 12 VLMs)</a></h3>
+        <p class="rx-meta">9 LatentLens connector models + Qwen2-VL-2B, SmolVLM-256M &amp; LLaVA-OneVision-0.5B</p>
+        <p class="rx-desc">Separates readability, knockout necessity, and content-specific causal transfer across 12 VLMs: CLIP-specific register seas, SmolVLM weak-match knockout reversals (+0.078 nats/token), OneVision's +0.168 global-view redundancy interaction, and pixel-identical counterfactuals where donor LatentLens readout recovers 83% to 90% of target-specific nonlocal color transfer.</p>
+        <div class="rx-card-actions">
+          <a class="rx-cta" href="{{ '/projects/latentlens-vlm-interp/' | relative_url }}">Project page &rarr;</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="rx-item rx-card">
       <a class="rx-thumb" href="{{ '/projects/medical-image-interp/' | relative_url }}" aria-label="Interpreting hidden signals in 3D brain MRI">
         <img src="{{ '/assets/images/projects/medical-image-interp/fig2_cift_dissociation.png' | relative_url }}" alt="CIFT dissociation in 3D brain MRI showing 3.8x drop in lesion site reliance and 33x whole-patch drop while site probe AUROC stays 0.9967" loading="lazy">
         <span class="rx-badge">Medical Interp</span>
