@@ -7,14 +7,19 @@
   <title>{{ page.title | default: site.title }}</title>
   {% if page.noindex %}<meta name="robots" content="noindex, nofollow" />{% endif %}
 
+  {% assign social_img = page.og_image | default: page.image | default: '/assets/img/og.png?v=20270101' %}
   <meta property="og:type" content="{% if page.layout == 'post' %}article{% else %}website{% endif %}" />
   <meta property="og:title" content="{{ page.title | default: site.title }}" />
-  <meta property="og:description" content="{{ page.description | default: page.excerpt | default: site.description | strip_html | normalize_whitespace }}" />
-  {% unless page.layout == 'post' %}<meta property="og:image" content="{{ '/assets/img/og.png' | absolute_url }}" />{% endunless %}
-  <meta name="twitter:card" content="{% if page.layout == 'post' %}summary{% else %}summary_large_image{% endif %}" />
+  <meta property="og:description" content="{{ page.description | default: page.summary | default: page.excerpt | default: site.description | strip_html | normalize_whitespace }}" />
+  <meta property="og:image" content="{{ social_img | absolute_url }}" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:alt" content="{{ page.title | default: 'Saanvi Skanda Subramanian, CS and Neurobiology at Caltech' }}" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="{{ page.title | default: site.title }}" />
-  <meta name="twitter:description" content="{{ page.description | default: page.excerpt | default: site.description | strip_html | normalize_whitespace }}" />
-  {% unless page.layout == 'post' %}<meta name="twitter:image" content="{{ '/assets/img/og.png' | absolute_url }}" />{% endunless %}
+  <meta name="twitter:description" content="{{ page.description | default: page.summary | default: page.excerpt | default: site.description | strip_html | normalize_whitespace }}" />
+  <meta name="twitter:image" content="{{ social_img | absolute_url }}" />
 
   <link rel="icon" type="image/png" sizes="32x32" href="{{ '/assets/images/favicon-32.png' | relative_url }}">
   <link rel="icon" type="image/png" sizes="16x16" href="{{ '/assets/images/favicon-16.png' | relative_url }}">
